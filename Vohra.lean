@@ -87,3 +87,5 @@ public import Vohra.ProfileIndex.All
 public import Vohra.ReportLaws.All
 public import Vohra.Introduction.All
 public import Vohra.Overlap.All
+public import Vohra.InputTables.All
+public import Vohra.FiniteBargain.All

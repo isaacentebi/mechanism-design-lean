@@ -13,3 +13,12 @@ name = "Vohra"
 [[lean_exe]]
 name = "checkIC"
 root = "Main"
+
+[[input_dir]]
+name = "exampleFiles"
+path = "examples"
+
+[[lean_lib]]
+name = "TableFiles"
+roots = ["Vohra.InputTables.All"]
+needs = ["exampleFiles"]
