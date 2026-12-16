@@ -33,10 +33,17 @@ Each numbered claim, lemma, corollary or theorem gets one entry. Definition 2.2.
 
 ## Outside the count
 
+- On [page 18](Vohra/SharedBallot/All.lean), a candidate who also votes can have one ranking for both roles. Under that convention the four voting conditions allow the deciding voter to change when this candidate withdraws.
 - On [page 29](Vohra/FlowChecks/Repeated.lean), adding one unit on each distinct arc of a closed walk can break flow conservation. Count repeated traversals.
+- On [page 53](Vohra/SegmentCosts/Ordered.lean), subdividing a straight segment works when the points are visited in order. Going back and forth can raise the cost from 1 to 19/16.
 - On [page 62](Vohra/DomainChecks/EndpointLottery.lean), convex values alone allow the winning price to be anywhere from zero to one while losers pay zero. A jump at the endpoint defeats revenue equivalence.
+- On [page 70](Vohra/LinearRule/Segment.lean), a nonsymmetric matrix can implement truthful lotteries on a line of types. Test the matrix only in directions spanned by differences of possible types.
+- On [pages 76–77](Vohra/SignalBoundary/Binary.lean), two bidders with four signals each can have efficient, truthful prices even when their value and their lead respond to signals in different directions. The same coefficients [rule out truthful prices on the full square](Vohra/SignalBoundary/Square.lean).
+- On [page 80](Vohra/GrovesConverse/Reversal.lean), reversing a shortest path of cost 3 can give a route costing at least −2 even though the return distance is −3. The [Groves formula](Vohra/GrovesConverse/Distance.lean) survives the mistake.
 - On [page 85](Vohra/Partitions/Gap.lean), submodular valuations can give a whole allocation worth 7 and a fractional optimum of 8.
 - On [page 108](Vohra/PriceDiscovery/Page108.lean), one VCG charge is 1 where the calculation says ½.
+- On [pages 110–114](Vohra/AnonymousTies/Auctions.lean), an anonymous rule that cannot draw lots earns at most 1 in a two-bidder auction where a fair draw on ties earns 3/2. [Randomly assigning bidder roles](Vohra/SymmetryLaw/Revenue.lean) preserves expected revenue under the stated symmetry assumptions.
+- On [page 118](Vohra/LatticeMenu/Sharp.lean), even when higher types gain more from each increase in a bundle, requiring both goods to increase with type can lower optimal revenue from 8 to 23/3. In the better menu, the lowest and middle types choose different goods.
 - On [page 121](Vohra/DiscreteCases/SecondPrice.lean), a two-bidder discrete example earns at most 10/9 by second price with a reserve. Truthful envelope charges earn 4/3.
 - On [pages 139–140](Vohra/BudgetLimit/Auction.lean), the proposed budget auction is optimal for a positive continuous density with strictly increasing virtual values. With [an irregular law](Vohra/IrregularBudget/Scope.lean) a feasible lottery earns 360/4096 against at most 357/4096. The book presents this as a conjecture.
 - On [pages 160–162](Vohra/Rationality/Counterexamples.lean), checking individually affordable observed bundles can miss an affordable mixture, and passing the cycle test alone does not ensure a single common budget.
