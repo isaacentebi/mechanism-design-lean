@@ -36,14 +36,17 @@ def highest(u, bound):
     types = range(len(u))
     caps = [u[i][i] for i in types]
     for _ in range(len(u) - 1):
-        caps = [
+        next_caps = [
             min(caps[i], min(caps[j] + u[i][i] - u[i][j] + bound for j in types))
             for i in types
         ]
+        if next_caps == caps:
+            break
+        caps = next_caps
     return caps
 
 
-def trial(path, values, allocation, prices):
+def trial(path, values, allocation, prices, *, grid_cycle=None):
     types = range(len(values))
     outcomes = range(len(values[0]))
     rows = [" ".join(f"o{i}" for i in outcomes)]
@@ -76,13 +79,26 @@ def trial(path, values, allocation, prices):
         ), output
         return best
 
-    # Every permutation is a collection of cycles. Any single cycle can be
-    # completed to a permutation by leaving all other types at the truth.
-    possible = all(
-        sum(u[i][j] - u[i][i] for i, j in enumerate(perm)) <= 0
-        for perm in permutations(types)
-    )
-    bound, shortest = minimum_gain(u)
+    if grid_cycle is None:
+        # Every permutation is a collection of cycles. Any single cycle can be
+        # completed to a permutation by leaving all other types at the truth.
+        possible = all(
+            sum(u[i][j] - u[i][i] for i, j in enumerate(perm)) <= 0
+            for perm in permutations(types)
+        )
+        bound, shortest = minimum_gain(u)
+    else:
+        # On the two large grids every swap passes. At the explicit prices the
+        # only moves earning the maximum form exactly one cycle. Its average
+        # cannot change with prices, so the bound and cycle length are sharp.
+        bound, cycle = grid_cycle
+        shortest = len(cycle)
+        possible = False
+        assert willing(prices) and len(set(cycle)) == shortest
+        assert all(u[i][j] + u[j][i] <= u[i][i] + u[j][j] for i in types for j in types)
+        gains = {(i, j): gain(i, j, prices) for i in types for j in types}
+        assert max(gains.values()) == bound > 0
+        assert {k for k, g in gains.items() if g == bound} == set(zip(cycle, cycle[1:] + cycle[:1]))
     assert possible == (bound == 0), output
     upper = highest(u, bound)
     assert willing(upper), output
@@ -168,6 +184,49 @@ def cases():
         yield rows, [rng.randrange(m) for _ in range(n)], [value() for _ in range(n)]
 
 
+def grids(path):
+    # Example 5. A report (a,b) buys chances (a+2b)/3 and b/3 in an additive market.
+    h = Q(1, 2)
+    square = list(product([Q(i, 8) for i in range(9)], repeat=2))
+    values = [[(x * (a + 2 * b) + y * b) / 3 for a, b in square] for x, y in square]
+    prices = [((x + y - h)**2 + y * (x + y + 2)) / 9 - Q(1, 18) for x, y in square]
+    cycle = [square.index(t) for t in [(1, 0), (1, h), (h, 1), (0, 1), (0, h), (h, 0)]]
+    trial(path, values, range(len(square)), prices, grid_cycle=(Q(1, 18), cycle))
+    print("Example 5 passed on 81 reports. Only the six cycle moves gain 1/18 at the quadratic prices.")
+
+    # Example 11. Mix the three pure valuation rows and let each report be its lottery.
+    simplex = [(Q(i, 12), Q(j, 12), Q(12 - i - j, 12)) for i in range(13) for j in range(13 - i)]
+    values = [
+        [(2*x + 3*z)*a + (3*x + 2*y)*b + (3*y + 2*z)*c for a, b, c in simplex]
+        for x, y, z in simplex
+    ]
+    cycle = [simplex.index(t) for t in [(1, 0, 0), (0, 1, 0), (0, 0, 1)]]
+    trial(path, values, range(len(simplex)), [Q(5, 3)] * len(simplex), grid_cycle=(Q(1), cycle))
+    print("Example 11 passed on 91 reports. Only the three vertex moves gain 1 at a common price of 5/3.")
+
+
+def example13():
+    # A truthful rival bids 1 or 2 with equal chances. Only the high bill changes.
+    chance = [Q(0), Q(1, 4), Q(3, 4)]
+    for step in range(17):
+        high = Q(step, 8)
+        prices = [Q(0), Q(1, 4), high]
+        rows = subprocess.check_output(
+            [".lake/build/bin/checkIC", "examples/13.txt", *map(str, prices)], text=True
+        ).split("Honesty is possible")[0]
+        pay = [[t * q - p for q, p in zip(chance, prices)] for t in range(3)]
+        gain, t, s = max((pay[t][s] - pay[t][t], t, s) for t, s in product(range(3), repeat=2))
+        assert ("Honesty is optimal" in rows) == (gain == 0) == (Q(3, 4) <= high <= Q(5, 4))
+        assert ("Every type gets at least zero" in rows) == (high <= Q(3, 2))
+        if gain > 0:
+            assert (f"Largest gain at the given prices · {gain} · {t} reporting {s} "
+                    f"(payoff {pay[t][t]} → {pay[t][s]})") in rows
+        if high > Q(3, 2):
+            assert f"Type 2 gets {pay[2][2]} when truthful and gains {-pay[2][2]} by opting out" in rows
+    print("Example 13 passed at 17 high charges from 0 to 2 in eighths. With free exit and a low charge "
+          "of 1/4, the truthful prices tested are 3/4, 7/8, 1, 9/8 and 5/4.")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         table = Path(tmp) / "table.txt"
@@ -191,7 +250,9 @@ if __name__ == "__main__":
         trial(table, [[0] * 3] * 3, range(3), [0] * 3)
         trial(table, [[0, 1, 1], [1, 0, 1], [1, 1, 0]], range(3), [0] * 3)
         counts = Counter(trial(table, *data) for data in cases())
-    print(f"Passed {sum(counts.values())} cases. Verified {counts[True]} truthful schedules "
-          f"and {counts[False]} shortest cycles with maximum average gain. Checked the "
-          "largest gain, its smallest achievable bound and the highest voluntary charges "
-          "at that bound.")
+        print(f"Passed {sum(counts.values())} cases. Verified {counts[True]} truthful schedules "
+              f"and {counts[False]} shortest cycles with maximum average gain. Checked the "
+              "largest gain, its smallest achievable bound and the highest voluntary charges "
+              "at that bound.")
+        grids(table)
+        example13()

@@ -1,1 +1,4 @@
 Passed 640 cases. Verified 238 truthful schedules and 402 shortest cycles with maximum average gain. Checked the largest gain, its smallest achievable bound and the highest voluntary charges at that bound.
+Example 5 passed on 81 reports. Only the six cycle moves gain 1/18 at the quadratic prices.
+Example 11 passed on 91 reports. Only the three vertex moves gain 1 at a common price of 5/3.
+Example 13 passed at 17 high charges from 0 to 2 in eighths. With free exit and a low charge of 1/4, the truthful prices tested are 3/4, 7/8, 1, 9/8 and 5/4.
