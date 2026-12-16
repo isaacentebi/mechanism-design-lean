@@ -5,3 +5,6 @@ public import Vohra.IC.Reporting
 public import Vohra.IC.Connected
 public import Vohra.IC.Envelope
 public import Vohra.Examples
+public import Vohra.Efficiency.Single
+public import Vohra.Optimal.Myerson
+public import Vohra.Optimal.Reserve

@@ -37,3 +37,17 @@ The source audit used [Mathlib v4.37.0](https://github.com/leanprover-community/
 **Page 71, Example 11.** With the printed formula and column valuations, x gains by claiming y, y by claiming z, and z by claiming x. Those are report moves. Under the page 40 convention each graph arc runs from the lie to the true type. The negative graph cycle therefore runs in the reverse order from the report moves. The opposite graph orientation costs +6. [The example file](Vohra/Examples.lean) uses the printed values and records the agent’s moves.
 
 **Page 133, Equation 6.16.** An almost-everywhere derivative alone does not imply absolute continuity. The incentive inequalities give stronger control. Comparing any two truthful schedules on successive halves of the interval forces their difference to be constant. Integrating a monotone allocation gives one such schedule, including at the endpoints. This proves the formula without that inference.
+
+**Page 78, Equation 4.31.** The expected-value graph on this page is oriented from the truth to the report. That reverses the convention on page 40. Reversing every arc preserves the existence of a negative cycle. The Lean development consistently uses report to truth.
+
+## Chapter 5
+
+**Pages 80–81, Theorem 5.1.1.** Revenue equivalence makes the sum of *shortest* forward and reverse distances zero. An arbitrary path in the reverse direction need not itself be shortest. The displayed equality on page 80 needs this distinction. The Groves proof avoids it by writing an agent’s payoff as total value at the chosen outcome minus a term the agent cannot change.
+
+## Chapter 6
+
+**Pages 115–117, payment formula.** A discrete truthful allocation can have many prices. Setting the lowest type’s rent to zero and letting each higher type match the payoff from its lower neighbor gives pointwise maximal truthful, voluntary charges when the corresponding increments are nonnegative. Strictly positive masses make them unique at the revenue optimum. A type of zero probability need not bind. For nonlinear values of random quantities, the expected value of a lottery is not in general the value of its mean. The one-dimensional Bayesian auction theorem uses linear values and risk neutrality.
+
+**Pages 120–121, reserve price.** An interim payment averages over wins and losses. A charge conditional on winning need not be that average. [Lean checks this two-bidder counterexample](Vohra/Optimal/Reserve.lean), constructed to test the printed step. Each value is independently 1 with probability 1/4 or 2 with probability 3/4. The virtual values are −2 and 2. A high reporter wins for sure against a low report and half the time against a high report, giving overall probability 5/8. The interim payment is 2 × 5/8 = 5/4. The winner should pay 2. Using the book’s larger-of-runner-up-and-5/4 formula instead gives expected revenue 51/32, below the truthful, ex-post voluntary 15/8 from a reserve of 2. This changes revenue by 9/32.
+
+**Pages 126–128, irregular scores.** The proof here obtains monotone virtual values by minimizing a weighted sum of squared deviations. Small changes in any monotone direction give the revenue upper bound. Changes in either direction that are constant on tied groups give equality. The proof covers unequal independent bidder distributions and includes uniform random tie breaking. It does not derive the book’s separate characterization of the extreme points of the Border polytope.
