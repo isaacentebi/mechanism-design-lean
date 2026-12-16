@@ -80,13 +80,14 @@ theorem IP.full (h : IP id d) (e : x ≠ y) : d x y Set.univ = 1 := by
 theorem IP.opposite (h : IP id d) (e : x ≠ y) (S : Set I) :
     d x y S + d y x Sᶜ = 1 := by
   obtain ⟨P, a⟩ := pair_profile e S
-  simpa only [votes_reverse id P e, a] using h.complement P x y e
+  simpa only [joint_id, votes_reverse id P e, a] using h.complement P x y e
 
 theorem IP.compose (h : IP id d) (e : x ≠ y) (f : y ≠ z) (g : x ≠ z)
     {S T U : Set I} (lower : S ∩ T ⊆ U) (upper : U ⊆ S ∪ T)
     (a : d x y S = 1) (c : d y z T = 1) : d x z U = 1 := by
   obtain ⟨P, hS, hT, hU⟩ := triple_profile e f g lower upper
   have k := h.triangle P x y z e f g
+  rw [joint_id] at k
   rw [hS, hT, votes_reverse id P g, hU, a, c] at k
   have := h.opposite g U
   omega

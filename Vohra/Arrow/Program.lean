@@ -5,7 +5,7 @@ public import Mathlib.Order.Prod.Lex.Basic
 
 @[expose] public section
 
-/-! Chapter 2. A ballot can be any element of a common domain R with a given
+/-! Chapter 2. Each admissible profile supplies one ballot per voter with a given
 strict ranking. Only variables for coalitions realized by ballots are used.
 The three coalitions from a profile encode the six cells of Figure 2.1. -/
 
@@ -36,35 +36,37 @@ def votes (b : R → Ranking A) (P : I → R) (x y : A) := {i | (b (P i)).pref x
 theorem votes_reverse (b : R → Ranking A) (P : I → R) (h : x ≠ y) :
     votes b P y x = (votes b P x y)ᶜ := Set.ext fun i => (b (P i)).reverse h
 
-structure Arrovian (b : R → Ranking A) (F : (I → R) → Ranking A) : Prop where
-  unanimous : ∀ (P : I → R) (x y : A), x ≠ y → (∀ i, (b (P i)).pref x y) → (F P).pref x y
-  independent : ∀ P Q x y, votes b P x y = votes b Q x y → ((F P).pref x y ↔ (F Q).pref x y)
-
 abbrev Decisions (I A : Type) := A → A → Set I → ℕ
+
+namespace Domain
+
+structure Arrovian (b : R → I → Ranking A) (F : R → Ranking A) : Prop where
+  unanimous : ∀ (P : R) (x y : A), x ≠ y → (∀ i, (b P i).pref x y) → (F P).pref x y
+  independent : ∀ P Q x y, votes id (b P) x y = votes id (b Q) x y → ((F P).pref x y ↔ (F Q).pref x y)
 
 /-- The integer constraints on all realizable coalitions. The opposite-pair equation
 forces both entries to be 0 or 1. Each profile groups the voters into six orders
 on a triple, exactly the allowed partitions in (2.3). -/
-structure IP (b : R → Ranking A) (d : Decisions I A) : Prop where
-  unanimous : ∀ (P : I → R) x y, x ≠ y → (∀ i, (b (P i)).pref x y) →
-    d x y (votes b P x y) = 1
-  complement : ∀ (P : I → R) x y, x ≠ y →
-    d x y (votes b P x y) + d y x (votes b P y x) = 1
-  triangle : ∀ (P : I → R) x y z, x ≠ y → y ≠ z → x ≠ z →
-    d x y (votes b P x y) + d y z (votes b P y z) + d z x (votes b P z x) ≤ 2
+structure IP (b : R → I → Ranking A) (d : Decisions I A) : Prop where
+  unanimous : ∀ (P : R) x y, x ≠ y → (∀ i, (b P i).pref x y) →
+    d x y (votes id (b P) x y) = 1
+  complement : ∀ (P : R) x y, x ≠ y →
+    d x y (votes id (b P) x y) + d y x (votes id (b P) y x) = 1
+  triangle : ∀ (P : R) x y z, x ≠ y → y ≠ z → x ≠ z →
+    d x y (votes id (b P) x y) + d y z (votes id (b P) y z) + d z x (votes id (b P) z x) ≤ 2
 
-def Represents (b : R → Ranking A) (d : Decisions I A) (F : (I → R) → Ranking A) : Prop :=
-  ∀ P x y, x ≠ y → ((F P).pref x y ↔ d x y (votes b P x y) = 1)
+def Represents (b : R → I → Ranking A) (d : Decisions I A) (F : R → Ranking A) : Prop :=
+  ∀ P x y, x ≠ y → ((F P).pref x y ↔ d x y (votes id (b P) x y) = 1)
 
-variable {b : R → Ranking A} {d : Decisions I A} {F : (I → R) → Ranking A}
+variable {b : R → I → Ranking A} {d : Decisions I A} {F : R → Ranking A}
 
 open Classical in
-noncomputable def encode (b : R → Ranking A) (F : (I → R) → Ranking A) :
+noncomputable def encode (b : R → I → Ranking A) (F : R → Ranking A) :
     Decisions I A :=
-  fun x y S => if ∃ P, votes b P x y = S ∧ (F P).pref x y then 1 else 0
+  fun x y S => if ∃ P, votes id (b P) x y = S ∧ (F P).pref x y then 1 else 0
 
-theorem encode_eq (h : Arrovian b F) (P : I → R) (x y : A) [Decidable ((F P).pref x y)] :
-    encode b F x y (votes b P x y) = if (F P).pref x y then 1 else 0 := by
+theorem encode_eq (h : Arrovian b F) (P : R) (x y : A) [Decidable ((F P).pref x y)] :
+    encode b F x y (votes id (b P) x y) = if (F P).pref x y then 1 else 0 := by
   classical
   by_cases k : (F P).pref x y
   · rw [ite_eq_left k, encode, ite_eq_left ⟨P, rfl, k⟩]
@@ -72,7 +74,7 @@ theorem encode_eq (h : Arrovian b F) (P : I → R) (x y : A) [Decidable ((F P).p
     rintro ⟨Q, e, a⟩
     exact k ((h.independent Q P x y e).mp a)
 
-/-- On any common domain of strict rankings, every unanimous pairwise-independent
+/-- On any joint domain of strict rankings, every unanimous pairwise-independent
 social ranking gives a feasible integer solution with the same comparisons. -/
 theorem Arrovian.toIP (h : Arrovian b F) : IP b (encode b F) ∧ Represents b (encode b F) F := by
   classical
@@ -94,13 +96,13 @@ theorem Arrovian.toIP (h : Arrovian b F) : IP b (encode b F) ∧ Represents b (e
   · intro P x y _
     simp [encode_eq h]
 
-def IP.rule (h : IP b d) (P : I → R) : Ranking A where
-  pref x y := x ≠ y ∧ d x y (votes b P x y) = 1
+def IP.rule (h : IP b d) (P : R) : Ranking A where
+  pref x y := x ≠ y ∧ d x y (votes id (b P) x y) = 1
   irrefl _ k := k.1 rfl
   total := by
     intro x y e
     have := h.complement P x y e
-    by_cases k : d x y (votes b P x y) = 1
+    by_cases k : d x y (votes id (b P) x y) = 1
     · exact .inl ⟨e, k⟩
     · exact .inr ⟨e.symm, by omega⟩
   trans := by
@@ -113,7 +115,7 @@ def IP.rule (h : IP b d) (P : I → R) : Ranking A where
     have := h.complement P x z g
     exact ⟨g, by omega⟩
 
-/-- On any common domain of strict rankings, every feasible integer solution
+/-- On any joint domain of strict rankings, every feasible integer solution
 determines a unanimous pairwise-independent strict social ranking. -/
 theorem IP.toArrovian (h : IP b d) : Arrovian b h.rule ∧ Represents b d h.rule := by
   refine ⟨⟨fun P x y e a => ⟨e, h.unanimous P x y e a⟩, ?_⟩, ?_⟩
@@ -122,8 +124,9 @@ theorem IP.toArrovian (h : IP b d) : Arrovian b h.rule ∧ Represents b d h.rule
   · intro P x y e
     exact ⟨And.right, fun a => ⟨e, a⟩⟩
 
-/-- On any domain of strict rankings, a social ranking obeys unanimity and
-independence exactly when integer decisions satisfying (2.1)–(2.3) represent it. -/
+/-- Theorem 2.1.5. On any set of admissible profiles, even if voters have
+different ballot sets or their rankings are linked, a unanimous independent
+social ranking is equivalent to feasible integer decisions on realizable comparisons. -/
 theorem program_iff : Arrovian b F ↔ ∃ d, IP b d ∧ Represents b d F := by
   refine ⟨fun h => ⟨_, h.toIP⟩, ?_⟩
   rintro ⟨d, h, k⟩
@@ -136,5 +139,27 @@ theorem program_iff : Arrovian b F ↔ ∃ d, IP b d ∧ Represents b d F := by
       simp [(F P).irrefl, (h.rule P).irrefl]
     · exact (k P x y a).trans (h.toArrovian.2 P x y a).symm
   exact e.symm ▸ h.toArrovian.1
+
+end Domain
+
+def joint (b : R → Ranking A) (P : I → R) : I → Ranking A := fun i => b (P i)
+
+@[simp] theorem joint_id (P : I → Ranking A) : joint id P = P := rfl
+
+abbrev Arrovian (b : R → Ranking A) (F : (I → R) → Ranking A) :=
+  Domain.Arrovian (joint b) F
+
+abbrev IP (b : R → Ranking A) (d : Decisions I A) := Domain.IP (joint b) d
+
+abbrev Represents (b : R → Ranking A) (d : Decisions I A) (F : (I → R) → Ranking A) :=
+  Domain.Represents (joint b) d F
+
+variable {b : R → Ranking A} {d : Decisions I A} {F : (I → R) → Ranking A}
+
+/-- Theorem 2.1.3. On any common domain of strict rankings, a social ranking obeys
+unanimity and independence exactly when integer decisions satisfying
+(2.1)–(2.3) represent it. -/
+theorem program_iff : Arrovian b F ↔ ∃ d, IP b d ∧ Represents b d F :=
+  Domain.program_iff
 
 end Vohra.Arrow

@@ -18,5 +18,7 @@ public import Vohra.Examples
 public import Vohra.Efficiency.Single
 public import Vohra.Optimal.Myerson
 public import Vohra.Optimal.Reserve
-public import Vohra.Arrow.Impossibility
+public import Vohra.Arrow.Candidacy
+public import Vohra.Arrow.Majority
+public import Vohra.Revelation
 public import Vohra.Rationality.Counterexamples

@@ -14,6 +14,12 @@ The source audit used [Mathlib v4.37.0](https://github.com/leanprover-community/
 
 **Pages 9–13, voting constraints.** On a restricted domain some groups of voters cannot arise as the set supporting a particular ordered pair. For example, when every available ranking has x above y, only the entire electorate can support x over y. Lean states the integer correspondence on realizable comparisons. Giving any unused entries a default value cannot affect the social ranking. The six cells of Figure 2.1 are encoded by the three sets of voters favoring each comparison in a profile. For unrestricted preferences Lean constructs a profile for every three support sets consistent with individual transitivity. The arbitrary tie-breaking order used to build the rest of each ranking has no effect on the result.
 
+**Pages 15–17, Theorems 2.2.1–3.** A strict ranking cannot strictly prefer a choice to itself. Strategy-proofness means that a misreport never gives a *strictly better* outcome, so unchanged outcomes are allowed. The implication from strategy-proofness to monotonicity requires comparisons in both directions. The [Lean proof](Vohra/Arrow/Choice.lean) changes one ballot at a time, including changes to the order above the winner. The dictatorship conclusions inherit the book’s earlier assumption of at least three alternatives. [Majority voting with three voters and two alternatives](Vohra/Arrow/Majority.lean) proves that this assumption matters.
+
+**Pages 18–20, candidate stability.** We use the weak preference for staying in, meaning that no withdrawal strictly benefits the candidate. A losing candidate can rank a changed winner ahead of the old one. This forces the old winner to remain chosen whenever a loser leaves. The [proof](Vohra/Arrow/Candidacy.lean) uses only the full candidate set and sets missing one candidate. It derives the result even without requiring unanimity separately on the reduced sets.
+
+**Pages 21–23, revelation.** The same profile of strategies must work for all types. Picking unrelated equilibria separately after observing each entire type profile would give a single agent information the agent need not possess. The [proof](Vohra/Revelation.lean) simulates exactly the given equilibrium and does not assert that every other equilibrium produces the same outcome.
+
 ## Chapter 3
 
 **Page 30, lower bounds.** Subtracting a finite lower bound from every arc flow works. Subtracting minus infinity is undefined. Unbounded signed arcs require a different representation, for example a difference of nonnegative flows.

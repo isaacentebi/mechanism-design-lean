@@ -104,7 +104,7 @@ theorem arrow [Finite I] (t : Three A) (F : (I → Ranking A) → Ranking A) :
     Arrovian id F ↔ Dictatorial F := by
   constructor
   · intro h
-    obtain ⟨i, hi⟩ := h.toIP.1.dictator t
+    obtain ⟨i, hi⟩ := IP.dictator h.toIP.1 t
     refine ⟨i, fun P => Ranking.ext fun x y => ?_⟩
     by_cases e : x = y
     · subst y
