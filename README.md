@@ -49,6 +49,8 @@ In the assumptions column, **quasilinear** means that payoff is private value mi
 
 | Chapter | Theorem | What Lean proves | Assumptions | Status |
 |---|---|---|---|---|
+| 2 | [2.1.3](Vohra/Arrow/Program.lean) | Unanimous rules whose decision on each pair depends only on the votes on that pair correspond exactly to feasible integer decisions on the groups of voters who can support each pair. | Common domain of strict rankings, strict social ranking, constraints on attainable votes, all profiles from the domain | Proved |
+| 2 | [2.1.4, Arrow](Vohra/Arrow/Impossibility.lean) | Unanimity and pairwise independence hold exactly when the group ranking always copies a single fixed voter. | Finitely many voters, at least three alternatives, every profile of strict rankings allowed, strict social ranking | Proved |
 | 3 | [§3.2](Vohra/Network/Flow.lean) | Net demands sum to zero, and adding a cycle preserves balance whenever the new flow respects the bounds. | Finite directed network, real arc flows and bounds, repeated traversals counted | Proved |
 | 3 | [3.3.1](Vohra/Network/Decomposition.lean) | Summing shipments fixes the arc flows uniquely, and every nonnegative flow can be split into simple supply-to-demand paths and simple cycles meeting its balances. | Finite network, real nonnegative flows, zero on missing arcs | Proved |
 | 3 | [3.4.1](Vohra/Network/Extreme.lean) | Every extreme unit flow sends one unit along a simple path and is zero or one on every arc. | Finite directed network, distinct endpoints, nonnegative real flows, no capacities | Proved |

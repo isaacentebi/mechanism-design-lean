@@ -10,6 +10,10 @@ The source audit used [Mathlib v4.37.0](https://github.com/leanprover-community/
 * Mathlib has [geometric Farkas separation](https://github.com/leanprover-community/mathlib4/blob/v4.37.0/Mathlib/Analysis/Convex/Cone/Dual.lean). Its [cone overview](https://github.com/leanprover-community/mathlib4/blob/v4.37.0/Mathlib/Analysis/Convex/Cone/Basic.lean) lists general LP duality as future work. We prove the network duality needed here directly. The simplex code used internally by linear arithmetic tactics is not a theorem asserting strong LP duality.
 * The proofs use Mathlib’s [extreme points](https://github.com/leanprover-community/mathlib4/blob/v4.37.0/Mathlib/Analysis/Convex/Extreme.lean), finite sums, real infima, connectedness and [interval integrals](https://github.com/leanprover-community/mathlib4/blob/v4.37.0/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean). We found no matching Arrow social welfare theorem in this checkout.
 
+## Chapter 2
+
+**Pages 9–13, voting constraints.** On a restricted domain some groups of voters cannot arise as the set supporting a particular ordered pair. For example, when every available ranking has x above y, only the entire electorate can support x over y. Lean states the integer correspondence on realizable comparisons. Giving any unused entries a default value cannot affect the social ranking. The six cells of Figure 2.1 are encoded by the three sets of voters favoring each comparison in a profile. For unrestricted preferences Lean constructs a profile for every three support sets consistent with individual transitivity. The arbitrary tie-breaking order used to build the rest of each ranking has no effect on the result.
+
 ## Chapter 3
 
 **Page 30, lower bounds.** Subtracting a finite lower bound from every arc flow works. Subtracting minus infinity is undefined. Unbounded signed arcs require a different representation, for example a difference of nonnegative flows.

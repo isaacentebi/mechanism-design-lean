@@ -79,3 +79,10 @@ open Vohra
 #print axioms Optimal.ironed_optimal
 #print axioms Optimal.myerson
 #print axioms Optimal.Reserve.interim_is_not_reserve
+#print axioms Arrow.Arrovian.toIP
+#print axioms Arrow.IP.toArrovian
+#print axioms Arrow.program_iff
+#print axioms Arrow.triple_profile
+#print axioms Arrow.IP.neutral
+#print axioms Arrow.IP.dictator
+#print axioms Arrow.arrow
