@@ -104,6 +104,8 @@ private theorem determined {n : ℕ} (h : Path m e v (selected m e v) 0 n p)
       obtain ⟨_, rfl⟩ := sel'
       rfl
 
+/-- With a fixed selection from every eligible set and integral
+normalized values, the final prices and allocation are unique. -/
 theorem Result.unique (env : Market m e v) (h : Result m e v p a) (g : Result m e v q z) :
     p = q ∧ a = z := by
   obtain ⟨⟨⟨n, path⟩, clear⟩, ha⟩ := h

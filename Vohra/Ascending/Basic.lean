@@ -200,6 +200,8 @@ theorem Clears.optimal (hv : Normal e v) (hp : Normal e p) (h : Clears m v p a) 
   have eq := le_antisymm (assignment_le m v univ a) ((weak m hv hp).trans_eq h.tight)
   exact ⟨eq.symm, (optimal_iff hv.nonneg).mpr ⟨dual _ hv hp, h.tight.trans eq⟩⟩
 
+/-- For nonnegative normalized valuations and prices, a clearing
+assignment exists exactly when the price bound equals efficient welfare. -/
 theorem clears_iff (hv : Normal e v) (hp : Normal e p) :
     (∃ a, Clears m v p a) ↔ bound m v p = value m v univ := by
   constructor

@@ -70,6 +70,8 @@ structure Process (m : A → I → B) (e : B) (v : I → B → ℝ) (δ : ℕ �
   response : ∀ t, Bundle.Round m v (table (p t)) (a t) (b t)
   next : ∀ t, p (t+1) = update e (p t) (imbalance m (a t) (b t)) (δ t)
 
+/-- On a nonempty finite assignment and bundle space the projected
+price rule admits a path from zero for every given sequence of increments. -/
 theorem exists_process (m : A → I → B) (e : B) (v : I → B → ℝ) (δ : ℕ → ℝ) :
     ∃ p a b, Process m e v δ p a b := by
   choose sell bid good using (fun q => Bundle.round_exists m v (table q))

@@ -42,3 +42,5 @@ public import Vohra.Wilson.All
 public import Vohra.BayesMeasure.All
 public import Vohra.Ascending.All
 public import Vohra.Budget.All
+public import Vohra.Partitions.All
+public import Vohra.ContinuousValues.All

@@ -24,6 +24,9 @@ marginal products, which need not be visible in the demand reports. -/
 def aboveMarginal (m : A → I → B) (v : I → B → ℝ) : Policy I B :=
   fun p K => ∀ i ∈ K, marginal m v i < surplus v p i
 
+/-- At any integral auction state satisfying the price invariant,
+condition (5.4) allows an adjustment confined to buyers whose surplus
+exceeds their full-market contribution whenever there is overdemand. -/
 theorem asc_choice (env : Market m e v) (asc : ASC m v) : CanChoose m e v (aboveMarginal m v) := by
   intro p hp od
   let Q := univ.filter (fun i => marginal m v i < surplus v p i)

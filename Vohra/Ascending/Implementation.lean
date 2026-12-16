@@ -24,6 +24,9 @@ def Runs (m : A → I → B) (e : B) (v : I → T → B → ℝ)
     (p : (I → T) → I → B → ℝ) (g : (I → T) → A) :=
   ∀ r, Result m e (bids v r) (p r) (g r)
 
+/-- For any type domain inducing normalized nonnegative integral
+markets with free disposal, the fixed tie choices specify a completed
+auction at every profile. -/
 theorem runs_exist (env : ∀ r, Market m e (bids v r)) : ∃ p g, Runs m e v p g := by
   choose p g done using fun r => result_exists (env r)
   exact ⟨p, g, done⟩

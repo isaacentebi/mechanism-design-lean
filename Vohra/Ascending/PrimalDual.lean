@@ -46,17 +46,23 @@ theorem Path.trans (h : Path m e v rule p n q) (j : Path m e v rule q t r) :
   | refl => exact h
   | step _ u chosen ih => exact ih.step u chosen
 
+/-- Every sequence of minimal-shortage adjustments raises prices weakly. -/
 theorem Path.mono (h : Path m e v rule p n q) : p ≤ q := by
   induction h with
   | refl => exact le_rfl
   | step _ _ _ ih => exact ih.trans (ascending _ _ _)
 
+/-- Starting with nonnegative integral prices supported on demand,
+minimal-shortage adjustments preserve these properties and a free empty
+bundle on a normalized nonnegative integer market. -/
 theorem Path.prices (env : Market m e v) (hp : Prices e v p) (h : Path m e v rule p n q) :
     Prices e v q := by
   induction h with
   | refl => exact hp
   | step _ u _ ih => exact ih.advance env.values env.integer u.active
 
+/-- Over any number of rounds at integral prices and values, each
+bidder keeps every initially demanded bundle in their demand set. -/
 theorem Path.demand (env : Market m e v) (hp : Prices e v p) (h : Path m e v rule p n q)
     (i : I) : Ascending.demand v p i ⊆ Ascending.demand v q i := by
   induction h with
@@ -123,6 +129,8 @@ theorem Finished.prices (env : Market m e v) (h : Finished m e v rule p a) :
   obtain ⟨n, path⟩ := h.1
   exact path.prices env (initial _ _)
 
+/-- Any completed primal-dual run from zero with nonnegative normalized
+integer values and free disposal reaches efficient welfare and optimal DP3 prices. -/
 theorem Finished.optimal (env : Market m e v) (h : Finished m e v rule p a) :
     value m v univ = ∑ i, v i (m a i) ∧ Optimal m v (surplus v p) (revenue m p) p :=
   h.2.optimal env.values (h.prices env).normal

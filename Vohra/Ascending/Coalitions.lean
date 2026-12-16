@@ -128,6 +128,8 @@ theorem exists_minimal (sub : T ⊆ active v p) (no : ¬CanServe m e v p T) :
   exact (card_lt_card hs).not_ge (least S
     (mem_filter.mpr ⟨mem_powerset.mpr (hs.1.trans k), miss⟩))
 
+/-- Every finite overdemanded market contains a minimally undersupplied
+coalition of active bidders. -/
 theorem Overdemand.minimal (h : Overdemand m e v p) : ∃ K, MinimalShortage m e v p K := by
   obtain ⟨K, _, ok⟩ := exists_minimal (Subset.refl _) h.2
   exact ⟨K, ok⟩

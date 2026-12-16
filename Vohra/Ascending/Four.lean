@@ -176,12 +176,16 @@ private theorem clears (V : Group) (best : ∀ a, score V a ≤ score V split) :
   refine ⟨(supply _ _).mpr best, fun i => demands_iff.mpr fun b => ?_⟩
   simp
 
+/-- When all four buyers bid sincerely, raising first for {0,3} and
+then for {1,2} implements the split with price one for each good. -/
 theorem honest : Finished held ∅ truth (select truth) truth split := by
   have one := step (K := pairA) (start univ) (by decide) (by decide) (by decide)
   have two := step (K := pairB) one (by decide) (by decide) (by decide)
   rw [show (∅ ∪ pairA) ∪ pairB = univ by decide] at two
   exact ⟨⟨2, two⟩, clears _ (by decide)⟩
 
+/-- With the same priority order, a zero report by buyer 3 leads to
+raises for {1,2} and {0}, and the same split with a free first good. -/
 theorem dishonest : Finished held ∅ lie (select lie) lie split := by
   have one := step (K := pairB) (start absent) (by decide) (by decide) (by decide)
   have two := step (K := {0}) one (by decide) (by decide) (by decide)

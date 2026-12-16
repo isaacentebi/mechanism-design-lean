@@ -99,6 +99,8 @@ whenever at least one such minimal set exists. -/
 def priority (m : A → I → B) (e : B) (v : I → B → ℝ) (i : I) : Policy I B :=
   fun p K => i ∈ K → ∀ L, MinimalShortage m e v p L → i ∈ L
 
+/-- At every overdemanded price list, some minimal shortage complies
+with the rule to avoid a fixed bidder whenever possible. -/
 theorem priority_choice (m : A → I → B) (e : B) (v : I → B → ℝ) (i : I) :
     CanChoose m e v (priority m e v i) := by
   intro p _ h
