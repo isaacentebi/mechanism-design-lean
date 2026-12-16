@@ -1,5 +1,5 @@
 4 agents · 16 report profiles · 25 feasible outcomes
-Honesty fails at the supplied charges.
+Honesty fails at the supplied charges. This is the most a lie can gain.
 At (buyer0=0, buyer1=0, buyer2=0, buyer3=1), buyer3 gains 1 by reporting 0 instead of 1.
   Honest · 3+1, charge 1, payoff 0
   Lie    · 3+1, charge 0, payoff 1

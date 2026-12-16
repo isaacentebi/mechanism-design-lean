@@ -1,1 +1,1 @@
-Passed 640 cases. Verified 238 truthful schedules, their highest voluntary charges and 402 negative cycles.
+Passed 640 cases. Verified 238 truthful schedules and 402 shortest cycles with maximum average gain. Checked the largest gain, its smallest achievable bound and the highest voluntary charges at that bound.

@@ -23,12 +23,12 @@ Definition 2.2.7 specifies the decisions used in 2.2.8. The three observations i
 | 2 | [Unit flows and worker-job bijections](Vohra/Network/Assignment.lean) |
 | 3 | [Compounded returns and minimum-cost routes](Vohra/Network/Returns.lean) |
 | 4 | [Unit demand on the nonconvex type domain](Vohra/TypeExamples/UnitDemand.lean) |
-| 5 | [Whole value square and finite witness](Vohra/TypeExamples/Cycles.lean) and [checker run](evidence/examples.txt) |
+| 5 | [Whole value square](Vohra/TypeExamples/Cycles.lean), [printed cycle](evidence/examples.txt) and [sharp six-report cycle](evidence/six.txt) |
 | 6 | [Convex values on the unit interval](Vohra/TypeExamples/Cycles.lean) |
 | 7–8 | [Limits of Roberts’s theorem](Vohra/Roberts/Examples.lean) |
 | 9 | [Full interval and both price bounds](Vohra/TypeExamples/Jump.lean) and [checker run](evidence/examples.txt) |
 | 10 | [Full demand rule and nonunique payments](Vohra/FullRationing/Dictator.lean) |
-| 11 | [Whole simplex](Vohra/Simplex.lean) and [checker run](evidence/examples.txt) |
+| 11 | [Whole simplex](Vohra/Simplex.lean), [least unavoidable gain](Vohra/Regret/Simplex.lean) and [checker run](evidence/examples.txt) |
 | 12 | [Path independence without incentives](Vohra/TypeExamples/Parabola.lean) |
 | 13 | [Interim and contingent charges](Vohra/Correlated/Example13.lean) |
 | 14 | [Equal tie chances and the distribution of the maximum](Vohra/Polymatroid/Efficient.lean) |

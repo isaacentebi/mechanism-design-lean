@@ -1,4 +1,4 @@
-"""Cross-check checkIC --profiles with exact payoffs and exhaustive simple paths."""
+"""Cross-check checkIC --profiles with exact payoffs, simple cycles and paths."""
 
 import os
 import random
@@ -30,13 +30,15 @@ def change(r, i, s):
     return r[:i] + (s,) + r[i + 1:]
 
 
-def highest(values, rule):
-    # At fixed opponents' reports, each path bounds the first charge by
-    # the final truthful value plus all the value differences along the path.
+def optimum(values, rule):
+    # Closing each simple path gives a cycle whose mean gain is independent
+    # of payments. One common bound must cover every agent and opponent report.
     n = len(values[0])
     caps = {r: [values[i][t][a] for i, t in enumerate(r)] for r, a in rule.items()}
-    for i, v in enumerate(values):
-        for r in rule:
+    # Break ties by profile with own report zero, then agent, then cycle length.
+    bound, witness, paths = Q(0), None, []
+    for r in sorted(rule):
+        for i, v in enumerate(values):
             if r[i] != 0:
                 continue
             rows = [change(r, i, s) for s in range(n)]
@@ -45,10 +47,13 @@ def highest(values, rule):
                 for path in permutations(range(n), size):
                     x, y = path[0], path[-1]
                     cost = sum(u[t][t] - u[t][s] for t, s in zip(path, path[1:]))
-                    if cost + u[y][y] - u[y][x] < 0:
-                        return None
-                    caps[rows[x]][i] = min(caps[rows[x]][i], cost + u[y][y])
-    return caps
+                    if (mean := Q(u[y][x] - u[y][y] - cost, size)) > bound:
+                        bound, witness = mean, (r, i, size)
+                    paths.append((rows[x], i, size - 1, cost + u[y][y]))
+    # Every edge allows the global bound, even where local honesty is possible.
+    for r, i, length, ceiling in paths:
+        caps[r][i] = min(caps[r][i], ceiling + length * bound)
+    return bound, caps, witness
 
 
 def check(output, names, values, rule, prices):
@@ -74,12 +79,18 @@ def check(output, names, values, rule, prices):
                     v = pay(p, r, i, s)
                     if u < v:
                         q = change(r, i, s)
-                        yield (r, i, s), [
+                        yield (r, i, s), (v - u, [
                             f"At {rows[r]}, {agents[i]} gains {v-u} by reporting "
                             f"{types[s]} instead of {types[t]}.",
                             f"  Honest · {outcomes[rule[r]]}, charge {p[r][i]}, payoff {u}",
                             f"  Lie    · {outcomes[rule[q]]}, charge {p[q][i]}, payoff {v}",
-                        ]
+                        ])
+
+    def largest(gains, bound=None):
+        best = max(g for g, _ in gains.values())
+        assert bound is None or best == bound, output
+        assert any(lines[:3] == detail for g, detail in gains.values() if g == best), output
+        del lines[:3]
 
     def refusal(p):
         return next(((r, i, u) for r in rule for i in I if (u := pay(p, r, i, r[i])) < 0), None)
@@ -97,9 +108,8 @@ def check(output, names, values, rule, prices):
     expect(f"{len(I)} agents · {len(rows)} report profiles · {len(K)} feasible outcomes")
     gains = dict(lies(prices))
     if gains:
-        expect("Honesty fails at the supplied charges.")
-        for line in next(iter(gains.values())):
-            expect(line)
+        expect("Honesty fails at the supplied charges. This is the most a lie can gain.")
+        largest(gains)
     else:
         expect("Honesty passes. No unilateral misreport improves payoff.")
     if failed := refusal(prices):
@@ -118,8 +128,9 @@ def check(output, names, values, rule, prices):
         expect(f"Efficiency fails. At {rows[bad]}, {outcomes[old]} gives total value "
                f"{totals[bad][old]}. Switching to {outcomes[best]} gives {totals[bad][best]}.")
 
-    upper = highest(values, rule)
-    if upper is None:
+    bound, upper, witness = optimum(values, rule)
+    assert not refusal(upper), output
+    if bound > 0:
         assert bad is not None
         expect("No charges can make this allocation truthful.")
         m = re.fullmatch(r"Cycle for (\S+) starting at (\(.*\)) · (.*)", lines.pop(0))
@@ -129,14 +140,25 @@ def check(output, names, values, rule, prices):
         path = [types.index(t) for t in m[3].split(" → ")]
         assert len(path) > 1 and path[0] == path[-1] == r[i], output
         edges = [(change(r, i, t), i, s) for t, s in zip(path, path[1:])]
+        assert len(set(path[:-1])) == len(edges), output
+        assert (change(r, i, 0), i, len(edges)) == witness, output
         gain = sum(pay(prices, q, i, s) - pay(prices, q, i, q[i]) for q, i, s in edges)
-        assert gain > 0
+        assert gain == bound * len(edges) > 0, output
+        assert all(pay(upper, q, i, s) - pay(upper, q, i, q[i]) == bound
+                   for q, i, s in edges), output
         expect(f"Cycle cost {-gain}. The gains add to {gain} at any prices.")
         expect("A profitable lie on this cycle at the supplied charges")
-        assert any(lines == gains.get(edge) for edge in edges), output
+        assert any(lines[:3] == gains[edge][1] for edge in edges if edge in gains), output
+        del lines[:3]
+        expect(f"Smallest possible maximum gain from lying · {bound}")
+        expect("Highest charges at that bound with nonnegative honest payoffs")
+        schedule(upper)
+        expect("A lie that gains the full amount at these charges")
+        largest(dict(lies(upper)), bound)
+        assert not lines, output
         return "cycle"
 
-    assert not refusal(upper) and not dict(lies(upper))
+    assert not dict(lies(upper)), output
     expect("Highest truthful and voluntary charges for this allocation")
     schedule(upper)
     if bad is None:
@@ -251,7 +273,17 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         path, rng = Path(tmp) / "market.txt", random.Random(546)
         counts = Counter(trial(path, rng, *case) for case in cases())
+        # Both agents attain mean 1 at the first profile. The first agent has
+        # lengths 3 and 4 and must win the tie despite the second agent's swap.
+        first = [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 1], [1, 0, 0, 0]]
+        second = [[0, 1, 0, 0], [1, 0, 0, 0], [0] * 4, [0] * 4]
+        rule = [(a + b) % 4 for a, b in product(range(4), repeat=2)]
+        trial(path, rng, [first, second], rule, [(0, 0)] * 16, None)
         rejected = malformed(path)
     print(f"Passed {sum(counts.values())} markets including the 5.4.6 example. Checked "
-          f"{counts['cycle']} negative cycles, {counts['efficient']+counts['inefficient']} highest "
-          f"charge tables, {counts['efficient']} VCG tables and {rejected} malformed inputs.")
+          f"{counts['cycle']} shortest cycles with maximum average gain for the selected bidder "
+          f"and opponent reports, {counts['efficient']+counts['inefficient']} highest "
+          f"truthful charge tables, {counts['efficient']} VCG tables and {rejected} malformed inputs. "
+          "Verified the largest gain across all profiles and the highest voluntary charges "
+          "at the smallest achievable bound. An additional tie test verified that bidder "
+          "order takes priority over cycle length.")

@@ -3,3 +3,7 @@ Reports · d → a → b → c → d
 Cycle cost -4. The gains add to 4 at any prices.
 At zero prices
 Type d gets 2 by telling the truth and 3 by reporting a. The lie gains 1.
+Largest gain at zero prices · 1 · a reporting b (payoff 2 → 3)
+Smallest possible maximum gain from lying · 1
+Highest charges at that bound with nonnegative honest payoffs · a pays 2, b pays 2, c pays 2, d pays 2, other pays 0
+Largest gain at these charges · 1 · a reporting b (payoff 0 → 1)

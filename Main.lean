@@ -1,13 +1,9 @@
 module
 
 public import Vohra.Examples
-public import Vohra.Voluntary.Answer
-public import Vohra.Profiles.All
-public import Vohra.ProfileIndex.All
+public import Vohra.Regret.Report
 meta import Vohra.Examples
-meta import Vohra.Voluntary.Answer
-meta import Vohra.Profiles.All
-meta import Vohra.ProfileIndex.All
+meta import Vohra.Regret.Report
 
 open Vohra IC Checker Examples
 
@@ -19,6 +15,11 @@ private def explainLie {n : ℕ} (U : Input n) (label : Fin n → String)
   let (t,s) := m
   s!"Type {label t} gets {U t t - p t} by telling the truth and {U t s - p s} by reporting {label s}. The lie gains {gain U p t s}."
 
+private def largestGain {n : ℕ} [NeZero n] (U : Input n) (label : Fin n → String)
+    (p : Fin n → ℚ) (atPrices : String) : IO Unit := do
+  let (t,s) := Regret.worst U p
+  IO.println s!"Largest gain at {atPrices} · {gain U p t s} · {label t} reporting {label s} (payoff {U t t - p t} → {U t s - p s})"
+
 private def participation {n : ℕ} (U : Input n) (label : Fin n → String) (p : Fin n → ℚ) : IO Unit :=
   match optOut U p with
   | none => IO.println "Every type gets at least zero by participating truthfully."
@@ -26,15 +27,18 @@ private def participation {n : ℕ} (U : Input n) (label : Fin n → String) (p 
 
 private def showResult {n : ℕ} (U : Input n) (label : Fin n → String)
     (prices : Option (Fin n → ℚ) := none) : IO Unit := do
-  let result := solveWithHighest U
+  let result := Regret.assess U
   if let some p := prices then
     IO.println s!"Given prices · {fmtPrices label p}"
     let lie := match result with
-      | .cycle _ moves _ => findLie U p moves
+      | .cycle c _ => findLie U p c.moves
       | .payments _ _ => audit U p
     match lie with
     | none => IO.println "Honesty is optimal at these prices. Ties count."
-    | some m => IO.println (explainLie U label p m)
+    | some m =>
+      let _ : NeZero n := ⟨(Nat.zero_lt_of_lt m.1.isLt).ne'⟩
+      IO.println (explainLie U label p m)
+      largestGain U label p "the given prices"
     participation U label p
   match result with
   | .payments p best =>
@@ -44,7 +48,8 @@ private def showResult {n : ℕ} (U : Input n) (label : Fin n → String)
       IO.println "These are also the highest truthful charges that keep every type willing to participate."
     else
       IO.println s!"Highest truthful charges with voluntary participation · {fmtPrices label best}"
-  | .cycle i moves w =>
+  | .cycle ⟨i,moves,w⟩ best =>
+    let _ : NeZero n := ⟨(Nat.zero_lt_of_lt i.isLt).ne'⟩
     let reports := moves.map fun m => label m.2
     IO.println "No prices can make every type honest."
     IO.println s!"Reports · {String.intercalate " → " (label i :: reports)}"
@@ -53,6 +58,10 @@ private def showResult {n : ℕ} (U : Input n) (label : Fin n → String)
       IO.println "At zero prices"
       if let some m := findLie U (fun _ => 0) moves then
         IO.println (explainLie U label (fun _ => 0) m)
+      largestGain U label (fun _ => 0) "zero prices"
+    IO.println s!"Smallest possible maximum gain from lying · {best.limit}"
+    IO.println s!"Highest charges at that bound with nonnegative honest payoffs · {fmtPrices label best.prices}"
+    largestGain U label best.prices "these charges"
 
 private def examples : IO Unit := do
   IO.println "Example 11 · page 71 · three pure types"
@@ -132,12 +141,12 @@ private def showSchedule (names : Names m n k) (p : Charges m n) : IO Unit := do
         IO.println s!"  {profileText names r} · {s}"
 
 private def showGrade (names : Names m n k) (M : Market m n k) (p : Charges m n) : IO Unit := do
-  let result := grade M p
+  let result := Regret.Full.grade M p
   IO.println s!"{m} agents · {n ^ m} report profiles · {k} feasible outcomes"
   match result.lie with
   | none => IO.println "Honesty passes. No unilateral misreport improves payoff."
   | some (i,r,s) =>
-    IO.println "Honesty fails at the supplied charges."
+    IO.println "Honesty fails at the supplied charges. This is the most a lie can gain."
     describeLie names M p i r s
   match result.exit with
   | none => IO.println "Participation passes. Every truthful payoff is at least zero."
@@ -149,8 +158,8 @@ private def showGrade (names : Names m n k) (M : Market m n k) (p : Charges m n)
   | some (r,a) =>
     let old := M.give r
     IO.println s!"Efficiency fails. At {profileText names r}, {names.outcomes old} gives total value {total M r old}. Switching to {names.outcomes a} gives {total M r a}."
-  match obstruction M with
-  | some (i,r,t,moves,w) =>
+  match Regret.Full.assess M with
+  | some (i,r,⟨t,moves,w⟩,e) =>
     let labels := names.types t :: (moves.map fun b => names.types b.2)
     IO.println "No charges can make this allocation truthful."
     IO.println s!"Cycle for {names.agents i} starting at {profileText names r} · {String.intercalate " → " labels}"
@@ -158,11 +167,19 @@ private def showGrade (names : Names m n k) (M : Market m n k) (p : Charges m n)
     if let some (a,b) := findLie (M.input i r) (schedule p i r) moves then
       IO.println "A profitable lie on this cycle at the supplied charges"
       describeLie names M p i (Function.update r i a) b
+    let best := Regret.Full.readPrices (Regret.Full.store M e)
+    IO.println s!"Smallest possible maximum gain from lying · {e}"
+    IO.println "Highest charges at that bound with nonnegative honest payoffs"
+    showSchedule names best
+    if let some (a,q,b) := Regret.worstProfile M best then
+      IO.println "A lie that gains the full amount at these charges"
+      describeLie names M best a q b
   | none =>
     IO.println "Highest truthful and voluntary charges for this allocation"
-    showSchedule names (highest M)
+    let best := Regret.Full.readPrices (Regret.Full.store M 0)
+    showSchedule names best
     if result.improvement.isNone then
-      if (cases m n).all (fun (i,r) => highest M i r == pivot M i r) then
+      if (cases m n).all (fun (i,r) => best i r == pivot M i r) then
         IO.println "These are also the VCG charges."
       else
         IO.println "VCG charges for this allocation"

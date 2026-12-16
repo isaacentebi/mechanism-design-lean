@@ -1,1 +1,1 @@
-Passed 145 markets including the 5.4.6 example. Checked 38 negative cycles, 107 highest charge tables, 80 VCG tables and 19 malformed inputs.
+Passed 145 markets including the 5.4.6 example. Checked 38 shortest cycles with maximum average gain for the selected bidder and opponent reports, 107 highest truthful charge tables, 80 VCG tables and 19 malformed inputs. Verified the largest gain across all profiles and the highest voluntary charges at the smallest achievable bound. An additional tie test verified that bidder order takes priority over cycle length.

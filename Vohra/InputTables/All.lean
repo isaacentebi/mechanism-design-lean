@@ -7,6 +7,7 @@ import all Init.Data.Int.Repr
 
 public import Vohra.InputTables.Format
 public import Vohra.Examples
+public import Vohra.Regret.Six
 public import Vohra.Boundary.Witness
 public import Vohra.BudgetLimit.Witness
 public import Vohra.ProfileFour.All
@@ -30,6 +31,12 @@ def report5 (t : Fin 3) : String := s!"({(ex5Types t).1},{(ex5Types t).2})"
 theorem example5 :
     short report5 !["A", "B", "C"] ex5 id =
       (include_str "../../examples/5.txt") := by decide +kernel
+
+/-- The six additive types that attain the full-square bound in Example 5
+and all their expected values for the six assigned lotteries reproduce the file exactly. -/
+theorem example5_six :
+    short Regret.Square.label !["A","B","C","D","E","F"] Regret.Square.six id =
+      (include_str "../../examples/5-six.txt") := by decide +kernel
 
 def outcome9 (i : Fin 2) : String :=
   match ex9Alloc i with

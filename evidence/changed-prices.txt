@@ -1,6 +1,10 @@
 Given prices · x pays 1, y pays 0, z pays 0
 Type x gets 1 by telling the truth and 3 by reporting y. The lie gains 2.
+Largest gain at the given prices · 2 · x reporting y (payoff 1 → 3)
 Every type gets at least zero by participating truthfully.
 No prices can make every type honest.
 Reports · z → x → y → z
 Cycle cost -3. The gains add to 3 at any prices.
+Smallest possible maximum gain from lying · 1
+Highest charges at that bound with nonnegative honest payoffs · x pays 2, y pays 2, z pays 2
+Largest gain at these charges · 1 · x reporting y (payoff 0 → 1)

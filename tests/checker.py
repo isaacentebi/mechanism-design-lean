@@ -1,4 +1,4 @@
-"""Cross-check the built CLI by enumerating report permutations with exact fractions."""
+"""Cross-check the CLI with exact permutations, simple cycles and price bounds."""
 
 import os
 import random
@@ -13,6 +13,34 @@ from pathlib import Path
 
 def amounts(line):
     return [Q(z) for z in re.findall(r"t\d+ pays ([^,\s]+)", line)]
+
+
+def minimum_gain(u):
+    # Charges cancel around a cycle, so its mean gain is a lower bound.
+    # Start at the smallest type to examine each simple cycle just once.
+    bound, shortest = Q(0), 0
+    for size in range(2, len(u) + 1):
+        for cycle in permutations(range(len(u)), size):
+            if cycle[0] != min(cycle):
+                continue
+            gain = sum(u[i][j] - u[i][i] for i, j in zip(cycle, cycle[1:] + cycle[:1]))
+            # Sizes increase, so the first cycle attaining the maximum is shortest.
+            if (mean := Q(gain, size)) > bound:
+                bound, shortest = mean, size
+    return bound, shortest
+
+
+def highest(u, bound):
+    # Shift each difference by the allowed gain and propagate participation
+    # caps along paths of at most n−1 edges, retaining shorter paths too.
+    types = range(len(u))
+    caps = [u[i][i] for i in types]
+    for _ in range(len(u) - 1):
+        caps = [
+            min(caps[i], min(caps[j] + u[i][i] - u[i][j] + bound for j in types))
+            for i in types
+        ]
+    return caps
 
 
 def trial(path, values, allocation, prices):
@@ -38,12 +66,25 @@ def trial(path, values, allocation, prices):
     def willing(p):
         return all(u[i][i] >= p[i] for i in types)
 
+    def largest(line, title, p):
+        best = max(gain(i, j, p) for i in types for j in types)
+        assert best > 0 and any(
+            line == f"Largest gain at {title} · {best} · t{i} reporting t{j} "
+                    f"(payoff {u[i][i] - p[i]} → {u[i][j] - p[j]})"
+            for i in types for j in types if gain(i, j, p) == best
+        ), output
+        return best
+
     # Every permutation is a collection of cycles. Any single cycle can be
     # completed to a permutation by leaving all other types at the truth.
     possible = all(
         sum(u[i][j] - u[i][i] for i, j in enumerate(perm)) <= 0
         for perm in permutations(types)
     )
+    bound, shortest = minimum_gain(u)
+    assert possible == (bound == 0), output
+    upper = highest(u, bound)
+    assert willing(upper), output
     actual, success, proposed = output.partition("Honesty is possible")
     assert bool(success) == possible, output
     assert amounts(actual.splitlines()[0]) == prices, output
@@ -55,10 +96,12 @@ def trial(path, values, allocation, prices):
         r"The lie gains (\S+)\.", actual
     )
     assert len(lies) == int(not honest(prices)), output
+    assert output.count("Largest gain at the given prices") == len(lies), output
     for i, truth, lie, j, change in lies:
         i, j = int(i), int(j)
         assert Q(change) == gain(i, j, prices) > 0, output
         assert Q(truth) == u[i][i] - prices[i] and Q(lie) == u[i][j] - prices[j], output
+        largest(actual.splitlines()[2], "the given prices", prices)
     opt_out = re.findall(
         r"Type t(\d+) gets (\S+) when truthful and gains (\S+) by opting out", actual
     )
@@ -68,16 +111,12 @@ def trial(path, values, allocation, prices):
         assert Q(utility) == u[i][i] - prices[i] == -Q(change) < 0, output
 
     if possible:
+        assert "Smallest possible maximum gain" not in output, output
+        assert "Highest charges at that bound" not in output, output
+        assert "Largest gain at these charges" not in output, output
         p = amounts(proposed.splitlines()[0])
         assert len(p) == len(types) and honest(p), output
         assert ("Every type gets at least zero" in proposed) == willing(p), output
-        # Propagate each participation bound one report at a time. A cheapest
-        # simple route visits at most n types, so n−1 rounds suffice.
-        upper = [u[i][i] for i in types]
-        for _ in range(len(types) - 1):
-            upper = [
-                min(upper[j] + u[i][i] - u[i][j] for j in types) for i in types
-            ]
         if "These are also the highest" in proposed:
             best = p
         else:
@@ -87,16 +126,25 @@ def trial(path, values, allocation, prices):
             assert all(a <= b for a, b in zip(prices, best)), output
     else:
         reports = output.split("Reports · ")[1].splitlines()[0]
-        moves = [int(i) for i in re.findall(r"t(\d+)", reports)]
+        assert re.fullmatch(r"t\d+(?: → t\d+)+", reports), output
+        moves = [int(t[1:]) for t in reports.split(" → ")]
         weight, total = re.search(
             r"Cycle cost (\S+)\. The gains add to (\S+) at any prices", output
         ).groups()
-        assert len(moves) > 1 and moves[0] == moves[-1], output
+        assert moves[0] == moves[-1], output
         edges = list(zip(moves, moves[1:]))
+        assert len(set(moves[:-1])) == len(edges) == shortest, output
         [(i, _, _, j, _)] = lies
         assert (int(i), int(j)) in edges, output
         actual_gain = sum(gain(i, j, prices) for i, j in edges)
-        assert actual_gain == Q(total) == -Q(weight) > 0, output
+        assert actual_gain == Q(total) == -Q(weight) == bound * len(edges) > 0, output
+        assert all(gain(i, j, upper) == bound for i, j in edges), output
+        summary, charges, witness = output.splitlines()[-3:]
+        assert summary == f"Smallest possible maximum gain from lying · {bound}", output
+        schedule = ", ".join(f"t{i} pays {upper[i]}" for i in types)
+        assert charges == ("Highest charges at that bound with nonnegative honest payoffs · "
+                           + schedule), output
+        assert largest(witness, "these charges", upper) == bound, output
     return possible
 
 
@@ -120,8 +168,20 @@ if __name__ == "__main__":
         table = Path(tmp) / "table.txt"
         table.write_text("a b\nx a 0 1\nx b 1 0\n")
         duplicate = subprocess.check_output([".lake/build/bin/checkIC", table], text=True)
-        assert "#1(x) → #2(x)" in duplicate and "#2(x) → #1(x)" in duplicate, duplicate
+        assert re.search(r"^Reports · #([12])\(x\) → #(?!\1)[12]\(x\) → #\1\(x\)$",
+                         duplicate, re.M), duplicate
+        assert "Cycle cost -2. The gains add to 2 at any prices." in duplicate, duplicate
         assert re.search(r"Type #(1|2)\(x\).*by reporting #(?!\1)[12]\(x\)", duplicate), duplicate
+        assert "Largest gain at the given prices" not in duplicate, duplicate
+        zero, summary, charges, witness = duplicate.splitlines()[-4:]
+        assert summary == "Smallest possible maximum gain from lying · 1", duplicate
+        assert charges == ("Highest charges at that bound with nonnegative honest payoffs · "
+                           "#1(x) pays 0, #2(x) pays 0"), duplicate
+        for title, line in [("zero prices", zero), ("these charges", witness)]:
+            assert re.fullmatch(rf"Largest gain at {title} · 1 · #([12])\(x\) reporting "
+                                r"#(?!\1)[12]\(x\) \(payoff 0 → 1\)", line), duplicate
         counts = Counter(trial(table, *data) for data in cases())
-    print(f"Passed {sum(counts.values())} cases. Verified {counts[True]} truthful schedules, "
-          f"their highest voluntary charges and {counts[False]} negative cycles.")
+    print(f"Passed {sum(counts.values())} cases. Verified {counts[True]} truthful schedules "
+          f"and {counts[False]} shortest cycles with maximum average gain. Checked the "
+          "largest gain, its smallest achievable bound and the highest voluntary charges "
+          "at that bound.")

@@ -129,6 +129,22 @@ def Correct (U : Input n) : Answer n → Prop
       (∀ p : Fin n → ℝ, (moves.map fun m => gain (realTable U) p m.1 m.2).sum = -(w : ℝ)) ∧
       ∀ p : Fin n → ℚ, ∃ m, findLie U p moves = some m ∧ m ∈ moves ∧ 0 < gain U p m.1 m.2
 
+/-- On a rational table with payoff equal to value less price, any genuine
+negative cycle of reports rules out all real truthful charges and the scan
+finds a profitable deviation on it at every rational price vector. -/
+theorem correct_cycle (U : Input n) {i : Fin n} (r : Route i i)
+    {moves : List (Move n)} {w : ℚ} (hr : reports r = moves)
+    (hc : cost (arc (realTable U)) r = (w : ℝ)) (hn : w < 0) :
+    Correct U (.cycle i moves w) := by
+  have hneg : cost (arc (realTable U)) r < 0 := by rw [hc]; exact Rat.cast_lt_zero.mpr hn
+  refine ⟨⟨r,hr,hc⟩, hn, fun h => (not_lt.mpr ((rochet _).mp h i r)) hneg, ?_, ?_⟩
+  · intro p
+    rw [← hr, reports_gain, cycle_gain, hc]
+  intro p
+  rw [← hr]
+  obtain ⟨m, hm⟩ := findLie_exists U p r hneg
+  exact ⟨m,hm,findLie_sound hm⟩
+
 /-- With other reports fixed and a finite table of rational private values, using expected values
 for lotteries, the checker returns rational charges making honesty maximize value minus charge or
 a negative cycle ruling out all truthful real charges and revealing a profitable listed lie at any
@@ -142,14 +158,7 @@ theorem solve_correct (U : Input n) : Correct U (solve U) := by
     have hn : (paths (arc U) i i).weight < 0 := of_decide_eq_true hnegBool
     obtain ⟨r, hr, hc⟩ := valid_paths (arc U) i i
     rw [← real_arc] at hc
-    have hneg : cost (arc (realTable U)) r < 0 := by rw [hc]; exact Rat.cast_lt_zero.mpr hn
-    refine ⟨⟨r,hr,hc⟩, hn, fun h => (not_lt.mpr ((rochet _).mp h i r)) hneg, ?_, ?_⟩
-    · intro p
-      rw [← hr, reports_gain, cycle_gain, hc]
-    intro p
-    rw [← hr]
-    obtain ⟨m, hm⟩ := findLie_exists U p r hneg
-    exact ⟨m,hm,findLie_sound hm⟩
+    exact correct_cycle U r hr hc hn
   next he =>
     rw [List.find?_eq_none] at he
     have hh := prices_honest U (fun i => not_lt.mp fun h => he i (List.mem_finRange i)

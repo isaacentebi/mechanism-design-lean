@@ -1,0 +1,9 @@
+No prices can make every type honest.
+Reports · (1/2,0) → (1,0) → (1,1/2) → (1/2,1) → (0,1) → (0,1/2) → (1/2,0)
+Cycle cost -1/3. The gains add to 1/3 at any prices.
+At zero prices
+Type (1/2,0) gets 1/12 by telling the truth and 1/6 by reporting (1,0). The lie gains 1/12.
+Largest gain at zero prices · 1/2 · (1,0) reporting (1/2,1) (payoff 1/3 → 5/6)
+Smallest possible maximum gain from lying · 1/18
+Highest charges at that bound with nonnegative honest payoffs · (1,0) pays -1/36, (1,1/2) pays 1/4, (1/2,1) pays 4/9, (0,1) pays 11/36, (0,1/2) pays 1/12, (1/2,0) pays -1/18
+Largest gain at these charges · 1/18 · (1,0) reporting (1,1/2) (payoff 13/36 → 5/12)
