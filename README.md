@@ -30,7 +30,7 @@ lake exe checkIC examples/11.txt 1 0 0
 lake env lean Audit.lean
 ```
 
-For another table, the first line names the outcomes. Each following line gives a type name, the outcome that report receives, then that true type’s value for **every** outcome in header order. Use distinct names without spaces. Use integers or fractions like 1/3. Optional charges follow the filename in type order. A charge is paid by the agent. A negative charge is money received.
+For another table, the first line names the outcomes. Each following line gives a type name, the outcome that report receives, then that true type’s value for **every** outcome in header order. Use names without spaces. If type names repeat, the output gives every type its row number. Repeated outcome names refer to the first matching column. Use integers or fractions like 1/3. Optional charges follow the filename in type order. A charge is paid by the agent. A negative charge is money received.
 
 ```text
 a b c
@@ -43,7 +43,7 @@ The checker handles one agent holding the other agents’ reports fixed. For dom
 
 [The proof](Vohra/IC/Checker.lean) covers the exact rational computation on typed tables and the resulting real-number claims. Parsing names, transcribing the PDF, displaying the answer and compiling Lean to machine code are outside the mathematical proof. Lean also evaluates the three [example answers](Vohra/Examples.lean) in its kernel. The [audit](Audit.lean) prints the dependencies of the main results and checks every imported declaration from the project’s proof modules. The only permitted foundational axioms here are propositional extensionality, classical choice and quotient soundness.
 
-An independent [executable test](tests/checker.py) enumerates report permutations using exact Python fractions. Run `python3 tests/checker.py` after building. It checks all 512 binary 3-by-3 tables and 128 seeded rational cases with up to seven types, including repeated outcomes. [All 640 passed](evidence/crosscheck.txt), with 238 verified payment schedules and 402 verified negative cycles.
+An independent [executable test](tests/checker.py) enumerates report permutations using exact Python fractions. Run `python3 tests/checker.py` after building. It checks all 512 binary 3-by-3 tables and 128 seeded rational cases with up to seven types, including repeated outcomes. It recomputes the gain and checks that the reported lie belongs to the displayed cycle whenever implementation fails. A separate regression uses two identically named types. [All 640 passed](evidence/crosscheck.txt), with 238 verified payment schedules and 402 verified negative cycles.
 
 ## Theorem guide
 

@@ -20,13 +20,17 @@ private def participation {n : ℕ} (U : Input n) (label : Fin n → String) (p 
 
 private def showResult {n : ℕ} (U : Input n) (label : Fin n → String)
     (prices : Option (Fin n → ℚ) := none) : IO Unit := do
+  let result := solve U
   if let some p := prices then
     IO.println s!"Given prices · {fmtPrices label p}"
-    match audit U p with
+    let lie := match result with
+      | .cycle _ moves _ => findLie U p moves
+      | .payments _ => audit U p
+    match lie with
     | none => IO.println "Honesty is optimal at these prices. Ties count."
     | some m => IO.println (explainLie U label p m)
     participation U label p
-  match solve U with
+  match result with
   | .payments p =>
     IO.println s!"Honesty is possible · {fmtPrices label p}"
     participation U label p
@@ -35,10 +39,10 @@ private def showResult {n : ℕ} (U : Input n) (label : Fin n → String)
     IO.println "No prices can make every type honest."
     IO.println s!"Reports · {String.intercalate " → " (label i :: reports)}"
     IO.println s!"Cycle cost {w}. The gains add to {-w} at any prices."
-    let p := prices.getD (fun _ => 0)
-    if prices.isNone then IO.println "At zero prices"
-    if let some m := findLie U p moves then
-      if prices.isNone || audit U p != some m then IO.println (explainLie U label p m)
+    if prices.isNone then
+      IO.println "At zero prices"
+      if let some m := findLie U (fun _ => 0) moves then
+        IO.println (explainLie U label (fun _ => 0) m)
 
 private def examples : IO Unit := do
   IO.println "Example 11 · page 71 · three pure types"
@@ -70,6 +74,8 @@ private def fileDemo (file : String) (prices : List String) : IO Unit := do
   let header :: data := lines.filter (!·.isEmpty)
     | throw (IO.userError "The first line should give the outcome names.")
   let names := header.toArray
+  if !decide header.Nodup then
+    IO.println "Repeated outcome names refer to the first matching column."
   let rows ← data.toArray.mapM fun row => do
     let label :: allocation :: entries := row
       | throw (IO.userError "Give a type name, assigned outcome and values for all outcomes.")
@@ -79,7 +85,10 @@ private def fileDemo (file : String) (prices : List String) : IO Unit := do
   let p ← if prices.isEmpty then pure none else some <$> numbers rows.size prices
   let v (i : Fin rows.size) := rows[i.val].2.2
   let g (i : Fin rows.size) := rows[i.val].2.1
-  showResult (table v g) (fun i => rows[i.val].1) p
+  let label (i : Fin rows.size) := rows[i.val].1
+  let labels := if (rows.toList.map Prod.fst).Nodup then label
+    else fun i => s!"#{i.val + 1}({label i})"
+  showResult (table v g) labels p
 
 public def main (args : List String) : IO Unit :=
   match args with

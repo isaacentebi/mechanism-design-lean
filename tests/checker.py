@@ -54,14 +54,16 @@ def trial(path, values, allocation, prices):
         r"Type t(\d+) gets (\S+) by telling the truth and (\S+) by reporting t(\d+)\. "
         r"The lie gains (\S+)\.", actual
     )
-    assert bool(lies) == (not honest(prices)), output
+    assert len(lies) == int(not honest(prices)), output
     for i, truth, lie, j, change in lies:
         i, j = int(i), int(j)
         assert Q(change) == gain(i, j, prices) > 0, output
         assert Q(truth) == u[i][i] - prices[i] and Q(lie) == u[i][j] - prices[j], output
-    for i, utility, change in re.findall(
+    opt_out = re.findall(
         r"Type t(\d+) gets (\S+) when truthful and gains (\S+) by opting out", actual
-    ):
+    )
+    assert len(opt_out) == int(not willing(prices)), output
+    for i, utility, change in opt_out:
         i = int(i)
         assert Q(utility) == u[i][i] - prices[i] == -Q(change) < 0, output
 
@@ -76,7 +78,10 @@ def trial(path, values, allocation, prices):
             r"Cycle cost (\S+)\. The gains add to (\S+) at any prices", output
         ).groups()
         assert len(moves) > 1 and moves[0] == moves[-1], output
-        actual_gain = sum(gain(i, j, prices) for i, j in zip(moves, moves[1:]))
+        edges = list(zip(moves, moves[1:]))
+        [(i, _, _, j, _)] = lies
+        assert (int(i), int(j)) in edges, output
+        actual_gain = sum(gain(i, j, prices) for i, j in edges)
         assert actual_gain == Q(total) == -Q(weight) > 0, output
     return possible
 
@@ -98,6 +103,11 @@ def cases():
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
-        counts = Counter(trial(Path(tmp) / "table.txt", *data) for data in cases())
+        table = Path(tmp) / "table.txt"
+        table.write_text("a b\nx a 0 1\nx b 1 0\n")
+        duplicate = subprocess.check_output([".lake/build/bin/checkIC", table], text=True)
+        assert "#1(x) → #2(x)" in duplicate and "#2(x) → #1(x)" in duplicate, duplicate
+        assert re.search(r"Type #(1|2)\(x\).*by reporting #(?!\1)[12]\(x\)", duplicate), duplicate
+        counts = Counter(trial(table, *data) for data in cases())
     print(f"Passed {sum(counts.values())} cases. Verified {counts[True]} schedules "
           f"and {counts[False]} negative cycles.")
