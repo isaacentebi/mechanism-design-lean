@@ -31,4 +31,4 @@ Definition 2.2.7 specifies the decisions used in 2.2.8. The three observations i
 | 11 | [Whole simplex](Vohra/Simplex.lean) and [checker run](evidence/examples.txt) |
 | 12 | [Path independence without incentives](Vohra/TypeExamples/Parabola.lean) |
 | 13 | [Interim and contingent charges](Vohra/Correlated/Example13.lean) |
-| 14 | Open |
+| 14 | [Equal tie chances and the distribution of the maximum](Vohra/Polymatroid/Efficient.lean) |

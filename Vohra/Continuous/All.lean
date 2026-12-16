@@ -16,6 +16,7 @@ public import Vohra.Continuous.Paths
 public import Vohra.Continuous.PaymentLimit
 public import Vohra.Continuous.Payments
 public import Vohra.Continuous.Plateau
+public import Vohra.Continuous.Primitives
 public import Vohra.Continuous.Product
 public import Vohra.Continuous.Revenue
 public import Vohra.Continuous.Signal
