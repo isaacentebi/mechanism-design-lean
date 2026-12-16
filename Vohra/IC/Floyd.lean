@@ -22,25 +22,30 @@ structure Entry (n : ℕ) where
   moves : List (Move n)
   deriving Repr
 
-abbrev Matrix (n : ℕ) := Fin n → Fin n → Entry n
+/-- Each stage is stored as data. A function returning an entry could
+recompute the previous stage every time the compiler applies it. -/
+structure Matrix (n : ℕ) where
+  rows : Vector (Vector (Entry n) n) n
 
-/-- Store a row once instead of recomputing its entries each time they are read. -/
-def memo {α : Type} (f : Fin n → α) : Fin n → α :=
-  let v := Vector.ofFn f
-  fun i => v[i.val]
+instance : CoeFun (Matrix n) (fun _ => Fin n → Fin n → Entry n) :=
+  ⟨fun M i j => M.rows[i.val][j.val]⟩
 
-@[simp] theorem memo_eq {α : Type} (f : Fin n → α) : memo f = f := by
-  funext i
-  simp [memo]
+def tabulate (f : Fin n → Fin n → Entry n) : Matrix n :=
+  ⟨Vector.ofFn fun i => Vector.ofFn (f i)⟩
+
+@[simp] theorem tabulate_eq (f : Fin n → Fin n → Entry n) (i j : Fin n) :
+    tabulate f i j = f i j := by
+  change (tabulate f).rows[i.val][j.val] = _
+  simp [tabulate]
 
 def start (w : Fin n → Fin n → ℚ) : Matrix n :=
-  memo fun i => memo fun j => ⟨w i j, [(j,i)]⟩
+  tabulate fun i j => ⟨w i j, [(j,i)]⟩
 
 def better (a b c : Entry n) : Entry n :=
   if b.weight + c.weight < a.weight then ⟨b.weight + c.weight, c.moves ++ b.moves⟩ else a
 
 def step (M : Matrix n) (k : Fin n) : Matrix n :=
-  memo fun i => memo fun j => better (M i j) (M i k) (M k j)
+  tabulate fun i j => better (M i j) (M i k) (M k j)
 
 def visit (M : Matrix n) : List (Fin n) → Matrix n
   | [] => M
@@ -55,7 +60,7 @@ def Triangle (M : Matrix n) (k : Fin n) : Prop :=
 
 theorem step_weight (M : Matrix n) (k i j : Fin n) :
     (step M k i j).weight = min (M i j).weight ((M i k).weight + (M k j).weight) := by
-  simp only [step, memo_eq, better]
+  simp only [step, tabulate_eq, better]
   split
   · exact (min_eq_right (by linarith)).symm
   · exact (min_eq_left (by linarith)).symm
@@ -143,7 +148,7 @@ theorem valid_start (w : Fin n → Fin n → ℚ) : Valid w (start w) := by
 theorem valid_step {w : Fin n → Fin n → ℚ} {M : Matrix n} (h : Valid w M) (k : Fin n) :
     Valid w (step M k) := by
   intro i j
-  simp only [step, memo_eq, better]
+  simp only [step, tabulate_eq, better]
   split
   · obtain ⟨p,hp,cp⟩ := h i k
     obtain ⟨q,hq,cq⟩ := h k j
