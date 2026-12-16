@@ -11,6 +11,7 @@ public import Vohra.IC.Subgradient
 public import Vohra.IC.RoundTrip
 public import Vohra.IC.TriangleCycles
 public import Vohra.IC.ConvexValues
+public import Vohra.IC.Crossing
 public import Vohra.Simplex
 public import Vohra.Roberts.Examples
 public import Vohra.Examples

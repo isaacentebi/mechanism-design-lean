@@ -97,6 +97,17 @@ open Vohra
 #print axioms Examples.lie11
 #print axioms Examples.lie5
 #print axioms Examples.check9
+#print axioms IC.Interdependent.marginal_iff
+#print axioms IC.Interdependent.epic_iff
+#print axioms IC.Interdependent.epic_cycles
+#print axioms IC.Interdependent.epic_value
+#print axioms IC.Interdependent.epic_mono
+#print axioms IC.Interdependent.top_crossing
+#print axioms IC.Interdependent.wins_iff
+#print axioms IC.Interdependent.priority_highest
+#print axioms IC.Interdependent.crossing_iff
+#print axioms IC.Interdependent.printed_crossing_counterexample
+#print axioms IC.Interdependent.Partial.partial_counterexample
 #print axioms IC.bayesian_iff
 #print axioms Efficiency.groves_truthful
 #print axioms Efficiency.efficient_implementable

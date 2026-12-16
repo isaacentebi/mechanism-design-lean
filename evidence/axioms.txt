@@ -92,6 +92,17 @@
 'Vohra.Examples.lie11' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Examples.lie5' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Examples.check9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.marginal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.epic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.epic_cycles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.epic_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.epic_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.top_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.wins_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.priority_highest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.crossing_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.printed_crossing_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.Interdependent.Partial.partial_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.IC.bayesian_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Efficiency.groves_truthful' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Efficiency.efficient_implementable' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -145,4 +156,4 @@
 'Vohra.Rationality.demand_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Rationality.common_budget_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Rationality.Diagnostics.different_spending' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked 1108 declarations in 57 Vohra modules.
+Checked 1173 declarations in 59 Vohra modules.
