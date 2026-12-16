@@ -1,0 +1,5 @@
+Given prices · 0 pays 0, 3/8 pays 9/64, 1/2 pays 41/128
+Type 3/8 gets -9/64 by telling the truth and 0 by reporting 0. The lie gains 9/64.
+Type 3/8 gets -9/64 when truthful and gains 9/64 by opting out for zero.
+Honesty is possible · 0 pays 0, 3/8 pays 0, 1/2 pays 1/4
+Every type gets at least zero by participating truthfully.

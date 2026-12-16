@@ -13,15 +13,6 @@ noncomputable section
 
 variable {F : Law} {n : ℕ} {r c s t : ℝ}
 
-/-- Every density on [0,1] has a nondecreasing distribution function there. -/
-theorem cdf_mono (F : Law) : MonotoneOn F.cdf unit := by
-  intro s hs t ht hst
-  have hi {x : ℝ} (hx : x ∈ unit) := restrict_int F.integrable (left_mem_Icc.mpr F.le) hx
-  rw [← sub_nonneg, Continuous.Law.cdf, Continuous.Law.cdf,
-    intervalIntegral.integral_interval_sub_left (hi ht) (hi hs)]
-  exact intervalIntegral.integral_nonneg hst fun x hx =>
-    F.nonneg x (Icc_subset_Icc hs.1 ht.2 hx)
-
 /-- For any positive bidder count the pooled chance fills the upper supply bound, even if the
 pool has zero probability. -/
 theorem pool_identity (F : Law) (hn : 0 < n) (c : ℝ) :

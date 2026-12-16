@@ -135,7 +135,7 @@ theorem feasible_iff {b : ℝ} (hf : ContinuousOn F.pdf unit) (hn : 0 < n)
     ⟨fun _ ht => (chance_mem F hn hc' ht r).1, chance_mono F hn r hc',
       hb, tails hf hn hr hrc hc⟩⟩
 
-/-- For at least one bidder, a positive continuous nonincreasing density on [0,1], strictly
+/-- For at least one bidder, a positive continuous density on [0,1], strictly
 increasing virtual values and ordered cutoffs meeting the reserve and budget conditions, the
 corrected rule (6.30) is feasible with the stated top charge and tight supply bounds between the
 cutoffs. -/

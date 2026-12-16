@@ -85,7 +85,10 @@ theorem above (h : Regular F) (hc : c ∈ unit) (ma : MonotoneOn A unit)
       ∫ t in c..1, score F c t * gap F A B t := by
     apply intervalIntegral.integral_mono_on hc.2 sum (hg.continuousOn_mul sc)
     intro t ht
-    have ne := sub_nonneg.mpr ((h.score_mono hc).monotoneOn hc (sub ht) ht.1)
+    have ne : 0 ≤ score F c t - score F c c := by
+      rcases ht.1.eq_or_lt with he|hl
+      · simp [he]
+      exact sub_nonneg.mpr (h.score_lt hc hc (sub ht) le_rfl hl).le
     have ng := sub_nonneg.mpr (mb (sub ht) (right_mem_Icc.mpr zero_le_one) ht.2)
     dsimp only [gap]
     rw [flat t ht]

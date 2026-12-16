@@ -21,7 +21,7 @@ theorem below (h : Regular F) (hr : 0 ≤ r) (hrc : r ≤ c) (hc : c ≤ 1)
   rcases ht.2.eq_or_lt with he|hl
   · rw [he, root, zero_mul]
   have ht' : t ∈ unit := ⟨ht.1,ht.2.trans (hrc.trans hc)⟩
-  have neg := h.score_mono ⟨hr.trans hrc,hc⟩ ht' ⟨hr,hrc.trans hc⟩ hl
+  have neg := h.score_lt ⟨hr.trans hrc,hc⟩ ht' ⟨hr,hrc.trans hc⟩ (hl.le.trans hrc) hl
   rw [root] at neg
   apply mul_nonneg_of_nonpos_of_nonpos neg.le
   rw [gap, zero t ⟨ht.1,hl⟩, mul_zero]
@@ -43,14 +43,17 @@ theorem comparison (h : Regular F) (hr : 0 ≤ r) (hrc : r ≤ c) (hc : c ≤ 1)
   have bot : (0:ℝ) ∈ unit := left_mem_Icc.mpr zero_le_one
   have upper : (1:ℝ) ∈ unit := right_mem_Icc.mpr zero_le_one
   have sub : Icc r c ⊆ unit := Icc_subset_Icc hr hc
-  have mon := (h.score_mono cmem).monotoneOn
-  have hn := mon rmem cmem hrc
+  have mon : MonotoneOn (score F c) (Icc r c) := by
+    refine StrictMonoOn.monotoneOn ?_
+    intro x hx y hy hxy
+    exact h.score_lt cmem (sub hx) (sub hy) hx.2 hxy
+  have hn := mon (left_mem_Icc.mpr hrc) (right_mem_Icc.mpr hrc) hrc
   rw [root] at hn
   have hgap := gap_int F ma mb
   have int : IntervalIntegrable (fun t => score F c t * gap F A B t) volume 0 1 :=
     hgap.continuousOn_mul (by rw [uIcc_of_le zero_le_one]; exact h.score_cont c)
   obtain ⟨s, hs, middle⟩ := exists_eq_const_mul_intervalIntegral_of_nonneg_of_monotoneOn
-    hrc root.ge (mon.mono sub) (restrict_int hgap rmem cmem)
+    hrc root.ge mon (restrict_int hgap rmem cmem)
   have tail : 0 ≤ ∫ t in s..1, gap F A B t := by
     rw [tail_gap F ma mb (sub hs)]
     exact sub_nonneg.mpr (tails s hs)

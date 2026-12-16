@@ -16,7 +16,7 @@ noncomputable section
 
 variable {F : Law} {r c b u : ℝ} {n : ℕ} {A : ℝ → ℝ}
 
-/-- For at least one bidder and a positive continuous nonincreasing
+/-- For at least one bidder and a positive continuous
 density with strictly increasing virtual values on the unit interval,
 any cutoffs meeting the reserve and budget equations give a feasible
 allocation maximizing virtual revenue less bottom utility among all
@@ -58,7 +58,7 @@ theorem solves_LR (h : Regular F) (hn : 0 < n) (cut : Cutoffs F n b r c)
 
 /-- The corrected rule (6.30) solves LR for every positive bidder count
 and every budget from zero to the unbudgeted top charge when the density
-on [0,1] is continuous, positive and nonincreasing and virtual values
+on [0,1] is continuous and positive and virtual values
 strictly increase. -/
 theorem conjecture (h : Regular F) (hn : 0 < n) (hb : 0 ≤ b)
     (hu : b ≤ price F n (CutoffExistence.reserve h 1) 1) :

@@ -19,7 +19,6 @@ abbrev unit := Icc (0:ℝ) 1
 structure Regular (F : Law) : Prop where
   cont : ContinuousOn F.pdf unit
   pos : ∀ t ∈ unit, 0 < F.pdf t
-  decreasing : AntitoneOn F.pdf unit
   regular : StrictMonoOn F.virtual unit
 
 def eta (F : Law) (c : ℝ) :=

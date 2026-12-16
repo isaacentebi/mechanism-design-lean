@@ -39,6 +39,15 @@ theorem cdf_bounds (F : Law) (hc : c ∈ unit) : F.cdf c ∈ unit := by
   exact ⟨intervalIntegral.integral_nonneg hc.1
     (fun t ht => F.nonneg t ⟨ht.1,ht.2.trans hc.2⟩), sub_nonneg.mp h⟩
 
+/-- Every density on [0,1] has a nondecreasing distribution function there. -/
+theorem PoolFeasible.cdf_mono (F : Law) : MonotoneOn F.cdf unit := by
+  intro s hs t ht hst
+  have hi {x : ℝ} (hx : x ∈ unit) := restrict_int F.integrable (left_mem_Icc.mpr F.le) hx
+  rw [← sub_nonneg, Continuous.Law.cdf, Continuous.Law.cdf,
+    intervalIntegral.integral_interval_sub_left (hi ht) (hi hs)]
+  exact intervalIntegral.integral_nonneg hst fun x hx =>
+    F.nonneg x (Icc_subset_Icc hs.1 ht.2 hx)
+
 namespace Regular
 
 theorem denom (h : Regular F) (hc : c ∈ unit) :
@@ -49,7 +58,7 @@ theorem denom (h : Regular F) (hc : c ∈ unit) :
   exact add_pos_of_pos_of_nonneg (mul_pos hl (h.pos _ hc))
     (sub_nonneg.mpr (cdf_bounds F hc).2)
 
-/-- With a positive continuous decreasing or flat density on the unit
+/-- With a positive continuous density on the unit
 interval and increasing virtual values, the proposed multiplier lies
 between zero and one for every pooling cutoff. -/
 theorem multiplier (h : Regular F) (hc : c ∈ unit) : eta F c ∈ unit := by
@@ -58,10 +67,39 @@ theorem multiplier (h : Regular F) (hc : c ∈ unit) : eta F c ∈ unit := by
   refine ⟨div_nonneg (sq_nonneg _) hd.le, (div_le_iff₀ hd).mpr ?_⟩
   nlinarith [mul_nonneg hc.1 (h.pos c hc).le]
 
-theorem score_mono (h : Regular F) (hc : c ∈ unit) : StrictMonoOn (score F c) unit := by
-  intro x hx y hy hxy
-  exact add_lt_add_of_lt_of_le (h.regular hx hy hxy)
-    (div_le_div_of_nonneg_left (h.multiplier hc).1 (h.pos _ hy) (h.decreasing hx hy hxy.le))
+/-- For a positive density the multiplier never exceeds the probability
+of reaching the upper pool. -/
+theorem eta_le_survival (hpos : ∀ t ∈ unit, 0 < F.pdf t) (hc : c ∈ unit) :
+    eta F c ≤ 1 - F.cdf c := by
+  have hs := sub_nonneg.mpr (cdf_bounds F hc).2
+  have hp := mul_nonneg hc.1 (hpos _ hc).le
+  have hd : 0 < c * F.pdf c + (1 - F.cdf c) := by
+    rcases hc.1.eq_or_lt with he|hl
+    · subst c
+      simp [Vohra.Continuous.Law.cdf]
+    exact add_pos_of_pos_of_nonneg (mul_pos hl (hpos _ hc)) hs
+  rw [eta, div_le_iff₀ hd]
+  nlinarith only [mul_nonneg hs hp]
+
+/-- If virtual values strictly increase and the density is positive and
+continuous, the adjusted score strictly increases in any comparison
+whose lower type is at or below the pooling cutoff. -/
+theorem score_lt {x y : ℝ} (hreg : Regular F)
+    (hc : c ∈ unit) (hx : x ∈ unit) (hy : y ∈ unit) (hxc : x ≤ c) (hxy : x < y) :
+    score F c x < score F c y := by
+  rcases le_total (F.pdf y) (F.pdf x) with h|h
+  · have hh := (hreg.multiplier hc).1
+    exact add_lt_add_of_lt_of_le (hreg.regular hx hy hxy)
+      (div_le_div_of_nonneg_left hh (hreg.pos _ hy) h)
+  · have he := (eta_le_survival hreg.pos hc).trans
+      (sub_le_sub_left (PoolFeasible.cdf_mono F hx hc hxc) 1)
+    have hq : (1 - F.cdf y - eta F c) / F.pdf y ≤ (1 - F.cdf x - eta F c) / F.pdf x :=
+      (div_le_div_of_nonneg_right
+        (sub_le_sub (sub_le_sub_left (PoolFeasible.cdf_mono F hx hy hxy.le) 1) le_rfl) (hreg.pos _ hy).le).trans
+        (div_le_div_of_nonneg_left (sub_nonneg.mpr he) (hreg.pos _ hx) h)
+    unfold score Vohra.Continuous.Law.virtual
+    simp only [sub_div] at hq ⊢
+    linarith only [hxy, hq]
 
 theorem virt_cont (h : Regular F) : ContinuousOn F.virtual unit :=
   continuousOn_id.sub ((continuousOn_const.sub (cdf_cont F)).div h.cont
@@ -77,7 +115,7 @@ theorem cdf_deriv (h : Regular F) {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
   · exact (h.cont.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo t ht
   · exact h.cont.continuousAt (Icc_mem_nhds ht.1 ht.2)
 
-/-- For a unit-interval law with positive continuous nonincreasing density
+/-- For a unit-interval law with positive continuous density
 and strictly increasing virtual values, the virtual value integrated over
 an upper tail equals its cutoff times its probability. -/
 theorem tail_revenue (h : Regular F) (hc : c ∈ unit) :
@@ -119,7 +157,7 @@ theorem tail_scores (h : Regular F) (hc : c ∈ unit) :
   rw [eq, intervalIntegral.integral_add int intervalIntegrable_const, h.tail_revenue hc,
     intervalIntegral.integral_const, smul_eq_mul]
 
-/-- At every cutoff for a positive continuous nonincreasing unit-interval
+/-- At every cutoff for a positive continuous unit-interval
 density with strictly increasing virtual values, the unconditioned
 expected excess of the adjusted score above its cutoff score on the
 upper tail equals the proposed budget multiplier. -/

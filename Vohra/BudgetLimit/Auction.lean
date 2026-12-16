@@ -15,11 +15,10 @@ variable {F : Law} {r c b : ℝ} {I : Type} [Fintype I] [DecidableEq I]
 
 /-- The nondecreasing hazard condition written as a nonincreasing
 survival-to-density ratio guarantees strictly increasing virtual values
-for continuous positive nonincreasing densities on the unit interval. -/
+for continuous positive densities on the unit interval. -/
 theorem of_hazard (cont : ContinuousOn F.pdf unit) (pos : ∀ t ∈ unit, 0 < F.pdf t)
-    (dec : AntitoneOn F.pdf unit)
     (mhr : AntitoneOn (fun t => (1 - F.cdf t) / F.pdf t) unit) : Regular F :=
-  ⟨cont,pos,dec,by
+  ⟨cont,pos,by
     intro x hx y hy h
     unfold Vohra.Continuous.Law.virtual
     linarith [mhr hx hy h.le]⟩
@@ -40,7 +39,7 @@ structure Best (F : Law) (b : ℝ) (x p : Rule I ℝ) : Prop extends Rival F b x
 
 
 /-- With one item, finitely many i.i.d. risk-neutral bidders, linear
-private values on [0,1] with positive continuous nonincreasing density
+private values on [0,1] with positive continuous density
 and strictly increasing virtual values, and any cutoffs meeting the
 budget and reserve conditions, the anonymous pooled lottery with
 own-report charges wins at the prescribed interim rates and maximizes

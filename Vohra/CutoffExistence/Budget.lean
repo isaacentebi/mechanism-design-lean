@@ -17,11 +17,11 @@ variable {F : Law} {n : ℕ} {b : ℝ}
 theorem price_continuous (F : Law) (hn : 0 < n) :
     Continuous (fun p : unit × unit => price F n p.1 p.2) := by
   have hs : ContinuousOn (fun c => ∑ j ∈ Finset.range n, F.cdf c ^ j) unit :=
-    continuousOn_finsetSum _ fun j _ => (cdf_continuous F).pow j
+    continuousOn_finsetSum _ fun j _ => (cdf_cont F).pow j
   have hp : ContinuousOn (pool F n) unit :=
     hs.div continuousOn_const fun _ _ => (Nat.cast_pos.mpr hn : (0 : ℝ) < n).ne'
   let g := fun t => F.cdf t ^ (n - 1)
-  have hg : ContinuousOn g unit := (cdf_continuous F).pow _
+  have hg : ContinuousOn g unit := (cdf_cont F).pow _
   have hi (x : unit) : IntervalIntegrable g volume 0 x :=
     (hg.mono (Icc_subset_Icc le_rfl x.property.2)).intervalIntegrable_of_Icc x.property.1
   have hG : ContinuousOn (fun x => ∫ t in (0 : ℝ)..x, g t) unit := by

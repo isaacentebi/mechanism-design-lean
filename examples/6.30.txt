@@ -1,0 +1,4 @@
+lose half
+0 lose 0 0
+3/8 lose 0 3/16
+1/2 half 0 1/4
