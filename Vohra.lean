@@ -22,7 +22,8 @@ public import Vohra.Efficiency.Ascending
 public import Vohra.Optimal.Myerson
 public import Vohra.Border.Optimal
 public import Vohra.Optimal.Reserve
-public import Vohra.Arrow.Candidacy
+public import Vohra.Arrow.TopPair
+public import Vohra.Arrow.Constraints
 public import Vohra.Arrow.Majority
 public import Vohra.Revelation
 public import Vohra.Rationality.Counterexamples

@@ -31,6 +31,7 @@ open Vohra
 #print axioms IC.revenue_types
 #print axioms IC.revenue_equivalence
 #print axioms IC.all_revenue_iff
+#print axioms IC.countable_revenue
 #print axioms IC.SplitExamples.pointwise_gap
 #print axioms IC.SplitExamples.fixed_rule
 #print axioms IC.Rationing.exact_demand
@@ -243,6 +244,10 @@ open Vohra
 #print axioms Arrow.Domain.IP.toArrovian
 #print axioms Arrow.Domain.program_iff
 #print axioms Arrow.program_iff
+#print axioms Arrow.fill_votes
+#print axioms Arrow.fill_complement
+#print axioms Arrow.decisiveness
+#print axioms Arrow.decisiveness_triangle
 #print axioms Arrow.triple_profile
 #print axioms Arrow.IP.neutral
 #print axioms Arrow.IP.dictator
@@ -258,6 +263,8 @@ open Vohra
 #print axioms Arrow.Choice.Stable.without
 #print axioms Arrow.Choice.Stable.pareto
 #print axioms Arrow.Choice.Stable.coherent
+#print axioms Arrow.Choice.Stable.top_pair
+#print axioms Arrow.Choice.Stable.pair_program
 #print axioms Arrow.Choice.candidacy
 #print axioms Revelation.Realizes.deviate
 #print axioms Revelation.revelation

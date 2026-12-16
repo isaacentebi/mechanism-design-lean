@@ -1,7 +1,8 @@
 module
 
-public import Vohra.IC.Split
+public import Vohra.IC.CountableMenu
 public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FinCases
 
 @[expose] public section
 
@@ -16,18 +17,20 @@ def value (t : Punctured) (a : Bool) := if a then t.val else (0 : ℝ)
 into two strict preference regions even though every implementable allocation
 on these types has unique quasilinear payments up to a constant. -/
 theorem pointwise_gap :
-    Split value 0 ∧
+    PointwiseSplit value ∧
     ∀ g : Punctured → Bool, Implementable (table value g) → RevenueEquivalent (table value g) := by
   constructor
   · refine ⟨{true}, {false}, fun _ => 0, by simp, ?_, ?_, ?_⟩
     · intro t
       rcases lt_or_gt_of_ne t.property with h | h
-      · right
-        exact ⟨false, rfl, by simp [value, h]⟩
-      · left
-        exact ⟨true, rfl, by simp [value, h]⟩
-    · exact ⟨⟨1, one_ne_zero⟩, true, rfl, by simp [value]⟩
-    · exact ⟨⟨-1, by norm_num⟩, false, rfl, by simp [value]⟩
+      · refine ⟨-t.val / 2, by linarith, .inr ⟨false, rfl, ?_⟩⟩
+        simp [value]
+        linarith
+      · refine ⟨t.val / 2, by linarith, .inl ⟨true, rfl, ?_⟩⟩
+        simp [value]
+        linarith
+    · exact ⟨⟨1, one_ne_zero⟩, 1/2, by norm_num, true, rfl, by norm_num [value]⟩
+    · exact ⟨⟨-1, by norm_num⟩, 1/2, by norm_num, false, rfl, by norm_num [value]⟩
   apply all_revenue_iff.mpr
   rintro ⟨δ, pos, L, R, r, _, all, ⟨_, a, ha, _⟩, ⟨_, b, hb, _⟩⟩
   have close : ∃ t : Punctured, r true - r false - δ ≤ t.val ∧ t.val ≤ r true - r false + δ := by
@@ -41,24 +44,42 @@ theorem pointwise_gap :
   · exact (bound c b).not_gt (k b hb)
   · exact (bound c a).not_gt (k a ha)
 
-def matchValue (t a : Bool) : ℝ := if t = a then 1 else 0
+def three (t : Fin 3) (a : Bool) : ℝ :=
+  if a then t.val else if t = 0 then 0 else 1
 
-/-- Two types who value different outcomes at one and the other at zero can
-be uniformly separated, yet the particular rule always giving the first
-outcome is implementable and has unique prices up to a constant. -/
+def assigned (t : Fin 3) : Bool := decide (t ≠ 1)
+
+private theorem flat (p : Fin 3 → ℝ) (hp : Honest (table three assigned) p)
+    (t : Fin 3) : p t = p 0 := by
+  have a := hp 0 1
+  have b := hp 1 0
+  norm_num [table, three, assigned] at a b
+  fin_cases t
+  · rfl
+  · change p 1 = p 0
+    linarith
+  · exact taxation hp (s := 2) (t := 0) rfl
+
+/-- With the three private value rows (0,0), (1,1), (2,1) and quasilinear
+utility, the assignment a,b,a offers both outcomes and has unique truthful
+payments up to a constant even though the type set can be uniformly split. -/
 theorem fixed_rule :
-    Split matchValue (1/2) ∧ Implementable (table matchValue (fun _ => true)) ∧
-      RevenueEquivalent (table matchValue (fun _ => true)) := by
-  refine ⟨⟨{true}, {false}, fun _ => 0, by simp, ?_, ?_, ?_⟩, ⟨fun _ => 0, fun _ _ => le_rfl⟩, ?_⟩
+    Function.Surjective assigned ∧ Split three (1/4) ∧ Implementable (table three assigned) ∧
+      RevenueEquivalent (table three assigned) := by
+  let r (a : Bool) : ℝ := if a then 1/2 else 0
+  refine ⟨?_, ⟨{true}, {false}, r, by simp, ?_, ?_, ?_⟩, ⟨fun _ => 0, ?_⟩, ?_⟩
+  · rintro (_|_)
+    · exact ⟨1, rfl⟩
+    · exact ⟨0, rfl⟩
   · intro t
-    cases t
-    · exact .inr ⟨false, rfl, by norm_num [matchValue]⟩
-    exact .inl ⟨true, rfl, by norm_num [matchValue]⟩
-  · exact ⟨true, true, rfl, by norm_num [matchValue]⟩
-  · exact ⟨false, false, rfl, by norm_num [matchValue]⟩
+    fin_cases t <;> norm_num [Wins, three, r]
+  · exact ⟨2, true, rfl, by norm_num [three, r]⟩
+  · exact ⟨0, false, rfl, by norm_num [three, r]⟩
+  · intro t s
+    fin_cases t <;> fin_cases s <;> norm_num [table, three, assigned]
   intro p q hp hq
-  refine ⟨p true - q true, fun t => ?_⟩
-  rw [taxation hp (s := t) (t := true) rfl, taxation hq (s := t) (t := true) rfl]
+  refine ⟨p 0 - q 0, fun t => ?_⟩
+  rw [flat p hp t, flat q hq t]
   ring
 
 end

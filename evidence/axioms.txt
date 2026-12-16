@@ -26,6 +26,7 @@
 'Vohra.IC.revenue_types' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.IC.revenue_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.IC.all_revenue_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.IC.countable_revenue' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.IC.SplitExamples.pointwise_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.IC.SplitExamples.fixed_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.IC.Rationing.exact_demand' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -238,6 +239,10 @@
 'Vohra.Arrow.Domain.IP.toArrovian' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Arrow.Domain.program_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Arrow.program_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Arrow.fill_votes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Arrow.fill_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Arrow.decisiveness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Arrow.decisiveness_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Arrow.triple_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Arrow.IP.neutral' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Arrow.IP.dictator' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -253,6 +258,8 @@
 'Vohra.Arrow.Choice.Stable.without' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Arrow.Choice.Stable.pareto' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Arrow.Choice.Stable.coherent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Arrow.Choice.Stable.top_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Arrow.Choice.Stable.pair_program' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Arrow.Choice.candidacy' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Revelation.Realizes.deviate' depends on axioms: [propext, Quot.sound]
 'Vohra.Revelation.revelation' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -274,4 +281,4 @@
 'Vohra.Rationality.demand_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Rationality.common_budget_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Rationality.Diagnostics.different_spending' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked 1852 declarations in 90 Vohra modules.
+Checked 1889 declarations in 93 Vohra modules.
