@@ -40,3 +40,5 @@ public import Vohra.Exchange.All
 public import Vohra.Contour.All
 public import Vohra.Wilson.All
 public import Vohra.BayesMeasure.All
+public import Vohra.Ascending.All
+public import Vohra.Budget.All

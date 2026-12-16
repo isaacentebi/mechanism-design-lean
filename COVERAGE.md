@@ -8,10 +8,10 @@ The 2011 edition has **93 numbered mathematical results** across Chapters 2–7.
 | 2 · Social choice | 13 | 2.1.1–5, 2.2.1–6, 2.2.8, 2.3.1 | — |
 | 3 · Network flows | 5 | 3.3.1, 3.4.1–4 | — |
 | 4 · Incentives | 36 | 4.2.1–23, 4.3.1–6, 4.4.1–3, 4.5.1–3, 4.6.1 | — |
-| 5 · Efficiency | 16 | 5.1.1, 5.2.1–2, 5.3.1–2, 5.5.1, 5.6.1 | 5.4.1–9 |
-| 6 · Revenue | 21 | 6.2.1–8, 6.5.1–12 | 6.3.1 |
+| 5 · Efficiency | 16 | 5.1.1, 5.2.1–2, 5.3.1–2, 5.4.1–9, 5.5.1, 5.6.1 | — |
+| 6 · Revenue | 21 | 6.2.1–8, 6.3.1, 6.5.1–12 | — |
 | 7 · Demand | 2 | 7.2.1–2 | — |
-| **Total** | **93** | **83** | **10** |
+| **Total** | **93** | **93** | **0** |
 
 Definition 2.2.7 specifies the decisions used in 2.2.8. The three observations in §3.2 and the following examples are separate from the 93 results. There are also unnumbered arguments, interpretations, equations and references to other authors. Counting the numbered results does not measure how many pages have been formalized.
 
