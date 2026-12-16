@@ -2814,13 +2814,17 @@ run_cmd do
   let env ← getEnv
   let mut total : Nat := 0
   let mut modules : Nat := 0
+  let mut seen : Std.HashSet Name := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
     if (`Vohra).isPrefixOf mod then
       modules := modules + 1
       for name in data.constNames do
+        -- Different modules can request the same generated equation lemma.
+        total := total + 1
+        if seen.contains name then continue
+        seen := seen.insert name
         let deps ← collectAxioms name
         for ax in deps do
           unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
             throwError "{name} uses {ax}"
-        total := total + 1
-  logInfo m!"Checked {total} declarations in {modules} Vohra modules."
+  logInfo m!"Checked {seen.size} distinct declarations ({total} entries) in {modules} Vohra modules."

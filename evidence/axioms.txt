@@ -2803,4 +2803,4 @@
 'Vohra.InterimProgram.solved' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.InterimProgram.Unused.first_only' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.InterimProgram.Unused.all_types' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked 12035 declarations in 684 Vohra modules.
+Checked 11912 distinct declarations (12035 entries) in 684 Vohra modules.

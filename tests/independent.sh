@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Run after lake build. Pass every audited result and its dependencies to Nanoda.
+# Run after lake build. Check every theorem and its dependencies with Nanoda.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mapfile -t roots < <(awk '/^#print axioms / { print "Vohra." $3 }' Audit.lean)
-echo "Checking ${#roots[@]} named results and their dependencies with Nanoda."
-lake env leanexport Vohra -- "${roots[@]}" |
+lake env lean --run tests/Export.lean |
   "$(lean --print-prefix)/bin/nanoda_bin" <(cat <<'JSON'
 {
   "use_stdin": true,

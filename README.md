@@ -94,11 +94,11 @@ An independent [full-market test](tests/profiles.py) compares the checker with e
 
 ### Repeat the verification
 
-Run [`bash tests/verify.sh`](tests/verify.sh) with Bash and Python 3 to build the project, check all 12,035 declarations from its 684 proof modules, rerun the examples and the two independent test suites, and compare the results byte for byte with the [saved outputs](evidence).
+Run [`bash tests/verify.sh`](tests/verify.sh) with Bash and Python 3 to build the project, check all 11,912 distinct declarations from its 684 proof modules, rerun the examples and the two independent test suites, and compare the results byte for byte with the [saved outputs](evidence). The modules contain 12,035 entries because some generate the same equation or simplification lemma. The audit counts each name once.
 
 Two optional checks use the tools in the pinned Linux toolchain after the build.
 
-- [`bash tests/independent.sh`](tests/independent.sh) exports all 2,805 named results and their dependencies to **Nanoda**, a separate proof checker. Nanoda checked **69,207 declarations** in this export, including the dependencies, with only the same three axioms.
+- [`bash tests/independent.sh`](tests/independent.sh) sends every theorem and its dependencies to **Nanoda**, a separate proof checker. The [export](tests/Export.lean) covers all **8,200 distinct theorem declarations**, including private lemmas and automatically generated proofs. Nanoda checked **71,322 declarations** including dependencies, using only the same three axioms. The export contains all 2,805 results named in the audit. Several Lean declarations can contribute to one claim in the book.
 - `lake env leanchecker --fresh Vohra` asks Lean’s kernel to replay the library and its imports from an empty environment.
 
 ## Theorem guide
