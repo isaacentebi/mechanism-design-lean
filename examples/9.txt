@@ -1,0 +1,3 @@
+a b
+low a 1 1/2
+high b 0 1/2
