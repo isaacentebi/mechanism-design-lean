@@ -20,6 +20,8 @@ done
 "$run" examples/11.txt 1 0 0 > "$d/changed-prices.txt"
 "$run" examples/4.2.12.txt > "$d/planes.txt"
 "$run" examples/6.30.txt 0 9/64 41/128 > "$d/budget.txt"
+"$run" examples/13.txt 0 1/4 3/2 > "$d/observed.txt"
+"$run" examples/13.txt 0 1/4 5/4 > "$d/interim.txt"
 "$run" examples/5-six.txt > "$d/six.txt"
 "$run" --profiles examples/5.4.6.txt > "$d/ascending.txt"
 t="$d/vcg.in"

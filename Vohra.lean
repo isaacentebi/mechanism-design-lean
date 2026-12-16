@@ -112,3 +112,7 @@ public import Vohra.GrovesConverse.All
 public import Vohra.LatticeMenu.All
 public import Vohra.SymmetryLaw.All
 public import Vohra.SignalBoundary.All
+public import Vohra.OutsideReport.All
+public import Vohra.PriceTree.All
+public import Vohra.AuctionExistence.All
+public import Vohra.InterimProgram.All

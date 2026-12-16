@@ -1,0 +1,4 @@
+nothing quarter three-quarters
+out nothing 0 0 0
+1 quarter 0 1/4 3/4
+2 three-quarters 0 1/2 3/2

@@ -1,0 +1,6 @@
+Given prices · out pays 0, 1 pays 1/4, 2 pays 5/4
+Honesty is optimal at these prices. Ties count.
+Every type gets at least zero by participating truthfully.
+Honesty is possible · out pays 0, 1 pays 1/4, 2 pays 5/4
+Every type gets at least zero by participating truthfully.
+These are also the highest truthful charges that keep every type willing to participate.

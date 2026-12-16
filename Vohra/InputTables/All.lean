@@ -7,6 +7,7 @@ import all Init.Data.Int.Repr
 
 public import Vohra.InputTables.Format
 public import Vohra.Examples
+public import Vohra.InterimProgram.Example
 public import Vohra.Regret.Six
 public import Vohra.Boundary.Witness
 public import Vohra.BudgetLimit.Witness
@@ -24,6 +25,11 @@ open Examples
 theorem example11 :
     short !["x", "y", "z"] !["a", "b", "c"] ex11 id =
       (include_str "../../examples/11.txt") := by decide +kernel
+
+/-- Example 13's free exit, two positive reports and all expected values for the three chances of winning reproduce the checked-in table exactly. -/
+theorem example13 :
+    short !["out","1","2"] !["nothing","quarter","three-quarters"]
+      InterimProgram.Example.rows id = (include_str "../../examples/13.txt") := by decide +kernel
 
 def report5 (t : Fin 3) : String := s!"({(ex5Types t).1},{(ex5Types t).2})"
 

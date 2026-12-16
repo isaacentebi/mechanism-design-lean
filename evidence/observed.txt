@@ -1,0 +1,7 @@
+Given prices · out pays 0, 1 pays 1/4, 2 pays 3/2
+Type 2 gets 0 by telling the truth and 1/4 by reporting 1. The lie gains 1/4.
+Largest gain at the given prices · 1/4 · 2 reporting 1 (payoff 0 → 1/4)
+Every type gets at least zero by participating truthfully.
+Honesty is possible · out pays 0, 1 pays 1/4, 2 pays 5/4
+Every type gets at least zero by participating truthfully.
+These are also the highest truthful charges that keep every type willing to participate.
