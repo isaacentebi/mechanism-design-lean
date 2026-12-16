@@ -1,0 +1,5 @@
+No prices can make every type honest.
+Reports · d → a → b → c → d
+Cycle cost -4. The gains add to 4 at any prices.
+At zero prices
+Type d gets 2 by telling the truth and 3 by reporting a. The lie gains 1.

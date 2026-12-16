@@ -1,0 +1,6 @@
+A B C D outside
+a A 2 3 0 0 0
+b B 0 2 3 0 0
+c C 0 0 2 3 0
+d D 3 0 0 2 0
+other outside 0 0 0 0 0

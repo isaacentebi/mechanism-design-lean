@@ -13,6 +13,7 @@ public import Vohra.IC.Subgradient
 public import Vohra.IC.RoundTrip
 public import Vohra.IC.TriangleCycles
 public import Vohra.IC.ConvexValues
+public import Vohra.Boundary.Planes
 public import Vohra.IC.Crossing
 public import Vohra.Simplex
 public import Vohra.Roberts.Examples
@@ -37,3 +38,5 @@ public import Vohra.AffineLemmas.All
 public import Vohra.FlowChecks.All
 public import Vohra.Exchange.All
 public import Vohra.Contour.All
+public import Vohra.Wilson.All
+public import Vohra.BayesMeasure.All
