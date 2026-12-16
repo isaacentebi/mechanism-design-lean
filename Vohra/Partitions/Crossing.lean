@@ -42,8 +42,10 @@ def pair (i j : Bool) : Finset Good :=
 def split (i : Bool) : Partition Good :=
   ⟨{pair i true, pair i false}, by cases i <;> decide⟩
 
+/-- In a square of four goods, the two rows are distinct pairs and so are the two columns. -/
 theorem different (i : Bool) : pair i true ≠ pair i false := by cases i <;> decide
 
+/-- In a square of four goods, every row shares a good with every column. -/
 theorem meet : ∀ b ∈ (split true).val, ∀ c ∈ (split false).val, ¬Disjoint b c := by
   decide
 
@@ -60,6 +62,9 @@ private theorem bounds (i : Bool) (s : Finset Good) :
   unfold score
   split_ifs <;> omega
 
+/-- When two buyers favor rows and columns respectively and value empty bundles at zero,
+singletons at two, favorite pairs and larger bundles at four and other pairs at three, their
+values are nonnegative integers and never decrease as goods are added. -/
 theorem standard : Standard v := by
   refine ⟨by simp [v,score], ?_, fun _ _ => Nat.cast_nonneg _, fun _ _ => ⟨_,rfl⟩⟩
   intro i s t h
@@ -94,6 +99,9 @@ theorem submodular (i : Bool) : Submodular (v i) := by
   unfold v
   exact_mod_cast submodular_score i s t
 
+/-- For either buyer in the four-good square with values zero for nothing, two for singles,
+four for favorite pairs or larger bundles and three for other pairs, adding a good outside two
+nested bundles increases value no more for the larger bundle than for the smaller. -/
 theorem diminishing (i : Bool) {s t : Finset Good} (st : s ⊆ t) {x : Good} (xt : x ∉ t) :
     v i (insert x t) - v i t ≤ v i (insert x s) - v i s :=
   (submodular i).diminishing st xt
@@ -117,6 +125,9 @@ private theorem separate {b c : Finset Good} (d : Disjoint b c) :
 
 def sale : Assignment Bool Good := fun x => some x.1
 
+/-- With four goods in a square, if one buyer favors rows and the other columns and each
+values favorite pairs at four and other pairs at three, giving each buyer a different row
+yields welfare seven. -/
 theorem sale_welfare : (∑ i, v i (held sale i)) = 7 := by
   rw [Fintype.sum_bool]
   have score₁ : score true (held sale true) = 4 := by decide

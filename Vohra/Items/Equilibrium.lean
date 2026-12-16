@@ -43,6 +43,10 @@ theorem quote_gap (pos : 0 ≤ ε) (i : I)
 
 variable [Fintype I]
 
+/-- In a finite market with nonnegative prices and increment, if participants hold all goods
+with positive prices and each demands their holdings when other goods cost one increment more,
+the item price bound is at most their maximum welfare plus one increment per participant per
+good. -/
 theorem approximation (z : Stage v s ε r p) (pos : 0 ≤ ε)
     (done : ∀ i ∈ s, Demand (v i) (quote r p ε i) (held r i)) :
     bound v s p ≤ value held v s + (s.card * (Fintype.card G : ℝ)) * ε := by

@@ -24,6 +24,8 @@ private theorem half_ne_zero : half ≠ 0 := by
   have := congrArg Subtype.val h
   norm_num [half] at this
 
+/-- For the geometric law counting failures before the first success with success probability
+one half, the probability of any nonnegative integer n is (1/2) raised to the power n + 1. -/
 theorem mass (n : ℕ) : law.real {n} = (1/2 : ℝ) ^ (n + 1) := by
   rw [law, geometricMeasure_real_singleton half_ne_zero, pow_succ]
   norm_num [half]

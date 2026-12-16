@@ -21,11 +21,15 @@ def Quasi (n : ℕ) (f a : T → ℝ) :=
     (n : ℝ) * mass f a (tail r) = 1 - outside f (tail r) ^ n
 
 omit [Fintype T] [LinearOrder T] in
+/-- For any finite type subset and real weights, the scaled weighted sum of a linear combination of
+two schedules equals the same linear combination of their scaled weighted sums. -/
 theorem mass_mix (s : Finset T) (f x y : T → ℝ) (u v c : ℝ) :
     c * mass f (u • x + v • y) s = u * (c * mass f x s) + v * (c * mass f y s) := by
   simp only [mass, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, sum_add_distrib, mul_sum]
   congr 1 <;> apply sum_congr rfl <;> intros <;> ring
 
+/-- For any bidder count and real weights on a finite ordered type set, nonnegative nondecreasing
+schedules satisfying the Border upper-tail bounds form a convex set. -/
 theorem convex_region (n : ℕ) (f : T → ℝ) : Convex ℝ (region n f) := by
   intro x hx y hy u v hu hv one
   refine ⟨⟨fun j => add_nonneg (mul_nonneg hu (hx.1.1 j)) (mul_nonneg hv (hy.1.1 j)), ?_⟩, ?_⟩
@@ -36,6 +40,9 @@ theorem convex_region (n : ℕ) (f : T → ℝ) : Convex ℝ (region n f) := by
     exact add_le_add (mul_le_mul_of_nonneg_left (hx.2 ij) hu)
       (mul_le_mul_of_nonneg_left (hy.2 ij) hv)
 
+/-- With positive weights on finitely many ordered types, a nonnegative nondecreasing schedule
+satisfying the Border tail bounds with equality at every positive jump is determined by its zeros,
+ties and weighted tail totals at those jumps. -/
 theorem Quasi.unique (h : Quasi n f a) (hf : ∀ t, 0 < f t) {x : T → ℝ}
     (zero : ∀ t, a t = 0 → x t = 0) (tied : Pooled a x)
     (same : ∀ r, Jump a r → mass f x (tail r) = mass f a (tail r)) : x = a := by
@@ -121,6 +128,8 @@ theorem quasi_chances (law : Common F f) (i : I) (hw : Monotone w) :
 def priority (a : T → ℝ) (t : T) := if 0 < a t then a t else -1
 
 omit [Fintype T] in
+/-- Replacing every nonpositive entry of a nondecreasing function on ordered types by −1 while
+leaving positive entries unchanged preserves monotonicity. -/
 theorem priority_mono (ha : Monotone a) : Monotone (priority a) := by
   intro i j h
   have := ha h

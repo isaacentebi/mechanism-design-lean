@@ -55,6 +55,9 @@ variable (w : Trio I) (u : Premium) {d : ℝ}
 @[simp] theorem profile_three (d : ℝ) : profile w u d w.three = u.third d := by
   simp [profile, w.oh.symm, w.th.symm]
 
+/-- In the two-good profile with three distinct bidders, nonnegative base values a and b,
+positive pair premium y and nonnegative shift d for bidder three, every bidder assigns the
+empty bundle zero value and adding goods never lowers value. -/
 theorem profile_valid (hd : 0 ≤ d) (i : I) : Valid (profile w u d i) := by
   have := u.ha
   have := u.hb
@@ -63,6 +66,9 @@ theorem profile_valid (hd : 0 ≤ d) (i : I) : Valid (profile w u d i) := by
   split_ifs <;> simp [Valid, Premium.first, Premium.second, Premium.third, menu] <;>
     (repeat' constructor) <;> linarith
 
+/-- In the two-good profile with three distinct bidders, nonnegative base values a and b,
+positive pair premium y and nonnegative shift d for bidder three, every bidder except possibly
+the first satisfies gross substitutes. -/
 theorem others_substitutes (hd : 0 ≤ d) (i : I) (h : i ≠ w.one) : Substitutes (profile w u d i) := by
   simp only [profile, ite_eq_right h]
   split_ifs
@@ -115,6 +121,9 @@ theorem without_two (r : Allocation I) (hd : d ≤ u.y / 2) :
   · simp [Premium.first, Premium.third, bundle, k, l]
     simp [menu_bits]; split_ifs <;> linarith
 
+/-- In the finite two-good profile with three distinct bidders, nonnegative base values a and
+b and positive pair premium y, if bidder three’s shift d is at most half the premium, removing
+either bidder two or bidder three leaves maximum welfare a + b + y. -/
 theorem value_without (hd : d ≤ u.y / 2) :
     value bundle (profile w u d) (univ.erase w.two) = u.a + u.b + u.y ∧
     value bundle (profile w u d) (univ.erase w.three) = u.a + u.b + u.y := by
@@ -154,8 +163,10 @@ theorem split_sum (d : ℝ) :
   simp [split, bundle, w.oh.symm, w.ot.symm, w.th, w.th.symm, Premium.first,
     Premium.second, Premium.third, menu]
 
-/-- Every efficient allocation in this family gives the first object
-to bidder three and the second to bidder two. The other bidders receive nothing. -/
+/-- In the finite two-good profile with three distinct bidders, nonnegative base values a and
+b, positive pair premium y and bidder three’s shift d between zero and half the premium
+inclusive, every efficient allocation gives the first good to bidder three and the second to
+bidder two. -/
 theorem forced_split (lo : 0 ≤ d) (hi : d ≤ u.y / 2) {r : Allocation I}
     (h : EfficientAt (profile w u d) r) : r = split w := by
   have cmp := h (split w)

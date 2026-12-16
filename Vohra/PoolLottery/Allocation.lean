@@ -95,6 +95,8 @@ theorem allocation_middle (z : I → ℝ) (k : I) (maximal : ∀ j, z j ≤ z k)
   simp only [allocation, Border.sale, Optimal.award, share, hw, Finset.mem_filter,
     Finset.mem_univ, true_and]
 
+/-- A bid at least as high as the reserve and no higher than the pooling cutoff wins outright
+if every rival bids strictly less. -/
 theorem wins_alone (i : I) (z : I → ℝ) (low : r ≤ t) (high : t ≤ c)
     (others : ∀ j, j ≠ i → z j < t) : offers (allocation I r c) i z t = 1 := by
   let s := fun j => min (update z i t j) c - r
@@ -113,6 +115,7 @@ theorem wins_alone (i : I) (z : I → ℝ) (low : r ≤ t) (high : t ≤ c)
   change share s i = 1
   simp [share, hw]
 
+/-- A bid strictly below the pooling cutoff loses whenever any rival bids strictly more. -/
 theorem loses_to_higher (i : I) (z : I → ℝ) (high : t < c)
     (beat : ∃ j, j ≠ i ∧ t < z j) : offers (allocation I r c) i z t = 0 := by
   obtain ⟨j,hj,h⟩ := beat
@@ -123,6 +126,8 @@ theorem loses_to_higher (i : I) (z : I → ℝ) (high : t < c)
     exact (lt_min h high).not_ge le
   exact ite_eq_right hn
 
+/-- With rival bids fixed, every bid at or above the pooling cutoff gives the same winning
+chance as bidding exactly the cutoff. -/
 theorem same_offer_top (i : I) (z : I → ℝ) (high : c ≤ t) :
     offers (allocation I r c) i z t = offers (allocation I r c) i z c := by
   refine Optimal.award_equal (fun _ x => min x c - r) i z (s := t) (t := c) ?_

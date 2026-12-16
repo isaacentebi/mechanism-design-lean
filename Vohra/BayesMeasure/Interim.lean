@@ -84,6 +84,8 @@ theorem length_eq (hv : Values μ V) (t r : T) :
     length μ V t r = IC.arc (interim μ V) r t :=
   integral_sub (hv t t).2 (hv t r).2
 
+/-- For any measure on truthful opponents’ reports and any real gross values, the integrated
+loss from reporting one’s own true type is zero. -/
 @[simp] theorem length_self (μ : Measure S) (V : T → T → S → ℝ) (t : T) :
     length μ V t t = 0 := by simp [length]
 
@@ -147,9 +149,13 @@ variable [IsProbabilityMeasure μ]
 
 def fixedCharge (p : T → ℝ) : T → S → ℝ := fun r _ => p r
 
+/-- Under a probability law for opponents’ reports, any real price depending only on the
+agent’s report is measurable and integrable over opponents’ reports for each own report. -/
 theorem charges_fixed (p : T → ℝ) : Charges μ (fixedCharge p) :=
   fun r => ⟨measurable_const, integrable_const (p r)⟩
 
+/-- Under any probability law for opponents’ reports, the expected charge at each own report
+equals its fixed price whenever that price depends only on the own report. -/
 @[simp] theorem expectedPay_fixed (p : T → ℝ) : expectedPay μ (fixedCharge p) = p := by
   funext r
   simp [expectedPay, fixedCharge]
@@ -169,6 +175,10 @@ theorem Bayesian.replace (h : Bayesian μ V P) (hv : Values μ V) :
   refine ⟨(fixed_iff hv _).mpr ((bayesian_interim hv).mp h).2, fun t r => ?_⟩
   rw [payoff_eq hv (charges_fixed _), expectedPay_fixed, payoff_eq hv h.1]
 
+/-- Under one probability law for truthful opponents’ reports and gross values measurable and
+integrable over those reports for each comparison, some charges measurable and integrable at
+each own report make truth maximize expected value minus charge exactly when some fixed
+report prices do so. -/
 theorem exists_iff_interim (hv : Values μ V) :
     (∃ P, Bayesian μ V P) ↔ IC.Implementable (interim μ V) := by
   constructor

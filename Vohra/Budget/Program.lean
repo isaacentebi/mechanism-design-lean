@@ -51,6 +51,8 @@ theorem collect_interim (F : Prior I T) (v q : T → ℝ) (i : I) :
   simp [Prior.interim, offers, collect, ← sum_mul, F.prob_sum]
 
 omit [LinearOrder T] in
+/-- If each bidder’s charge at every profile is at most the budget, the same bound holds for
+every bidder’s interim charge at every report under any independent full-support prior. -/
 theorem HardBudget.interim (cap : HardBudget b p) (F : Prior I T) (i : I) (t : T) :
     F.interim p i t ≤ b := by
   calc

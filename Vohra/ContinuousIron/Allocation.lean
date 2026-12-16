@@ -60,9 +60,15 @@ theorem sale_best (w : I → ℝ → ℝ) (hw : ∀ i, Score (w i)) (r : I → �
 
 variable {w : I → ℝ → ℝ}
 
+/-- For finitely many bidders with bounded nonnegative nondecreasing scores, splitting the item
+among those tied for the highest strictly positive score makes each bidder’s winning chance
+nondecreasing in their own report with all other reports fixed. -/
 theorem sale_mono (hw : ∀ i, Score (w i)) : Optimal.MonotoneRule (sale w) :=
   Optimal.award_monotone fun i => positive_mono.comp (hw i).mono
 
+/-- For finitely many bidders with bounded nonnegative nondecreasing scores, splitting the item
+among those tied for the highest strictly positive score gives measurable nonnegative shares
+totaling at most one on any report interval. -/
 theorem sale_feasible (hw : ∀ i, Score (w i)) : Feasible a b (sale w) :=
   share_feasible (s := fun r i => positive (w i (r i)))
     (fun i => (positive_mono.comp (hw i).mono).measurable.comp (measurable_pi_apply i))

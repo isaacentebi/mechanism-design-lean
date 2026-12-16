@@ -47,6 +47,9 @@ theorem ironing_iff (w : Bool → ℝ) :
 exactly the two coefficients after dividing out the type masses. -/
 def adjusted (k : ℝ) := vector (1 - 2*k) (-3 + 2*k)
 
+/-- For two equally likely types with scores 1 and −3, the Lagrangian for any allocation and
+multipliers equals the weighted payoff with scores 1 − 2k and −3 + 2k, where k is the multiplier on
+the lower type’s monotonicity constraint. -/
 theorem adjusted_eq (l x : Bool → ℝ) :
     lagrangian half raw l x = payoff half (adjusted (l false)) x := by
   have high : nextType true = true :=

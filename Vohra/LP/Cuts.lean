@@ -37,9 +37,9 @@ private theorem dot_lower {U : Type} [Fintype U] [DecidableEq U] (v f : U → �
     dot f (lower v s t) = dot f v - (∑ i ∈ s, f i) * t := by
   simp [dot, lower, mul_sub, sum_sub_distrib, mul_ite, sum_mul]
 
-/-- Every nonnegative weighting of beneficiaries can be handled by
-successively removing its smallest positive level. Tied and zero weights
-need no perturbation. -/
+/-- In a finite network with nonnegative capacities, if each group’s total target fits within
+the capacity reaching it, weighted targets cannot exceed weighted capacity for nonnegative
+weights giving each source at least the weight of each recipient it reaches. -/
 theorem weighted (cap : 0 ≤ c) (h : Cuts key c d) (hp : Covers key u p) :
     dot d u ≤ dot c p := by
   classical
@@ -104,6 +104,9 @@ theorem weighted (cap : 0 ≤ c) (h : Cuts key c d) (hp : Covers key u p) :
       have h' : 0 ≤ dot c p := sum_nonneg fun i _ => mul_nonneg (cap i) (cov.2.1 i)
       simpa [dot] using h'
 
+/-- In a finite network with nonnegative capacities, each group’s total target fits within the
+capacity reaching it exactly when weighted targets never exceed weighted capacity for
+nonnegative weights giving each source at least the weight of each recipient it reaches. -/
 theorem cuts_iff (cap : 0 ≤ c) :
     Cuts key c d ↔ ∀ u p, Covers key u p → dot d u ≤ dot c p := by
   classical

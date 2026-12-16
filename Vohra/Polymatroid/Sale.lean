@@ -13,6 +13,9 @@ noncomputable section
 variable {I T : Type} [Fintype I] [DecidableEq I] [Fintype T] [LinearOrder T]
     {F : Prior I T} {f w : T → ℝ}
 
+/-- For finite ordered types and real weights, the Border rank increment at a type is the difference
+of the nth powers of cumulative weights through and strictly below it, divided by n, with value zero
+for n = 0. -/
 theorem marginal_cdf (n : ℕ) (f : T → ℝ) (t : T) :
     marginal (rank n f) t = (cdf f t ^ n - before f t ^ n) / n := by
   have hi : ((tail t).erase t)ᶜ = univ.filter (fun u => u ≤ t) := by
@@ -45,12 +48,17 @@ theorem sale_gains (law : Common F f) (i : I) (hw : StrictMono w) :
 def reserveScore (w : T → ℝ) (t : T) :=
   if 0 ≤ w t then typeScore t else typeScore t - (Fintype.card T + 1 : ℝ)
 
+/-- For arbitrary scores on a finite ordered type set, the modified rank used for the reserve is
+nonnegative exactly when the original score is nonnegative. -/
 theorem reserve_sign (w : T → ℝ) (t : T) : 0 ≤ reserveScore w t ↔ 0 ≤ w t := by
   have nn : 0 ≤ typeScore t := Nat.cast_nonneg _
   have bound : typeScore t ≤ (Fintype.card T : ℝ) := Nat.cast_le.mpr (card_le_univ _)
   unfold reserveScore
   split <;> constructor <;> intro <;> linarith
 
+/-- For nondecreasing scores on a finite ordered type set, ranking types by their position and
+lowering negative-score ranks by one more than the number of types yields strictly increasing
+scores. -/
 theorem reserve_sorted (hw : Monotone w) : StrictMono (reserveScore w) := by
   intro i j ij
   have lt := typeScore_strict ij

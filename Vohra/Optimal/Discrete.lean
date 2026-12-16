@@ -81,6 +81,9 @@ theorem charge_IR {v : T → A → ℝ} {q : T → A} (h : ∀ t, 0 ≤ incremen
 
 variable {v : T → A → ℝ} {q : T → A} {p : T → ℝ}
 
+/-- For any allocation on finitely many ordered types, truthful charges leaving nonnegative payoffs
+never exceed prices that set the lowest rent to zero and make each higher type indifferent to
+reporting one step lower. -/
 theorem charge_upper (hp : Honest (table v q) p) (hr : IR (table v q) p) (t : T) :
     p t ≤ charge v q t := by
   have step (s : T) (hst : s ≤ t) (h : p s ≤ charge v q s) : p t ≤ charge v q t := by

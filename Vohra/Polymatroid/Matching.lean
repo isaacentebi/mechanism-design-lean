@@ -15,12 +15,17 @@ def collect (v d : I → T → ℝ) (k : I → ℝ) (y : Rule I T) : Rule I T :=
   fun r i => bill (v i) (d i) (offers y i r) (r i) - k i
 
 omit [Fintype I] in
+/-- With finitely many ordered types and rival reports fixed, the charge for each possible report
+equals the bill on that bidder’s quantity schedule minus the bidder’s fixed adjustment. -/
 theorem offers_collect (v d : I → T → ℝ) (k : I → ℝ) (y : Rule I T) (i : I) (r : I → T) :
     offers (collect v d k y) i r = fun t => bill (v i) (d i) (offers y i r) t - k i := by
   funext t
   change bill _ _ (offers y i (Function.update r i t)) ((Function.update r i t) i) - _ = _
   rw [offers_update, Function.update_self]
 
+/-- For finite independent draws with positive type probabilities on ordered types, averaging the
+profile charges gives the bill on each bidder’s interim quantities minus that bidder’s fixed
+adjustment. -/
 theorem interim_collect (F : Prior I T) (v d : I → T → ℝ) (k : I → ℝ) (y : Rule I T) (i : I)
     (t : T) : F.interim (collect v d k y) i t = bill (v i) (d i) (F.interim y i) t - k i := by
   have avg (u : T) (c : ℝ) :

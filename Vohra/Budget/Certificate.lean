@@ -132,6 +132,9 @@ theorem Peak.upper (peak : Peak f v η k) (hf : ∀ i, 0 < f i)
   rw [adjusted_steps hf, by_increments]
   exact sum_le_sum fun i _ => increment_bound peak hf unit nn mono i
 
+/-- On a finite unit grid with positive masses, a nonnegative nondecreasing allocation attains
+the pooled score bound on adjusted revenue exactly when every increase after the first maximum
+of the adjusted upper-tail average occurs at another maximum. -/
 theorem Peak.exact_iff (peak : Peak f v η k) (hf : ∀ i, 0 < f i)
     (unit : UnitSteps v) (nn : ∀ i, 0 ≤ q i) (mono : Monotone q) :
     adjusted f v η q = payoff f (score f v η k) q ↔ Flat f v η k q := by
@@ -173,6 +176,10 @@ theorem Certificate.support (h : Certificate n f v b η k q) (hn : 0 < n)
   exact (h.peak.upper hf unit ha.1 ma).trans
     ((h.clears.best hn hf (h.peak.monotone hf unit mono) ha).trans_eq exact'.symm)
 
+/-- With at least one bidder, positive probabilities totaling one on a finite unit grid and
+nondecreasing corrected scores, a schedule with a supporting multiplier excludes negative scores,
+fills the upper tail at each positive score jump and raises chances after the first maximum of
+the adjusted upper-tail average only at another maximum. -/
 theorem Support.certificate (h : Support n f v b η q) (hn : 0 < n)
     (hf : ∀ i, 0 < f i) (total : ∑ i, f i = 1) (unit : UnitSteps v)
     (mono : Monotone (corrected f v η)) (peak : Peak f v η k) :

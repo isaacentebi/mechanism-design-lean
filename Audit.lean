@@ -2463,6 +2463,37 @@ open Vohra
 #print axioms Regret.worstProfile_none_iff
 #print axioms Regret.worstProfile_iff
 #print axioms Regret.worstProfile_zero_iff
+#print axioms Recipe.Protocol.change_update
+#print axioms Recipe.Protocol.Pivotal.consistent
+#print axioms Recipe.Protocol.Pivotal.ex_post
+#print axioms Recipe.Protocol.Pivotal.ex_post_of_matching_payoffs
+#print axioms Recipe.Protocol.Pivotal.gain
+#print axioms Recipe.Protocol.Pivotal.ex_post_iff
+#print axioms Recipe.Protocol.Pivotal.sufficient
+#print axioms Recipe.Protocol.Pivotal.rich_iff
+#print axioms Recipe.Clock.sincere_answers
+#print axioms Recipe.Clock.bills
+#print axioms Recipe.Clock.pivotal
+#print axioms Recipe.Clock.participation
+#print axioms Recipe.Clock.agree
+#print axioms Recipe.Clock.safe
+#print axioms Recipe.Clock.profitable
+#print axioms Recipe.Clock.fails
+#print axioms Certificates.single
+#print axioms Certificates.market
+#print axioms Certificates.lie
+#print axioms Certificates.first
+#print axioms Certificates.single_order
+#print axioms Certificates.market_order
+#print axioms Certificates.first_lie
+#print axioms Certificates.Prior.limit
+#print axioms Certificates.Prior.impossible
+#print axioms Certificates.Prior.schedule
+#print axioms Certificates.Prior.ir
+#print axioms Certificates.Prior.switch
+#print axioms Certificates.Prior.probabilities
+#print axioms Certificates.Prior.bayesian
+#print axioms Certificates.Prior.interim_bound
 
 open Lean in
 run_cmd do

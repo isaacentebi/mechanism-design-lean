@@ -85,6 +85,8 @@ theorem penalty_identity (h : Ironed f v w) (x : T → ℝ) :
 def Cutoff (w : T → ℝ) :=
   (∀ t, w t ≤ 0) ∨ ∃ k, (∀ t, k ≤ t → 0 < w t) ∧ ∀ t, t < k → w t ≤ 0
 
+/-- On a finite ordered type set, nondecreasing scores are either everywhere nonpositive or strictly
+positive exactly from some type onward. -/
 theorem cutoff (mono : Monotone w) : Cutoff w := by
   by_cases e : (univ.filter (fun t => 0 < w t)).Nonempty
   · obtain ⟨k, hk, h⟩ := exists_min_image _ id e
@@ -105,6 +107,9 @@ theorem monotone_bound {x l : T → ℝ} (mono : Monotone x) (nn : ∀ i, 0 ≤ 
   le_add_of_nonneg_right (sum_nonneg fun i _ =>
     mul_nonneg (nn i) (sub_nonneg.mpr (mono (le_next i))))
 
+/-- At a saddle point of the finite ordered program with multipliers on adjacent monotonicity
+constraints, no nonnegative nondecreasing allocation satisfying the upper-tail bounds has a higher
+weighted score. -/
 theorem Saddle.optimal {n : ℕ} {a l : T → ℝ} (h : Saddle n f v l a) {x : T → ℝ}
     (relaxed : Relaxed n f x) (mono : Monotone x) : payoff f v x ≤ payoff f v a :=
   (monotone_bound mono h.nonnegative).trans (h.best x relaxed)

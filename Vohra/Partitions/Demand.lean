@@ -15,6 +15,8 @@ noncomputable section
 variable {I G : Type} [Fintype I] [DecidableEq I] [Fintype G] [DecidableEq G]
   {v : I → Val G} {u : I → ℝ} {r : ℝ} {p : Val G}
 
+/-- Every finite set of goods, including the empty set, admits a partition into nonempty
+blocks. -/
 theorem partitions_nonempty : (univ : Finset (Partition G)).Nonempty :=
   ⟨blocks (fun _ => (none : Option Unit)), mem_univ _⟩
 
@@ -27,6 +29,9 @@ def priceTotal (v : I → Val G) (p : Val G) :=
   (∑ i, surplus (v i) p) + proceeds p
 
 omit [DecidableEq I] [Fintype I] in
+/-- For finitely many goods at common nonnegative bundle prices, if the empty bundle is free
+and worth zero to every buyer, the buyers’ best net values and the seller’s highest partition
+receipts give a feasible CAP2 dual. -/
 theorem at_prices (empty : ∀ i, v i ∅ = 0) (hp : 0 ≤ p) (free : p ∅ = 0) :
     Dual v (fun i => surplus (v i) p) (proceeds p) p := by
   have buyer (i : I) (b : Finset G) : v i b - p b ≤ surplus (v i) p :=
@@ -38,6 +43,8 @@ theorem at_prices (empty : ∀ i, v i ∅ = 0) (hp : 0 ≤ p) (free : p ∅ = 0)
   simpa [empty,free] using buyer i ∅
 
 omit [DecidableEq I] [Fintype I] in
+/-- For finitely many goods, any feasible CAP2 dual bounds each buyer’s best net value and the
+seller’s highest partition receipts from above at its stated prices. -/
 theorem Dual.payoff_le (d : Dual v u r p) :
     (∀ i, surplus (v i) p ≤ u i) ∧ proceeds p ≤ r :=
   ⟨fun i => sup'_le _ _ (fun b _ => d.cover i b), sup'_le _ _ (fun σ _ => d.revenue σ)⟩
@@ -107,6 +114,9 @@ theorem partition_sum (q : Prices G) (σ : Partition G) :
   · exact fun c hc ne => ite_eq_right (fun xc => ne (only c hc xc))
 
 omit [DecidableEq I] in
+/-- For finite buyers and goods at any real item prices, pricing bundles by addition makes the
+sum of buyers’ best net values and the highest partition receipts equal to the item price
+objective. -/
 theorem additive_total (v : I → Val G) (q : Prices G) :
     priceTotal v (additive q) = Items.bound v univ q := by
   have e : proceeds (additive q) = ∑ x, q x := by

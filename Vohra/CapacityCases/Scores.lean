@@ -62,6 +62,8 @@ theorem no_ties : Function.Injective w := by
   rintro ⟨i,j⟩ ⟨k,l⟩ e
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> norm_num [four] at e <;> norm_num
 
+/-- With masses 1/8, 3/8, 1/4 and 1/4 on the pairs (1,1), (1,2), (2,1) and (2,2), virtual values
+computed within each capacity are nondecreasing in both value and capacity. -/
 theorem conditional_mono : Monotone (score f) := by
   rw [conditional_table]
   rintro ⟨i,j⟩ ⟨k,l⟩ h

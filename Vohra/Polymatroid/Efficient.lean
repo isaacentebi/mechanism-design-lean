@@ -14,6 +14,8 @@ variable {I T : Type} [Fintype I] [DecidableEq I] [Fintype T] [LinearOrder T]
 def cdf (f : T → ℝ) (t : T) := ∑ u with u ≤ t, f u
 def before (f : T → ℝ) (t : T) := ∑ u with u < t, f u
 
+/-- For real weights on finitely many ordered types, the total through a type equals its own weight
+plus the total strictly below it. -/
 theorem cdf_step (f : T → ℝ) (t : T) : cdf f t = f t + before f t := by
   have eq : univ.filter (fun u => u ≤ t) = insert t (univ.filter (fun u => u < t)) := by
     ext u
@@ -24,6 +26,8 @@ theorem cdf_step (f : T → ℝ) (t : T) : cdf f t = f t + before f t := by
 /-- All types are eligible and their priorities increase strictly with type. -/
 def typeScore (t : T) : ℝ := (univ.filter (fun u => u ≤ t)).card
 
+/-- On a finite linearly ordered type set, the number of types at or below a given type increases
+strictly with that type. -/
 theorem typeScore_strict : StrictMono (typeScore (T := T)) := by
   intro t u lt
   apply Nat.cast_lt.mpr

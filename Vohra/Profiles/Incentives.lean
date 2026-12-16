@@ -12,6 +12,9 @@ variable {m n k : ℕ} (M : Market m n k) (p : Charges m n)
 def payoff (i : Fin m) (r : Profile m n) (s : Fin n) : ℚ :=
   M.value i (r i) (M.give (update r i s)) - p i (update r i s)
 
+/-- In a finite market with rational private values and charges, reporting one’s true type
+against any fixed reports by the others yields the value of the selected outcome minus that
+agent’s charge at the same profile. -/
 theorem payoff_self (i : Fin m) (r : Profile m n) :
     payoff M p i r (r i) = M.value i (r i) (M.give r) - p i r := by
   simp [payoff]

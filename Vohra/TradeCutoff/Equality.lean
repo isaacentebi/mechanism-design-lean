@@ -13,6 +13,9 @@ noncomputable section
 
 variable {x p z : Rule} {k : ℝ}
 
+/-- For independent value v and cost s uniform on [0,1] and any real k, if each trade earns
+v − s − k, any measurable trade lottery earning as much on average as trading exactly when
+v − s ≥ k agrees with that rule almost surely. -/
 theorem unique_support (hx : Feasible 0 1 0 1 x)
     (he : surplus U U x - k * (∫ r, x r ∂joint) =
       surplus U U (cutoff k) - k * (∫ r, cutoff k r ∂joint)) :

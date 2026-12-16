@@ -39,6 +39,9 @@ theorem budget_continuous (h : Regular F) (hn : 0 < n) :
     Continuous (fun c : unit => price F n (reserve h c) c) :=
   (price_continuous F hn).comp ((reserve_continuous h).prodMk continuous_id)
 
+/-- For any bidder count and a positive continuous density on [0,1] with strictly increasing
+virtual values, pooling from zero with the corresponding zero-score reserve gives a top charge
+of zero. -/
 theorem price_zero (h : Regular F) (n : ℕ) : price F n (reserve h 0) 0 = 0 := by
   have hr : (reserve h 0 : ℝ) = 0 := le_antisymm (reserve_le h 0) (reserve h 0).property.1
   simp [price, hr]

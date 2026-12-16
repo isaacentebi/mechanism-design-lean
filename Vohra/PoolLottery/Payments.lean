@@ -20,15 +20,20 @@ def collect (I : Type) (A : ℝ → ℝ) : Rule I ℝ :=
 
 variable {I : Type} {A : ℝ → ℝ} {F : Law} {r c b t : ℝ}
 
+/-- For any allocation schedule, a bidder whose report lies in [0,1] pays the normalized
+envelope charge at that report. -/
 theorem collect_eq (A : ℝ → ℝ) (z : I → ℝ) (i : I) (ht : z i ∈ unit) :
     collect I A z i = envelope A 0 0 (z i) :=
   Continuous.extend_eq (fun _ => envelope A 0 0) i ht
 
+/-- For any common allocation schedule, relabeling bidders just relabels their envelope charges. -/
 theorem collect_anonymous (I : Type) (A : ℝ → ℝ) : Border.Anonymous (collect I A) := by
   intro e
   funext z i
   simp [Border.relabel, collect, Continuous.extend]
 
+/-- If the allocation schedule is nondecreasing on [0,1], each bidder’s envelope charge is a
+measurable function of the report profile. -/
 theorem collect_measurable (hm : MonotoneOn A unit) (i : I) :
     Measurable fun z => collect I A z i := by
   have ic := envelope_honest ordConnected_Icc (left_mem_Icc.mpr zero_le_one) hm 0
@@ -52,14 +57,21 @@ theorem collect_bound (hm : MonotoneOn A unit) (hb : top A ≤ b) (z : I → ℝ
 variable [Fintype I] [DecidableEq I]
 
 omit [Fintype I] in
+/-- For any allocation schedule, reporting a value in [0,1] incurs its normalized envelope
+charge regardless of the other bids. -/
 theorem offer_collect (A : ℝ → ℝ) (i : I) (z : I → ℝ) (ht : t ∈ unit) :
     offers (collect I A) i z t = envelope A 0 0 t := by
   rw [offers, collect_eq _ _ _ (by rwa [update_self]), update_self]
 
+/-- With finitely many independent draws from a common density on [0,1], each report in [0,1]
+has interim payment equal to its normalized envelope charge for any allocation schedule. -/
 theorem interim_collect (F : Law) (A : ℝ → ℝ) (i : I) (ht : t ∈ unit) :
     interim (fun _ => F) (collect I A) i t = envelope A 0 0 t := by
   simp [interim, fun z => offer_collect A i z ht]
 
+/-- With finitely many independent draws from a common density on [0,1] and a nondecreasing
+allocation whose top charge fits the budget, each bidder’s envelope payment is integrable over
+all reports and with that bidder’s report fixed at any value in [0,1]. -/
 theorem collect_integrable (I : Type) [Fintype I] [DecidableEq I] (F : Law)
     (hm : MonotoneOn A unit) (hb : top A ≤ b) :
     IntegrablePayments (fun _ => F) (collect I A) := by

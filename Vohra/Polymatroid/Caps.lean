@@ -78,6 +78,8 @@ theorem cap_rank (hg : IsRank g) (i : E) {b : ℝ} (hb : 0 ≤ b) : IsRank (cap 
     rw [insert_union, union_eq_right.mpr st, insert_inter_of_notMem hj, inter_eq_left.mpr st] at cmp
     linarith
 
+/-- For a rank function and any real cap on one coordinate, the capped subset inequalities with
+nonnegativity hold exactly for the original feasible vectors satisfying that coordinate cap. -/
 theorem mem_cap_iff (hg : IsRank g) (i : E) (b : ℝ) (x : E → ℝ) :
     x ∈ poly (cap g i b) ↔ x ∈ poly g ∧ x i ≤ b := by
   constructor

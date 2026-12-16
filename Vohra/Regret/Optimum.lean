@@ -34,16 +34,22 @@ def schedule (U : Input n) (e : ℚ) : Fin n → ℚ :=
   let p := Vector.ofFn (charge D e)
   fun i => p[i.val]
 
+/-- For a nonempty finite rational table, the computed bound on reporting gains equals the largest
+of the minimum slopes calculated for each destination from the stored walk costs. -/
 theorem compute_eq [NeZero n] (U : Input n) : (compute U).limit = target (rows U) := by
   simp only [compute, dite_eq_right (NeZero.ne n)]
   rfl
 
+/-- For any finite rational table, the prices returned by the checker equal the charges computed
+separately at its returned bound on reporting gains. -/
 theorem compute_schedule (U : Input n) :
     (compute U).prices = schedule U (compute U).limit := by
   funext i
   have hn : n ≠ 0 := (Nat.zero_lt_of_lt i.isLt).ne'
   simp [compute,schedule,hn]
 
+/-- For every finite rational table, including an empty one, the computed bound on gains from
+changing reports is nonnegative. -/
 theorem limit_nonneg (U : Input n) : 0 ≤ (compute U).limit := by
   by_cases hn : n = 0
   · simp [compute,hn]

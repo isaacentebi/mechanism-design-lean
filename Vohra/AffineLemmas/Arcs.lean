@@ -22,6 +22,9 @@ variable {I T A : Type} [Fintype I] {v : I → T → A → ℝ} {g : (I → T) �
 def arcInf (v : I → T → A → ℝ) (g : (I → T) → A) (w : I → ℝ) (a b : A) : EReal :=
   sInf (Real.toEReal '' (dotProduct w '' U v g a b))
 
+/-- For finitely many agents, any real weights, private values and choice rule, the
+differences in weighted total value between b and a when b wins are exactly the weighted sums
+of individual differences at those profiles. -/
 theorem weighted_differences (v : I → T → A → ℝ) (g : (I → T) → A) (w : I → ℝ) (a b : A) :
     differences (aggregate v w) g a b = dotProduct w '' U v g a b := by
   have eq (r : I → T) : w ⬝ᵥ gap v r b a = aggregate v w r b - aggregate v w r a := by
@@ -48,6 +51,9 @@ theorem le_arcInf_iff {z : ℝ} :
 
 variable [DecidableEq I]
 
+/-- If finitely many agents can report arbitrary value differences, every outcome can win
+and swapping one agent’s outcomes across two own reports never raises combined value, every
+arc from an outcome to itself has length zero under any real agent weights. -/
 theorem Rule.arcInf_self (h : Rule v g) (w : I → ℝ) (a : A) : arcInf v g w a a = 0 := by
   simp [arcInf, h.U_self]
 
@@ -61,6 +67,10 @@ theorem Rule.arcInf_glb (h : Rule v g) (fin : arcInf v g w a b ≠ ⊥) :
   refine ⟨le_arcInf_iff.mp eq.le, fun _ lower => ?_⟩
   exact EReal.coe_le_coe_iff.mp ((le_arcInf_iff.mpr lower).trans eq.ge)
 
+/-- If finitely many agents can report arbitrary value differences, every outcome can win
+and swapping one agent’s outcomes across two own reports never raises combined value, the
+arc from a to b has length above minus infinity exactly when the weighted advantages of b
+over a when b wins are bounded below. -/
 theorem Rule.arcInf_finite_iff (h : Rule v g) :
     arcInf v g w a b ≠ ⊥ ↔ BddBelow (differences (aggregate v w) g a b) := by
   rw [weighted_differences]
@@ -68,6 +78,10 @@ theorem Rule.arcInf_finite_iff (h : Rule v g) :
   rintro ⟨z, lower⟩
   exact ((EReal.bot_lt_coe z).trans_le (le_arcInf_iff.mpr lower)).ne'
 
+/-- If finitely many agents can report arbitrary value differences, every outcome can win
+and swapping one agent’s outcomes across two own reports never raises combined value,
+whenever the advantages of b over a when b wins are bounded below under given real weights,
+the extended arc length equals their ordinary real infimum. -/
 theorem Rule.arcInf_real (h : Rule v g) (bd : BddBelow (differences (aggregate v w) g a b)) :
     arcInf v g w a b = ↑(outcomeArc (aggregate v w) g a b) := by
   have fin := h.arcInf_finite_iff.mpr bd

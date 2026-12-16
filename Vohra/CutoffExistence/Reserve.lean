@@ -13,9 +13,12 @@ noncomputable section
 
 variable {F : Law} {c : ℝ}
 
+/-- For any density on [0,1], the budget multiplier is one when pooling starts at zero. -/
 theorem eta_zero (F : Law) : eta F 0 = 1 := by
   simp [eta, Vohra.Continuous.Law.cdf]
 
+/-- For any density on [0,1], the budget multiplier at pooling cutoff one is zero, using
+Lean’s convention that zero divided by zero is zero if the density vanishes there. -/
 theorem eta_one (F : Law) : eta F 1 = 0 := by
   simp [eta, Vohra.Continuous.Law.cdf, F.total]
 
@@ -32,6 +35,8 @@ theorem score_continuous (h : Regular F) :
     (((eta_continuous h).domRestrict.comp continuous_fst).div
       (h.cont.domRestrict.comp continuous_snd) fun p => (h.pos _ p.2.property).ne')
 
+/-- For a positive continuous density on [0,1] with strictly increasing virtual values, every
+pooling cutoff in [0,1] gives type zero a nonpositive adjusted score. -/
 theorem score_zero (h : Regular F) (hc : c ∈ unit) : score F c 0 ≤ 0 := by
   simp only [score, Vohra.Continuous.Law.virtual, Vohra.Continuous.Law.cdf,
     integral_same, sub_zero, zero_sub, neg_add_le_iff_le_add, add_zero]
@@ -63,9 +68,13 @@ theorem exists_reserve (h : Regular F) (c : unit) :
 
 def reserve (h : Regular F) (c : unit) : unit := (exists_reserve h c).choose
 
+/-- For a positive continuous density on [0,1] with strictly increasing virtual values, the
+chosen reserve never exceeds its pooling cutoff in [0,1]. -/
 theorem reserve_le (h : Regular F) (c : unit) : (reserve h c : ℝ) ≤ c :=
   (exists_reserve h c).choose_spec.1
 
+/-- For a positive continuous density on [0,1] with strictly increasing virtual values, each
+pooling cutoff in [0,1] gives an adjusted score of zero at its chosen reserve. -/
 theorem score_reserve (h : Regular F) (c : unit) : score F c (reserve h c) = 0 :=
   (exists_reserve h c).choose_spec.2
 

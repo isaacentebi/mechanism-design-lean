@@ -85,6 +85,9 @@ theorem offers_charges (x : Rule I (Bid r k)) (i : I) (b : I → Bid r k) :
   change tariff (offers x i (update b i t)) (update b i t i) = _
   rw [offers_update, update_self]
 
+/-- For independent bidders with positive probabilities on the finite value and capacity grid,
+averaging the tariff charges from any quantity rule gives the tariff applied to each bidder’s
+interim quantities. -/
 theorem interim_charges (F : Prior I (Bid r k)) (x : Rule I (Bid r k)) (i : I) :
     F.interim (charges x) i = tariff (F.interim x i) := by
   funext t

@@ -21,10 +21,16 @@ def U (v : I → T → A → ℝ) (g : (I → T) → A) (a b : A) : Set (I → �
 variable [DecidableEq I] {v : I → T → A → ℝ} {g : (I → T) → A} {a b c : A}
     {x y : I → ℝ} {ε : ℝ}
 
+/-- If agents can report arbitrary value differences, every outcome can win and swapping
+one agent’s outcomes across two own reports never raises combined value, each pair a and b
+has an attainable vector of individual advantages for b over a when b wins. -/
 theorem Rule.U_nonempty (h : Rule v g) (a b : A) : (U v g a b).Nonempty := by
   obtain ⟨r, hr⟩ := h.onto b
   exact ⟨_, r, hr, rfl⟩
 
+/-- If agents can report arbitrary value differences, every outcome can win and swapping
+one agent’s outcomes across two own reports never raises combined value, the only vector of
+individual advantages of a winning outcome over itself is zero. -/
 theorem Rule.U_self (h : Rule v g) (a : A) : U v g a a = {0} := by
   ext x
   constructor
@@ -126,6 +132,10 @@ theorem Rule.threshold_glb (h : Rule v g) (ab : a ≠ b) :
     apply le_trans (hl ⟨_, ⟨r, hr, rfl⟩, rfl⟩)
     exact (sup'_le_iff _ _).mpr fun i _ => by simpa using (lt i).le
 
+/-- For a finite nonempty group with unrestricted value differences and an onto rule where
+swapping one agent’s outcomes across two own reports never raises combined value, for
+distinct a and b the infimum of the largest individual advantage of b over a when b wins
+equals the infimum of strict common upper bounds at some such win. -/
 theorem Rule.height_eq_threshold (h : Rule v g) (ab : a ≠ b) :
     height v g a b = threshold v g b a 0 := by
   have glb := h.threshold_glb ab
@@ -147,6 +157,10 @@ theorem Rule.height_glb (h : Rule v g) (a b : A) :
   rw [h.height_eq_threshold ab]
   exact h.threshold_glb ab
 
+/-- For a finite nonempty group with unrestricted value differences and an onto rule where
+swapping one agent’s outcomes across two own reports never raises combined value, b cannot
+win if every individual advantage of b over a is below the infimum of the largest such
+advantage across profiles selecting b. -/
 theorem Rule.below_height (h : Rule v g) {r : I → T}
     (lt : ∀ i, gap v r b a i < height v g a b) : g r ≠ b := by
   intro win
@@ -154,6 +168,10 @@ theorem Rule.below_height (h : Rule v g) {r : I → T}
     (h.height_glb a b).1 ⟨_, ⟨r, win, rfl⟩, rfl⟩
   exact bound.not_gt ((sup'_lt_iff _).mpr fun i _ => lt i)
 
+/-- For a finite nonempty group with unrestricted value differences and an onto rule where
+swapping one agent’s outcomes across two own reports never raises combined value, for
+distinct a and b every number above the infimum of the largest individual advantage of b
+over a when b wins occurs as every agent’s advantage at some such win. -/
 theorem Rule.above_height (h : Rule v g) (ab : a ≠ b) {z : ℝ}
     (lt : height v g a b < z) : z • (1 : I → ℝ) ∈ U v g a b := by
   rw [h.height_eq_threshold ab] at lt

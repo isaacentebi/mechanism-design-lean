@@ -20,6 +20,9 @@ def vector (F : Prior I T) (x : Rule I T) (b : I × T) := F.interim x b.1 b.2
 def scoreVectors (F : Prior I T) : Set (I × T → ℝ) :=
   {u | ∃ w : I → T → ℝ, (∀ i, Monotone (w i)) ∧ vector F (award w) = u}
 
+/-- Under a finite independent prior with positive type probabilities, nondecreasing bidder-specific
+scores produce only finitely many interim allocation vectors when the highest nonnegative scores
+share equally. -/
 theorem finite_scoreVectors (F : Prior I T) : (scoreVectors F).Finite := by
   apply ((finite_awards I T).image (vector F)).subset
   rintro _ ⟨w, _, rfl⟩

@@ -49,6 +49,10 @@ theorem weighted (h : Regular F) (c : ℝ) (ma : MonotoneOn A unit) :
     ((Vohra.Continuous.integrable_mono zero_le_one ma).const_mul _),
     intervalIntegral.integral_const_mul, revenue]
 
+/-- For two nondecreasing allocations under a positive continuous density on [0,1] with strictly
+increasing virtual values, the revenue gap less the multiplier times the top charge gap equals
+the expected product of the adjusted score and the allocation gap less the multiplier times
+the allocation gap at one. -/
 theorem weighted_gap (h : Regular F) (c : ℝ) (ma : MonotoneOn A unit)
     (mb : MonotoneOn B unit) :
     (∫ t in (0:ℝ)..1, score F c t * gap F A B t) - eta F c * (A 1 - B 1) =

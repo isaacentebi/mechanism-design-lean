@@ -67,6 +67,9 @@ theorem bidder_poly (F : Prior I T) (q : Target I T) :
     Reduced F q ↔ joint F q ∈ poly (coverage pair F.prob) := by
   rw [poly_iff_transport (fun r => (F.prob_pos r).le), reduced_transport]
 
+/-- For finite independent draws from a common positive finite type distribution, the Border rank of
+a type set equals the sum over profiles hitting the set of each profile’s probability divided by the
+bidder count. -/
 theorem rank_coverage (law : Common F f) :
     rank (Fintype.card I) f =
       coverage (fun (r : I → T) (i : I) => r i) (fun r => F.prob r / Fintype.card I) := by

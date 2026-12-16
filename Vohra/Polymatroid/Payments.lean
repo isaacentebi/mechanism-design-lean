@@ -23,6 +23,8 @@ def utilityStep (v d q : T → ℝ) (s : T) :=
 def bill (v d q : T → ℝ) (t : T) :=
   v t * q t - ∑ s with s < t, utilityStep v d q s
 
+/-- For arbitrary values, rates and quantities on finitely many ordered types, the bill changes
+between consecutive types by the lower type’s rate times the change in quantity. -/
 theorem bill_step (v d q : T → ℝ) (s : T) :
     bill v d q (nextType s) - bill v d q s = d s * (q (nextType s) - q s) := by
   rcases (le_next s).eq_or_lt with he | hs
@@ -48,6 +50,9 @@ theorem bill_honest (hv : StrictMono v) (hd : Rates v d) (hq : Monotone q) (k : 
   unfold table linear
   constructor <;> linarith [bill_step v d q t]
 
+/-- For nonnegative quantities on finite ordered types and rates between each type’s value and its
+successor’s, subtracting any nonnegative constant from the bill leaves every type a nonnegative
+truthful payoff. -/
 theorem bill_ir (hd : Rates v d) (hq : ∀ t, 0 ≤ q t) {k : ℝ} (hk : 0 ≤ k) :
     IR (table (linear v) q) (fun t => bill v d q t - k) := by
   intro t

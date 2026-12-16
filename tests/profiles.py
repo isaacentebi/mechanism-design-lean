@@ -87,9 +87,11 @@ def check(output, names, values, rule, prices):
                         ])
 
     def largest(gains, bound=None):
-        best = max(g for g, _ in gains.values())
+        # Among equal gains choose the earliest profile, agent and report in header order.
+        first = min(gains, key=lambda move: (-gains[move][0], move))
+        best, detail = gains[first]
         assert bound is None or best == bound, output
-        assert any(lines[:3] == detail for g, detail in gains.values() if g == best), output
+        assert lines[:3] == detail, output
         del lines[:3]
 
     def refusal(p):
@@ -148,7 +150,8 @@ def check(output, names, values, rule, prices):
                    for q, i, s in edges), output
         expect(f"Cycle cost {-gain}. The gains add to {gain} at any prices.")
         expect("A profitable lie on this cycle at the supplied charges")
-        assert any(lines[:3] == gains[edge][1] for edge in edges if edge in gains), output
+        first = next(edge for edge in edges if edge in gains)
+        assert lines[:3] == gains[first][1], output
         del lines[:3]
         expect(f"Smallest possible maximum gain from lying · {bound}")
         expect("Highest charges at that bound with nonnegative honest payoffs")
@@ -273,6 +276,17 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         path, rng = Path(tmp) / "market.txt", random.Random(546)
         counts = Counter(trial(path, rng, *case) for case in cases())
+        # At zero charges every report ties, then both agents can gain one
+        # with either false report at the first profile and at later profiles.
+        rows = list(product(range(3), repeat=2))
+        choices = [(a + b) % 3 for a, b in rows]
+        zero = [[0] * 3] * 3
+        tied = [[0, 1, 1], [1, 0, 1], [1, 1, 0]]
+        for values in (zero, tied):
+            trial(path, rng, [values, values], choices, [(0, 0)] * 9, None)
+        # The second bidder at (0, 1) beats the first bidder at (1, 0) on order.
+        fees = [(int(r == (1, 0)), int(r == (0, 1))) for r in rows]
+        trial(path, rng, [zero, zero], choices, fees, None)
         # Both agents attain mean 1 at the first profile. The first agent has
         # lengths 3 and 4 and must win the tie despite the second agent's swap.
         first = [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 1], [1, 0, 0, 0]]

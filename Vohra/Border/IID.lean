@@ -48,6 +48,8 @@ theorem Common.normalized (h : Common F f) : ∑ t, f t = 1 := by
 
 variable [DecidableEq T]
 
+/-- For n ≥ 1 independent bidders with the same positive finite type distribution and interim
+schedule, the Border tests for bidder-specific sets are equivalent to testing every common set. -/
 theorem common_sets (h : Common F f) :
     IndependentCuts F (fun _ => a) ↔ Inequalities (Fintype.card I) f a := by
   constructor

@@ -17,6 +17,8 @@ variable {T : Type} [Fintype T] [LinearOrder T] {f v q w : T → ℝ} {n : ℕ} 
 
 def raw (f v : T → ℝ) (η : ℝ) (t : T) := virtual f v t - η * drop v t / f t
 
+/-- With positive masses on finitely many ordered types, the payoff from the raw adjusted scores
+equals the virtual value payoff minus the multiplier times the top charge. -/
 theorem raw_payoff (hf : ∀ i, 0 < f i) (v q : T → ℝ) (η : ℝ) :
     payoff f (raw f v η) q = adjusted f v η q := by
   have bill' : bill v q = ∑ t, q t * drop v t := by
@@ -32,6 +34,9 @@ theorem raw_below_top (f : T → ℝ) (unit : UnitSteps v) (η : ℝ) (lt : i < 
   have e : drop v i = -1 := by rw [drop, ite_eq_left lt]; linarith [unit i lt]
   simp [raw, corrected, e, neg_div]
 
+/-- For a nondecreasing allocation on finitely many ordered types, ironing preserves the weighted
+payoff exactly when adjacent types have equal allocations wherever their monotonicity multiplier
+is positive. -/
 theorem ironing_exact (iron : Ironed f v w) (mono : Monotone q) :
     payoff f w q = payoff f v q ↔ ∀ i, 0 < penalty f v w i → q (nextType i) = q i := by
   rw [← penalty_identity iron, lagrangian, add_eq_left]
@@ -84,6 +89,8 @@ theorem ironing_iff [Nonempty T] (hn : 0 < n) (hf : ∀ i, 0 < f i) (total : ∑
     rw [← raw_payoff hf, ← raw_payoff hf, ← (ironing_exact iron ok.mono).mpr flat]
     exact (iron.bound _ ma).trans (clear.best hn hf iron.mono ha)
 
+/-- With positive masses on finitely many ordered types, any ironing gives a positive monotonicity
+multiplier to each adjacent pair whose original score falls from the lower type to the higher one. -/
 theorem fall_penalty (hf : ∀ t, 0 < f t) (iron : Ironed f v w)
     (fall : v (nextType i) < v i) : 0 < penalty f v w i := by
   have change (t : T) : rise (penalty f v w) t = f t * v t - f t * w t :=

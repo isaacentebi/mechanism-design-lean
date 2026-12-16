@@ -78,6 +78,9 @@ private theorem cost_iff (y : W ⊕ K → ℝ) :
 
 end
 
+/-- With finitely many sources, routes and recipients and nonnegative capacities, nonnegative
+shipments can meet or exceed given real targets exactly when each group’s total target is at
+most the combined capacity of sources reaching that group. -/
 theorem at_least (cap : 0 ≤ c) :
     (∃ z, Within c z ∧ d ≤ delivered key z) ↔ Cuts key c d := by
   classical
@@ -117,9 +120,9 @@ private theorem trim (cap : Within c z) (nn : 0 ≤ d) (target : d ≤ delivered
       rw [← a, mul_zero, h]
     · exact div_mul_cancel₀ _ a.ne'
 
-/-- Finite weighted Hall criterion. Exact nonnegative demands can be met
-by splitting nonnegative supply among eligible recipients exactly when
-each group demands at most the total supply of states reaching that group. -/
+/-- With finitely many sources, routes and recipients and nonnegative capacities and demands,
+splitting supply among eligible recipients can meet every demand exactly if and only if each
+group’s demand fits within the combined capacity of sources reaching it. -/
 theorem feasible_iff (cap : 0 ≤ c) (nn : 0 ≤ d) :
     Feasible key c d ↔ Cuts key c d := by
   rw [← at_least cap]

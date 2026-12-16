@@ -12,6 +12,9 @@ namespace Vohra.Regret
 open IC Checker
 variable {n : ℕ} {U : Input n} {D : Layers n} {p : Fin n → ℝ} {e : ℚ}
 
+/-- On a finite rational table, if real charges give nonnegative truthful payoffs and limit all
+reporting gains to a rational e, each charge is bounded by the minimum cost to that type at any
+fixed walk length, counting the source’s truthful value and adding e per edge. -/
 theorem adjusted_bound (h : Bound U e p) (hr : IR (realTable U) p) (k : ℕ) (i : Fin n) :
     p i ≤ adjusted U e k i := by
   induction k generalizing i with
@@ -22,12 +25,17 @@ theorem adjusted_bound (h : Bound U e p) (hr : IR (realTable U) p) (k : ℕ) (i 
     rw [hj]
     exact (bound_iff.mp h j i).trans (by gcongr; exact ih j)
 
+/-- On a finite rational table with exact minimum walk costs, the charges computed with any rational
+adjustment per edge leave every type a nonnegative truthful payoff. -/
 theorem charge_ir (hd : Exact U D) (e : ℚ) :
     IR (realTable U) (fun i => (charge D e i : ℝ)) := by
   intro i
   apply sub_nonneg.mpr
   simpa [realTable,adjusted,cost] using charge_le hd e i ⟨0,Nat.zero_lt_of_lt i.isLt⟩
 
+/-- For a rational table of n types with exact costs, if adding a rational e per edge lets each type
+match or beat its n-edge minimum with a shorter walk, then the computed charges bound every
+reporting gain by e. -/
 theorem charge_bound (hd : Exact U D) (h : Stable U e) :
     Bound U e (fun i => (charge D e i : ℝ)) := by
   rw [bound_iff]

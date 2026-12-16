@@ -120,7 +120,9 @@ private theorem frontier (hq : 0 ≤ Q) (hw : Monotone w) (hd : ∀ u, 0 ≤ d u
     rw [parts y, parts (fun i => fill Q w d a (a i))]
     exact add_le_add (cmp y hy) (mul_le_mul_of_nonneg_left ly (sub_nonneg.mpr (hz b hb)))
 
-/-- 6.5.11, profile problem. For finite bidders, nonnegative divisible supply and capacities, and scores nondecreasing in priority, serving nonnegative priority groups in descending order maximizes total score times quantity among feasible allocations. -/
+/-- For finitely many bidders with nonnegative divisible supply and capacities and scores
+nondecreasing in priority, serving nonnegative scores in descending priority order with equal
+shares within each priority group is feasible and maximizes total score times quantity. -/
 theorem optimal (hq : 0 ≤ Q) (hw : Monotone w) (hd : ∀ u, 0 ≤ d u) (a : I → L) :
     Pack Q d a (fun i => fill Q w d a (a i)) ∧
       ∀ y, Pack Q d a y → (∑ i, w (a i) * y i) ≤ ∑ i, w (a i) * fill Q w d a (a i) := by

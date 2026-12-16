@@ -13,6 +13,9 @@ noncomputable section
 
 variable {a b c d : ℝ} (B : Law a b) (S : Law c d) {x p z : Rule}
 
+/-- For independent types with densities on bounded intervals, measurable buyer charges and
+seller receipts bounded on the report rectangle are integrable jointly and over the other
+type at every admissible report by the paying or receiving party. -/
 theorem bounded_transfers (mp : Measurable p) (mz : Measurable z)
     (P Z : ℝ) (hp : ∀ r, Box a b c d r → ‖p r‖ ≤ P)
     (hz : ∀ r, Box a b c d r → ‖z r‖ ≤ Z) :
@@ -46,12 +49,20 @@ theorem Efficient.transfers (hx : Efficient a b c d x) :
 
 variable {v s t : ℝ}
 
+/-- With independent interval densities, measurable efficient trade and transfers
+integrable jointly and at each party’s own reports, the expected payoff for any buyer value
+and admissible report equals that value times the mean trade probability less the mean
+charge. -/
 theorem Efficient.payoff_buy (hx : Efficient a b c d x) (h : Transfers B S p z)
     (v : ℝ) (ht : t ∈ Icc a b) :
     v * buy S x t - buy S p t = ∫ s, v * x (t,s) - p (t,s) ∂S.μ := by
   rw [integral_sub ((hx.atBuy S ht).const_mul v) (h.atBuy t ht), integral_const_mul]
   rfl
 
+/-- With independent interval densities, measurable efficient trade and transfers
+integrable jointly and at each party’s own reports, the expected payoff for any seller cost
+and admissible report equals the mean receipt less that cost times the mean trade
+probability. -/
 theorem Efficient.payoff_sell (hx : Efficient a b c d x) (h : Transfers B S p z)
     (s : ℝ) (ht : t ∈ Icc c d) :
     sell B z t - s * sell B x t = ∫ v, z (v,t) - s * x (v,t) ∂B.μ := by

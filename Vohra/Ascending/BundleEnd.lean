@@ -25,8 +25,9 @@ theorem total_mono (pq : p ≤ q) : total p ≤ total q :=
 
 variable [Fintype A] [Nonempty A]
 
-/-- At termination, if no bid exceeds value, an inactive buyer is
-indifferent among all bundles. Hence the terminal allocation clears. -/
+/-- In a finite market with nonnegative bundle prices no greater than values and a free empty
+bundle worth zero, a revenue-maximizing assignment giving each buyer with positive attainable
+surplus a demanded bundle gives every buyer a demanded bundle. -/
 theorem Halt.clears (h : Halt m v p a) (hv : Normal e v) (hp : Normal e p) (le : p ≤ v) :
     Clears m v p a := by
   obtain ⟨b, round, done⟩ := h

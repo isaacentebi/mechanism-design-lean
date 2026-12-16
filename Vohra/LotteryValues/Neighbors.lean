@@ -29,7 +29,10 @@ abbrev U := interim mass V
 def full : T → ℝ := ![1,5/3,4]
 def revenue (p : T → ℝ) := ∑ t, mass t * p t
 
+/-- Each of the three types has strictly positive mass under the uniform distribution. -/
 theorem positive (t : T) : 0 < mass t := by norm_num [mass]
+
+/-- With three types of mass 1/3 each, the total mass is one. -/
 theorem total : ∑ t, mass t = 1 := by norm_num [Fin.sum_univ_three, mass]
 
 /-- On all nonnegative quantities the values q, 2q and 2q + q² vanish at zero, are nondecreasing and have strict increasing differences. -/
@@ -59,6 +62,8 @@ theorem quantities :
   intro i j ij
   fin_cases i <;> fin_cases j <;> norm_num [Fin.lt_def] at ij <;> norm_num
 
+/-- For the specified three quantity lotteries against a uniform rival, the expected gross values
+across reports are (1, 4/3, 2) for q, (2, 8/3, 4) for 2q and (5, 14/3, 8) for 2q + q². -/
 theorem values : U = ![![1,4/3,2], ![2,8/3,4], ![5,14/3,8]] := by
   funext t r
   fin_cases t <;> fin_cases r <;>
@@ -78,6 +83,8 @@ private theorem next2 : nextType (2 : T) = 2 := by
   have a := le_next (2 : T)
   exact (show ∀ x : T, 2 ≤ x → x = 2 by decide) _ a
 
+/-- For the three quantity lotteries against a uniform rival and values q, 2q and 2q + q², zero rent
+at the lowest type and binding downward neighbor constraints give prices 1, 5/3 and 5. -/
 theorem neighbor_prices : prices U = ![1,5/3,5] := by
   funext t
   fin_cases t <;> rw [values] <;>

@@ -78,6 +78,9 @@ theorem constraints_iff (p : T → ℝ) :
     unfold Constraints
     exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith, g⟩
 
+/-- With a rival equally likely to report 1 or 2 and the highest positive report winning with fair
+ties, interim charges 0, 1/4 and 5/4 for reports 0, 1 and 2 make honesty optimal, leave nonnegative
+expected payoffs and allow free withdrawal. -/
 theorem truthful : Honest U price ∧ IR U price ∧ price 0 = 0 :=
   (constraints_iff _).mp (by norm_num [Constraints,price])
 

@@ -56,6 +56,8 @@ theorem standardBorel_iff [StandardBorelSpace T] (hg : Measurable (gross U)) :
     Implementable U ↔ NoProfitableLaw U :=
   laws_iff (.inr hg) (borel_prices hg)
 
+/-- If real value is jointly measurable in true type and report, the gain in value from
+changing the truthful report to any proposed report is jointly measurable as well. -/
 theorem measurable_gross (hu : Measurable (uncurry U)) : Measurable (gross U) :=
   hu.sub (hu.comp (measurable_fst.prodMk measurable_fst))
 

@@ -29,6 +29,8 @@ def BoundedOnCompacts (S : Set (K → ℝ)) (g : (K → ℝ) → K → ℝ) : Pr
   ∀ C ⊆ S, IsCompact C → ∃ M : ℝ, ∀ s ∈ C, ∀ k, |g s k| ≤ M
 
 omit [Fintype K] in
+/-- A common absolute bound on every allocation coordinate over a type set also bounds every
+coordinate on each compact subset. -/
 theorem boundedOnCompacts_of_bound {M : ℝ} (hb : ∀ s ∈ S, ∀ k, |g s k| ≤ M) :
     BoundedOnCompacts S g :=
   fun _ sub _ => ⟨M, fun s hs => hb s (sub hs)⟩
@@ -54,6 +56,9 @@ theorem utility_lipschitz (h : Subgradients S g u) {M : ℝ}
   rw [Real.dist_eq, abs_le]
   exact ⟨by linarith [dist_comm t s ▸ one t s ht hs], one s t hs ht⟩
 
+/-- If a path in a finite-dimensional real coordinate space has velocity v at a given time,
+its dot product with any fixed vector has derivative equal to the dot product of v with that
+vector at that time. -/
 theorem hasDerivAt_dot_const {r : ℝ} {v : K → ℝ} (hx : HasDerivAt x v r) (z : K → ℝ) :
     HasDerivAt (fun t => x t ⬝ᵥ z) (v ⬝ᵥ z) r := by
   unfold dotProduct
@@ -88,6 +93,9 @@ theorem derivative_ae (h : Subgradients S g u) (hs : MapsTo x (uIcc a b) S)
   filter_upwards [Icc_mem_nhds hr.1 (lt_of_le_of_ne hr.2 hne)] with t ht
   exact h _ (hs hr') _ (hs ht)
 
+/-- If an allocation supplies a subgradient of utility at every type in a finite-dimensional
+set, utility is absolutely continuous along any absolutely continuous path on a closed
+interval in that set where all allocation coordinates share an absolute bound. -/
 theorem utility_ac (h : Subgradients S g u) (hs : MapsTo x (uIcc a b) S)
     (hx : AbsolutelyContinuousOnInterval x a b) {M : ℝ}
     (hb : ∀ r ∈ uIcc a b, ∀ k, |g (x r) k| ≤ M) :

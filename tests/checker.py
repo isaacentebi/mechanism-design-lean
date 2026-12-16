@@ -67,11 +67,12 @@ def trial(path, values, allocation, prices):
         return all(u[i][i] >= p[i] for i in types)
 
     def largest(line, title, p):
-        best = max(gain(i, j, p) for i in types for j in types)
-        assert best > 0 and any(
-            line == f"Largest gain at {title} · {best} · t{i} reporting t{j} "
-                    f"(payoff {u[i][i] - p[i]} → {u[i][j] - p[j]})"
-            for i in types for j in types if gain(i, j, p) == best
+        # max keeps the first pair in true-type order, then report order.
+        i, j = max(product(types, repeat=2), key=lambda pair: gain(*pair, p))
+        best = gain(i, j, p)
+        assert best > 0 and line == (
+            f"Largest gain at {title} · {best} · t{i} reporting t{j} "
+            f"(payoff {u[i][i] - p[i]} → {u[i][j] - p[j]})"
         ), output
         return best
 
@@ -134,8 +135,6 @@ def trial(path, values, allocation, prices):
         assert moves[0] == moves[-1], output
         edges = list(zip(moves, moves[1:]))
         assert len(set(moves[:-1])) == len(edges) == shortest, output
-        [(i, _, _, j, _)] = lies
-        assert (int(i), int(j)) in edges, output
         actual_gain = sum(gain(i, j, prices) for i, j in edges)
         assert actual_gain == Q(total) == -Q(weight) == bound * len(edges) > 0, output
         assert all(gain(i, j, upper) == bound for i, j in edges), output
@@ -145,6 +144,12 @@ def trial(path, values, allocation, prices):
         assert charges == ("Highest charges at that bound with nonnegative honest payoffs · "
                            + schedule), output
         assert largest(witness, "these charges", upper) == bound, output
+    if lies:
+        # The first profitable move follows the displayed cycle when there is one.
+        moves = product(types, repeat=2) if possible else edges
+        first = next((i, j) for i, j in moves if gain(i, j, prices) > 0)
+        [(i, _, _, j, _)] = lies
+        assert (int(i), int(j)) == first, output
     return possible
 
 
@@ -168,18 +173,23 @@ if __name__ == "__main__":
         table = Path(tmp) / "table.txt"
         table.write_text("a b\nx a 0 1\nx b 1 0\n")
         duplicate = subprocess.check_output([".lake/build/bin/checkIC", table], text=True)
-        assert re.search(r"^Reports · #([12])\(x\) → #(?!\1)[12]\(x\) → #\1\(x\)$",
-                         duplicate, re.M), duplicate
+        cycle = re.search(r"^Reports · #([12])\(x\) → #([12])\(x\) → #\1\(x\)$",
+                          duplicate, re.M)
+        assert cycle and cycle[1] != cycle[2], duplicate
         assert "Cycle cost -2. The gains add to 2 at any prices." in duplicate, duplicate
-        assert re.search(r"Type #(1|2)\(x\).*by reporting #(?!\1)[12]\(x\)", duplicate), duplicate
+        assert (f"Type #{cycle[1]}(x) gets 0 by telling the truth and 1 by reporting "
+                f"#{cycle[2]}(x). The lie gains 1.") in duplicate, duplicate
         assert "Largest gain at the given prices" not in duplicate, duplicate
         zero, summary, charges, witness = duplicate.splitlines()[-4:]
         assert summary == "Smallest possible maximum gain from lying · 1", duplicate
         assert charges == ("Highest charges at that bound with nonnegative honest payoffs · "
                            "#1(x) pays 0, #2(x) pays 0"), duplicate
         for title, line in [("zero prices", zero), ("these charges", witness)]:
-            assert re.fullmatch(rf"Largest gain at {title} · 1 · #([12])\(x\) reporting "
-                                r"#(?!\1)[12]\(x\) \(payoff 0 → 1\)", line), duplicate
+            assert line == (f"Largest gain at {title} · 1 · #1(x) reporting #2(x) "
+                            "(payoff 0 → 1)"), duplicate
+        # All choices tie at zero, then every false report ties for a gain of one.
+        trial(table, [[0] * 3] * 3, range(3), [0] * 3)
+        trial(table, [[0, 1, 1], [1, 0, 1], [1, 1, 0]], range(3), [0] * 3)
         counts = Counter(trial(table, *data) for data in cases())
     print(f"Passed {sum(counts.values())} cases. Verified {counts[True]} truthful schedules "
           f"and {counts[False]} shortest cycles with maximum average gain. Checked the "

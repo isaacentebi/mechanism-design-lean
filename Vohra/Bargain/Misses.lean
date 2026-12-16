@@ -61,6 +61,8 @@ theorem no_miss_bound (hb : B.Positive) (hs : S.Positive)
 despite a strict gain relative to keeping the initial assignment. -/
 def miss (x : Rule) : Rule := fun r => if r.2 < r.1 then 1 - x r else 0
 
+/-- For any measurable trade probability, the chance of no trade when value exceeds cost, set
+to zero elsewhere, is a measurable probability on the same report rectangle. -/
 theorem Feasible.miss (hx : Feasible a b c d x) : Feasible a b c d (Bargain.miss x) := by
   refine ⟨Measurable.ite (measurableSet_lt measurable_snd measurable_fst)
     (measurable_const.sub hx.measurable) measurable_const, ?_⟩

@@ -17,12 +17,17 @@ def fill (b : J → ℝ) (q : ℝ) := drop (fun j => min q (∑ k ∈ tail j, b 
 -/
 def curve (b r : J → ℝ) (q : ℝ) := score r (fill b q)
 
+/-- For finitely many ordered segments and a nonnegative target, a segment’s fill equals the total
+width at and above its index minus the width strictly above, with each total capped at the target
+before subtraction. -/
 theorem fill_eq (b : J → ℝ) (hq : 0 ≤ q) (j : J) :
     fill b q j =
       min q (b j + ∑ k ∈ (tail j).erase j, b k) - min q (∑ k ∈ (tail j).erase j, b k) := by
   rw [fill, drop, ← add_sum_erase (tail j) b (mem_tail.mpr le_rfl), erase_tail]
   split <;> simp [hq]
 
+/-- For finitely many ordered segments with nonnegative widths and a nonnegative target, filling
+higher indices first assigns each segment an amount between zero and its width. -/
 theorem fill_bounds (nn : ∀ j, 0 ≤ b j) (hq : 0 ≤ q) (j : J) :
     0 ≤ fill b q j ∧ fill b q j ≤ b j := by
   rw [fill_eq b hq]
@@ -32,6 +37,8 @@ theorem fill_bounds (nn : ∀ j, 0 ≤ b j) (hq : 0 ≤ q) (j : J) :
 
 variable [Nonempty J]
 
+/-- On a nonempty finite ordered set of segments, the amounts given by the descending fill formula
+sum to the target whenever it does not exceed the sum of the widths. -/
 theorem fill_total (b : J → ℝ) (hq : q ≤ ∑ j, b j) : ∑ j, fill b q j = q := by
   let m := (univ : Finset J).min' univ_nonempty
   have full : tail m = univ := by

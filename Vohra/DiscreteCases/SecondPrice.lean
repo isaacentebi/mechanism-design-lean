@@ -104,10 +104,15 @@ def reserved (c : ℝ) : Rule Bool Bool :=
     (if t then vector 1 (1/2) u else vector (1/2) 0 u) * max c (value false u)
     else 0
 
+/-- For two bidders reporting 1 or 2 and any reserve, each bidder pays zero below reserve and
+otherwise pays the winning probability with fair ties multiplied by the larger of the reserve and
+the rival’s bid. -/
 theorem reserved_profile (c : ℝ) (r : Bool → Bool) (i : Bool) :
     reserved c r i = if c ≤ value i (r i) then
       lottery (1/2) r i * max c (value (!i) (r (!i))) else 0 := rfl
 
+/-- For two bidders reporting 1 or 2, the reserve payment rule at reserve 1 equals the second-price
+charge with equally split ties at every profile. -/
 theorem reserved_one : reserved 1 = second := by
   rw [second_rule]
   funext r i

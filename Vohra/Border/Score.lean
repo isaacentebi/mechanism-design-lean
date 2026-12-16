@@ -19,6 +19,8 @@ variable {I T : Type} [Fintype I] [DecidableEq I]
 abbrev sale (I : Type) [Fintype I] [DecidableEq I] (w : T → ℝ) : Rule I T :=
   award (fun _ => w)
 
+/-- With finitely many bidders and one common scoring rule, splitting equally among the highest
+nonnegative scores and otherwise withholding the object is invariant under bidder relabeling. -/
 theorem anonymous_sale (w : T → ℝ) : Anonymous (sale I w) := by
   intro e
   funext r i
@@ -37,6 +39,8 @@ variable [Fintype T] {F : Prior I T} {f w : T → ℝ}
 
 def chances (F : Prior I T) (w : T → ℝ) (i : I) := F.interim (sale I w) i
 
+/-- For independent draws from a common positive finite type distribution, equal shares at the
+highest nonnegative score give every bidder the same interim chance at each type. -/
 theorem identical_chances (law : Common F f) (w : T → ℝ) (i : I) :
     F.interim (sale I w) = fun _ => chances F w i := by
   funext j t
@@ -44,6 +48,8 @@ theorem identical_chances (law : Common F f) (w : T → ℝ) (i : I) :
   rw [anonymous_sale w] at h
   simpa [chances] using h
 
+/-- For finite independent draws with positive type probabilities, a type with negative score has
+zero interim winning chance when only highest nonnegative scores win. -/
 theorem none_below (F : Prior I T) (i : I) {t : T} (k : w t < 0) : chances F w i t = 0 := by
   unfold chances Prior.interim
   apply sum_eq_zero

@@ -78,6 +78,8 @@ def net (f v : T → ℝ) (η : ℝ) (i : T) := v i * (survival f i - η)
 def adjusted (f v : T → ℝ) (η : ℝ) (q : T → ℝ) :=
   payoff f (virtual f v) q - η * bill v q
 
+/-- For finitely many ordered types with positive masses, adjusted revenue is the sum of each
+allocation increment multiplied by the type’s value and by its upper-tail mass less the multiplier. -/
 theorem adjusted_steps (hf : ∀ i, 0 < f i) (v q : T → ℝ) (η : ℝ) :
     adjusted f v η q = ∑ i, rise q i * net f v η i := by
   rw [adjusted, revenue_steps hf, bill, mul_sum, ← sum_sub_distrib]

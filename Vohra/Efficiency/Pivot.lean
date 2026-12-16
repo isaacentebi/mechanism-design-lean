@@ -19,6 +19,9 @@ def bids (v : I → T → B → ℝ) (r : I → T) (i : I) := v i (r i)
 def pivotLevel (m : A → I → B) (v : I → T → B → ℝ) (i : I) (r : I → T) :=
   value m (bids v r) (univ.erase i)
 
+/-- For finitely many buyers with real private bundle values and a finite nonempty assignment
+set, the pivot level at every report profile is the greatest total reported value the other
+buyers can attain. -/
 theorem pivot_level (m : A → I → B) (v : I → T → B → ℝ) :
     Pivot (privateValue m v) (pivotLevel m v) := by
   intro i r

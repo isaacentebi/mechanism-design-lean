@@ -24,6 +24,9 @@ namespace Triangle
 def price (b : Finset (Fin 3)) : ℝ := if 2 ≤ b.card then 1 else 0
 def v (_ : Fin 3) : Val (Fin 3) := price
 
+/-- If three buyers value bundles of at least two of three goods at one and smaller bundles at
+zero, their values are nonnegative integers, vanish on the empty bundle and never decrease
+when goods are added. -/
 theorem standard : Standard v := by
   refine ⟨by simp [v, price], ?_, ?_, ?_⟩
   · intro i s t h
@@ -42,6 +45,8 @@ theorem standard : Standard v := by
 def half (k : Fin 3 × Finset (Fin 3)) : ℝ :=
   if k.2 = univ.erase k.1 then 1/2 else 0
 
+/-- With three buyers and three goods, assigning each buyer half of the pair excluding the
+good with their index respects all CAP1 buyer and item limits. -/
 theorem cap1_feasible : Fractional half := by
   refine ⟨fun k => ?_, fun i => ?_, fun x => ?_⟩
   · change 0 ≤ half k
@@ -60,6 +65,9 @@ theorem cap1_feasible : Fractional half := by
     have filt : univ.filter (fun i => i ≠ x) = univ.erase x := by ext; simp
     norm_num [filt]
 
+/-- When three buyers each value bundles of at least two of three goods at one and smaller
+bundles at zero, selling each buyer half of the pair excluding their index yields welfare
+three halves. -/
 theorem half_welfare : LP.dot (worth v) half = 3/2 := by
   norm_num [LP.dot, Fintype.sum_prod_type, half, worth, v, price, mul_ite]
 
@@ -84,6 +92,9 @@ private theorem upper : Z₁ v ≤ 3/2 := by
   refine e.symm.trans_le ((LP.weak (fractional_iff.mpr h) d).trans ?_)
   norm_num [LP.dot, Fintype.sum_sum_type, a]
 
+/-- If three buyers value bundles of at least two of three goods at one and smaller bundles at
+zero, charging those values gives a feasible CAP2 dual with zero buyer surpluses and seller
+revenue bound one. -/
 theorem bundle_dual : Partitions.Dual v 0 1 price := by
   refine ⟨le_rfl, zero_le_one, fun b => standard.nonneg 0 b,
     by simp [v], fun σ => ?_⟩
@@ -102,6 +113,8 @@ theorem bundle_dual : Partitions.Dual v 0 1 price := by
 
 def sale : Assignment (Fin 3) (Fin 3) := fun _ => some 0
 
+/-- When three buyers value bundles of at least two of three goods at one and smaller bundles
+at zero, giving all three goods to the first buyer yields welfare one. -/
 theorem sale_welfare : (∑ i, v i (held sale i)) = 1 := by
   rw [sum_eq_single_of_mem 0 (mem_univ _)]
   · norm_num [held,sale,v,price]

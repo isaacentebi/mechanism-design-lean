@@ -27,6 +27,9 @@ theorem step_iff (A P : Menu r k) (s t : Bid r k) :
   unfold length arc table Prefers
   constructor <;> intro h <;> linarith
 
+/-- For a quantity menu on the finite value and capacity grid, prices satisfy the graph’s potential
+inequalities exactly when no type gains by understating either coordinate by one step while fixing
+the other. -/
 theorem grid_iff : Potential (length A) P ↔ HDown A P ∧ VDown A P := by
   constructor
   · intro h

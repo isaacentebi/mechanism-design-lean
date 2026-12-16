@@ -70,9 +70,9 @@ theorem bump_mono (a : G) (p : Prices G) : Monotone (bump p a) := by
   unfold bump
   split <;> simp [h]
 
-/-- At the price increase equal to the loss of indirect utility, any
-previously chosen bundle containing the affected item still maximizes
-utility. This also covers ties at the switching price. -/
+/-- For finitely many goods, if a bundle maximizes value minus price and contains an item
+whose price changes by any real amount, the old best payoff minus the new best payoff is at
+most that change and using this difference as the price change keeps the bundle optimal. -/
 theorem switching {s : Finset G} (hs : Demand v p s) (ha : a ∈ s) (d : ℝ) :
     let l := indirect v p - indirect v (bump p a d)
     l ≤ d ∧ Demand v (bump p a l) s := by

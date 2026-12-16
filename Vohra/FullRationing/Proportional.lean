@@ -20,6 +20,8 @@ def total (r : Profile I) : ℝ := ∑ j, (r j).val
 
 def proportional (r : Profile I) (i : I) : ℝ := (r i).val / total r
 
+/-- A finite nonempty group of retailers reporting demands in (0,1] has strictly positive
+total reported demand. -/
 theorem total_pos [Nonempty I] (r : Profile I) : 0 < total r :=
   sum_pos (fun j _ => (r j).property.1) univ_nonempty
 
@@ -28,6 +30,8 @@ theorem proportional_sum [Nonempty I] (r : Profile I) : ∑ i, proportional r i 
   simp only [proportional, ← Finset.sum_div]
   exact div_self (total_pos r).ne'
 
+/-- For a finite nonempty group of retailers reporting demands in (0,1], dividing one unit in
+proportion to reports gives each retailer a quantity in [0,1] and uses at most one unit. -/
 theorem proportional_feasible [Nonempty I] : Feasible (proportional (I := I)) :=
   feasible_of_sum (fun r i => (div_pos (r i).property.1 (total_pos r)).le)
     (fun r => (proportional_sum r).le)
@@ -36,28 +40,42 @@ variable [DecidableEq I]
 
 def others (i : I) (r : Profile I) : ℝ := ∑ j ∈ univ.erase i, (r j).val
 
+/-- For finitely many retailers reporting demands in (0,1], the sum of everyone else’s
+reports is nonnegative for each retailer. -/
 theorem others_nonneg (i : I) (r : Profile I) : 0 ≤ others i r :=
   sum_nonneg fun j _ => (r j).property.1.le
 
+/-- For a finite group of at least two retailers reporting demands in (0,1], the sum of
+everyone else’s reports is strictly positive for each retailer. -/
 theorem others_pos [Nontrivial I] (i : I) (r : Profile I) : 0 < others i r := by
   obtain ⟨j, ne⟩ := exists_ne i
   exact sum_pos (fun k _ => (r k).property.1) ⟨j, mem_erase.mpr ⟨ne, mem_univ j⟩⟩
 
+/-- For finitely many retailers reporting demands in (0,1], changing only one retailer’s
+report leaves the sum of the other retailers’ reports unchanged. -/
 theorem others_independent : Independent (others (I := I)) := by
   intro i r t
   apply sum_congr rfl
   intro j hj
   rw [update_of_ne (mem_erase.mp hj).1]
 
+/-- For finitely many retailers reporting demands in (0,1], total reported demand equals any
+chosen retailer’s report plus the sum of everyone else’s reports. -/
 theorem total_split (i : I) (r : Profile I) : total r = (r i).val + others i r :=
   (add_sum_erase univ (fun j => (r j).val) (mem_univ i)).symm
 
+/-- For finitely many retailers reporting demands in (0,1] and splitting one unit
+proportionally, a retailer reporting t while others’ reports stay fixed with sum s receives
+t/(t + s). -/
 theorem own_proportional (i : I) (r : Profile I) :
     own proportional i r = Rationing.proportional (others i r) := by
   funext t
   rw [own, proportional, total_split i, update_self, others_independent]
   rfl
 
+/-- For finitely many retailers reporting demands in (0,1] and splitting one unit
+proportionally, a retailer’s share increases strictly with its own report when the other
+reports stay fixed and sum to a positive amount. -/
 theorem proportional_strict (i : I) (r : Profile I) (hs : 0 < others i r) :
     StrictMono (own proportional i r) := by
   rw [own_proportional]
@@ -104,12 +122,19 @@ theorem proportional_regime (i : I) (r : Profile I) :
 def shareCharge (i : I) (r : Profile I) : ℝ :=
   max 0 (proportional r i - (1 - others i r))
 
+/-- For finitely many retailers reporting demands in (0,1] and splitting one unit
+proportionally, fixing the other reports with sum s gives the retailer reporting t a charge
+equal to the positive part of t/(t + s) − (1 − s). -/
 theorem own_shareCharge (i : I) (r : Profile I) :
     (fun t => shareCharge i (update r i t)) =
       Rationing.charge (1 - others i r) (Rationing.proportional (others i r)) := by
   funext t
   rw [shareCharge, others_independent, ← own_proportional, Rationing.charge, own]
 
+/-- For finitely many retailers with demands in (0,1] minimizing unmet demand plus charge
+and splitting one unit proportionally, charging max(0, share + others’ demand − 1) makes
+truth weakly dominant and fixes truthful charges up to amounts depending only on other
+reports. -/
 theorem shareCharge_dsic :
     DSIC values (proportional (I := I)) shareCharge ∧ UniquePrices (proportional (I := I)) := by
   have h (i : I) (r : Profile I) :
@@ -125,6 +150,9 @@ theorem shareCharge_dsic :
 def proportionalPrice (i : I) (r : Profile I) : ℝ :=
   -min (others i r) (1 - proportional r i)
 
+/-- For finitely many retailers reporting demands in (0,1] and splitting one unit
+proportionally, refunding the smaller of others’ total demand s and their combined share is
+equivalent to charging max(0, own share + s − 1) minus s. -/
 theorem proportionalPrice_eq :
     proportionalPrice (I := I) = shareCharge + (-others) := by
   funext i r
@@ -182,6 +210,10 @@ theorem proportional_normalized [Nonempty I] :
     exact (min_eq_right (sub_nonpos.mpr (hf.legal _ _).2)).symm
   rw [normalized, fromReport, (unique_iff_dist hp).mp hu, update_eq_self, top, sub_add_cancel]
 
+/-- For finitely many retailers reporting demands in (0,1] and splitting one unit
+proportionally, refunding the smaller of the others’ total demand and their combined share
+covers each retailer’s unmet reported demand and never exceeds one minus that retailer’s
+share. -/
 theorem proportional_bounds (i : I) (r : Profile I) :
     proportional r i - 1 ≤ proportionalPrice i r ∧
       proportionalPrice i r ≤ values i (r i) (proportional r) := by

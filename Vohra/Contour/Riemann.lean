@@ -23,6 +23,8 @@ def HasRiemannIntegral (f : ℝ → ℝ) (v : ℝ) : Prop :=
 
 variable {f : ℝ → ℝ} {v : ℝ}
 
+/-- If a real function has both a tagged Riemann integral and a Lebesgue integral on [0,1],
+those two integrals agree. -/
 theorem HasRiemannIntegral.eq_intervalIntegral (h : HasRiemannIntegral f v)
     (hi : IntervalIntegrable f volume 0 1) : v = ∫ r in (0 : ℝ)..1, f r := by
   let e := MeasurableEquiv.funUnique Unit ℝ
@@ -38,6 +40,8 @@ theorem HasRiemannIntegral.eq_intervalIntegral (h : HasRiemannIntegral f v)
     exact he.setIntegral_preimage_emb e.measurableEmbedding f _
   exact ((HasIntegral.mono h bot_le).unique (ii.hasBoxIntegral ⊥ rfl)).trans eq
 
+/-- A bounded Lebesgue-integrable real function on [0,1] that is continuous at almost every
+point there has a tagged Riemann integral equal to its Lebesgue integral. -/
 theorem hasRiemannIntegral_of_ae_continuous (hi : IntervalIntegrable f volume 0 1)
     (hb : ∃ C : ℝ, ∀ r ∈ Icc (0 : ℝ) 1, ‖f r‖ ≤ C)
     (hc : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) 1 → ContinuousAt f r) :

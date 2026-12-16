@@ -31,6 +31,9 @@ def Stable (U : Input n) (e : ℝ) : Prop :=
 
 variable {U : Input n} {D : Layers n}
 
+/-- For exact minimum walk costs on n types and k < n, the saving per extra edge from k to n edges
+at a given destination is at most e exactly when adding e per edge makes the k-edge minimum no
+greater than the n-edge minimum. -/
 theorem slope_le (hd : Exact U D) (i k : Fin n) (e : ℝ) :
     (slope D i k : ℝ) ≤ e ↔ adjusted U e k.val i ≤ adjusted U e n i := by
   have pos : 0 < (n : ℝ) - k.val := sub_pos.mpr (by exact_mod_cast k.isLt)
@@ -40,6 +43,9 @@ theorem slope_le (hd : Exact U D) (i k : Fin n) (e : ℝ) :
   unfold adjusted
   constructor <;> intro h <;> linarith
 
+/-- For exact minimum walk costs on n ≥ 1 types, the maximum over types of their minimum slopes is
+at most e exactly when, after adding e per edge, each type has a shorter walk matching or beating
+its n-edge minimum. -/
 theorem target_le [NeZero n] (hd : Exact U D) (e : ℝ) :
     (target D : ℝ) ≤ e ↔ Stable U e := by
   let m (i : Fin n) := univ.inf' ⟨i,mem_univ i⟩ (slope D i)
@@ -56,6 +62,8 @@ theorem target_le [NeZero n] (hd : Exact U D) (e : ℝ) :
   rw [show target D = m i from hi]
   exact ((Rat.cast_le (K := ℝ)).mpr le).trans ((slope_le hd i k e).mpr hk)
 
+/-- For exact minimum walk costs on n types and a rational adjustment per edge, the charge at each
+type is at most the adjusted minimum cost of reaching it in exactly k edges for every k < n. -/
 theorem charge_le (hd : Exact U D) (e : ℚ) (i k : Fin n) :
     (charge D e i : ℝ) ≤ adjusted U e k.val i := by
   have ho : charge D e i ≤ D k.castSucc i + k.val * e :=
@@ -64,6 +72,8 @@ theorem charge_le (hd : Exact U D) (e : ℚ) (i k : Fin n) :
   simpa only [Fin.val_castSucc,Rat.cast_add,Rat.cast_mul,Rat.cast_natCast,adjusted] using
     (Rat.cast_le (K := ℝ)).mpr ho
 
+/-- For exact minimum walk costs on n types and a rational adjustment per edge, each type’s charge
+equals the adjusted minimum cost of reaching it in exactly k edges for some k < n. -/
 theorem charge_eq (hd : Exact U D) (e : ℚ) (i : Fin n) :
     ∃ k : Fin n, (charge D e i : ℝ) = adjusted U e k.val i := by
   obtain ⟨k,_,he⟩ := exists_mem_eq_inf' (s := univ) ⟨i,mem_univ i⟩

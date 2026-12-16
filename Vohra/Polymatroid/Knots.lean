@@ -16,25 +16,34 @@ def left (d : ℝ) (j : J) := ∑ _ ∈ (tail j).erase j, d
 
 def rate (d : ℝ) (u : ℝ → ℝ) (j : J) := (u (right d j) - u (left d j)) / d
 
+/-- On a finite uniform grid, each right endpoint equals the left endpoint plus the step size. -/
 theorem step (d : ℝ) (j : J) : right d j = d + left d j :=
   (add_sum_erase (tail j) (fun _ => d) (mem_tail.mpr le_rfl)).symm
 
+/-- On a finite uniform grid filled in descending index order, a segment starts at the end of the
+next higher index or at zero if its index is highest. -/
 theorem previous (d : ℝ) (j : J) :
     left d j = if j < nextType j then right d (nextType j) else 0 := by
   rw [left, erase_tail]
   split <;> simp [right]
 
+/-- For two distinct indices on a finite uniform grid with nonnegative step size, the higher index’s
+right endpoint is at most the lower index’s left endpoint. -/
 theorem precedes (hd : 0 ≤ d) {i j : J} (lt : i < j) : right d j ≤ left d i := by
   refine sum_le_sum_of_subset_of_nonneg ?_ (fun _ _ _ => hd)
   intro k hk
   have e := lt.trans_le (mem_tail.mp hk)
   exact mem_erase.mpr ⟨e.ne', mem_tail.mpr e.le⟩
 
+/-- On a finite uniform grid with nonnegative step size, each segment’s left endpoint lies between
+zero and its right endpoint, which is at most the grid’s total width. -/
 theorem endpoints (hd : 0 ≤ d) (j : J) :
     0 ≤ left d j ∧ left d j ≤ right d j ∧ right d j ≤ ∑ _ : J, d := by
   exact ⟨sum_nonneg fun _ _ => hd, by rw [step]; linarith,
     sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => hd)⟩
 
+/-- On a nonempty finite uniform grid, every quantity between zero and the total width lies between
+the endpoints of at least one segment. -/
 theorem bracket [Nonempty J] (hq : 0 ≤ q) (cap : q ≤ ∑ _ : J, d) :
     ∃ j : J, left d j ≤ q ∧ q ≤ right d j := by
   let m := (univ : Finset J).min' univ_nonempty

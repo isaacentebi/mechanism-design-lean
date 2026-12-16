@@ -73,6 +73,10 @@ theorem weak_dual (v : I → Val G) (s : Finset I) {p : Prices G} (hp : 0 ≤ p)
   linarith
 
 omit [Fintype I] in
+/-- For finitely many goods, if every buyer has gross substitutes demand, the sum of item
+prices and buyers’ best net values is jointly submodular in the finite buyer group and real
+item prices, pairing intersection with coordinatewise minima and union with coordinatewise
+maxima. -/
 theorem joint_submodular {v : I → Val G} (h : ∀ i, Substitutes (v i))
     (s t : Finset I) (p q : Prices G) :
     bound v (s ∩ t) (p ⊓ q) + bound v (s ∪ t) (p ⊔ q) ≤ bound v s p + bound v t q := by

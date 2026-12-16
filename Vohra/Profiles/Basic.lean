@@ -25,6 +25,8 @@ def profiles : (m n : ℕ) → List (Profile m n)
   | m + 1, n => (List.finRange n).flatMap fun t =>
       (profiles m n).map (fun r => Fin.cons t r)
 
+/-- For any finite number of agents sharing a finite report set, the enumeration includes
+every possible report profile. -/
 @[simp] theorem mem_profiles (r : Profile m n) : r ∈ profiles m n := by
   induction m with
   | zero =>

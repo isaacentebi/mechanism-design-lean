@@ -27,6 +27,9 @@ structure Feasible [Fintype I] (g : Rule I) : Prop where
   legal : ∀ r i, g r i ∈ Set.Icc (0 : ℝ) 1
   supply : ∀ r, ∑ i, g r i ≤ 1
 
+/-- For finitely many retailers reporting demands in (0,1], any rule assigning nonnegative
+quantities totaling at most one at every profile also gives each retailer at most one and is
+feasible. -/
 theorem feasible_of_sum [Fintype I] {g : Rule I}
     (hn : ∀ r i, 0 ≤ g r i) (hs : ∀ r, ∑ i, g r i ≤ 1) : Feasible g :=
   ⟨fun r i => ⟨hn r i, (single_le_sum (fun j _ => hn r j) (mem_univ i)).trans (hs r)⟩, hs⟩
@@ -39,6 +42,10 @@ def own (g : Rule I) (i : I) (r : Profile I) (t : D) := g (update r i t) i
 def UniquePrices (g : Rule I) : Prop :=
   ∀ P Q, DSIC values g P → DSIC values g Q → ∃ C, Independent C ∧ P = Q + C
 
+/-- For retailers with demands in (0,1] minimizing unmet demand plus charge, if truthful
+prices at every fixed set of other reports differ only by a constant, any two schedules
+making truth dominant differ for each retailer only by an amount depending on the others’
+reports. -/
 theorem unique_of_slices (h : ∀ i r, RevenueEquivalent (slice values g i r)) :
     UniquePrices g := by
   intro P Q hp hq
@@ -49,6 +56,9 @@ theorem unique_of_slices (h : ∀ i r, RevenueEquivalent (slice values g i r)) :
   simp only [update_eq_self] at a
   simp only [Pi.sub_apply, hc t, a, add_sub_cancel_left]
 
+/-- For retailers with demands in (0,1] minimizing unmet demand plus charge, adding any
+amount independent of each charged retailer’s own report to a schedule making truth weakly
+dominant preserves that property. -/
 theorem add_independent (hp : DSIC values g P) (hq : Independent Q) :
     DSIC values g (P + Q) := by
   intro i r t s
@@ -66,6 +76,10 @@ theorem prices_iff (hu : UniquePrices g) (hp : DSIC values g P) (Q : Charges I) 
 def fromReport (g : Rule I) (s : D) (i : I) (r : Profile I) : ℝ :=
   Network.dist (arc (slice values g i r)) s (r i)
 
+/-- For retailers with demands in (0,1] minimizing unmet demand plus charge, if truthful
+prices exist for each retailer at every fixed set of other reports, charging the shortest
+incentive-graph distance from any fixed demand to the actual report makes truth weakly
+dominant. -/
 theorem fromReport_dsic (h : ∀ i r, Implementable (slice values g i r)) (a : D) :
     DSIC values g (fromReport g a) := by
   intro i r
@@ -103,12 +117,20 @@ supplier covers exactly the retailer's loss. -/
 def normalized (g : Rule I) (i : I) (r : Profile I) : ℝ :=
   fromReport g unitDemand i r + values i unitDemand (g (update r i unitDemand))
 
+/-- For retailers with demands in (0,1] minimizing unmet demand plus charge, if each retailer
+admits truthful prices at every fixed set of other reports, charging the shortest
+incentive-graph distance from demand one minus the shortfall at demand one makes truth weakly
+dominant. -/
 theorem normalized_dsic (h : ∀ i r, Implementable (slice values g i r)) :
     DSIC values g (normalized g) := by
   exact add_independent (fromReport_dsic h unitDemand)
     (Q := fun i r => values i unitDemand (g (update r i unitDemand)))
     (fun i r t => by simp only [update_idem])
 
+/-- For retailers with demands in (0,1] minimizing unmet demand plus charge, if the
+normalized distance charges make truth weakly dominant, the refund at reported demand one
+exactly covers that retailer’s shortfall at that report for every combination of other
+reports. -/
 theorem normalized_at_one (hp : DSIC values g (normalized g)) (i : I) (r : Profile I) :
     normalized g i (update r i unitDemand) = values i unitDemand (g (update r i unitDemand)) := by
   have hn := (rochet _).mp ⟨_, hp i r⟩

@@ -71,9 +71,9 @@ private theorem coord [DecidableEq I] (f : (I → ℝ) →L[ℝ] ℝ) (b : I →
   conv => rhs; rw [e]
   simp [map_sum, dot, mul_comm]
 
-/-- Farkas' alternative for a finite real inequality system. Either a
-nonnegative x satisfies Ax ≤ b, or a nonnegative weighting of rows has
-nonnegative coefficients and strictly negative right-hand side. -/
+/-- For any finite real matrix A and matching real vector b, either a nonnegative vector x
+satisfies Ax ≤ b or a nonnegative combination of those inequalities has nonnegative
+coefficients and a strictly negative right side. -/
 theorem alternative (A : I → J → ℝ) (b : I → ℝ) :
     (∃ x, Primal A b x) ∨ ∃ y, Dual A 0 y ∧ dot b y < 0 := by
   classical

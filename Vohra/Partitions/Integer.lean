@@ -27,6 +27,8 @@ def blocks (r : Assignment I G) : Partition G := by
   obtain ⟨a, _, rfl⟩ := mem_image.mp (mem_erase.mp hb).2
   rw [(mem_filter.mp xb).2]
 
+/-- In any assignment of finitely many goods to finitely many buyers or the seller, each
+buyer’s nonempty bundle is a block of the partition by owner. -/
 theorem held_block (r : Assignment I G) (i : I) (h : held r i ≠ ∅) :
     held r i ∈ (blocks r).val :=
   mem_erase.mpr ⟨h, mem_image.mpr ⟨some i, mem_univ _, rfl⟩⟩
@@ -36,6 +38,8 @@ def sold (r : Assignment I G) (k : I × Finset G) : ℝ :=
 
 def point (σ τ : Partition G) : ℝ := if σ = τ then 1 else 0
 
+/-- Putting unit weight on a single partition of finitely many goods supplies one copy of each
+block and zero copies of every other bundle. -/
 theorem point_supply (σ : Partition G) (b : Finset G) :
     (∑ τ : Partition G, if b ∈ τ.val then point σ τ else 0) =
       if b ∈ σ.val then 1 else 0 := by
@@ -45,17 +49,24 @@ theorem point_supply (σ : Partition G) (b : Finset G) :
     simp [point, ne.symm]
 
 omit [Fintype I] in
+/-- For any assignment of finitely many goods, the sale quantity for each buyer and bundle is
+either zero or one. -/
 theorem sold_binary (r : Assignment I G) : Binary (sold r) := by
   intro k
   unfold sold certain
   split_ifs <;> simp
 
 omit [Fintype G] in
+/-- The weight assigned to each partition when one partition is chosen with certainty is
+either zero or one. -/
 theorem point_binary (σ : Partition G) : Binary (point σ) := by
   intro τ
   unfold point
   split <;> simp
 
+/-- If finitely many buyers value the empty bundle at zero, counting only nonempty sales in
+any assignment of finitely many goods gives exactly the sum of the buyers’ values for their
+holdings. -/
 theorem sold_value (empty : ∀ i, v i ∅ = 0) (r : Assignment I G) :
     LP.dot (worth v) (sold r) = ∑ i, v i (held r i) := by
   rw [← certain_value]
@@ -147,6 +158,9 @@ theorem recover (h : Fractional y) (bit : Binary y) :
   · have zero := (bit (i,b)).resolve_right (fun k => eq (full i b k))
     simp [certain, eq, zero]
 
+/-- For finite buyers and goods with zero value for the empty bundle, any zero-one allocation
+respecting the unit limits on buyers and goods has welfare at most that of the best whole
+assignment. -/
 theorem integer_le (empty : ∀ i, v i ∅ = 0) (h : Fractional y) (bit : Binary y) :
     LP.dot (worth v) y ≤ value held v univ := by
   obtain ⟨r, eq⟩ := recover h bit

@@ -31,6 +31,9 @@ def send (x y : Sheet S B) (z : (S × B) × Bool) :=
 
 theorem positive (r : S × B) : 0 < supply F G r := mul_pos (F.pos _) (G.pos _)
 
+/-- With positive independent finite type probabilities, flows are nonnegative and respect each
+profile’s supply exactly when the buyer’s receipt rate lies between zero and the seller’s surrender
+rate, which cannot exceed one. -/
 theorem within {x y : Sheet S B} : Within (supply F G) (send F G x y) ↔ Possible x y := by
   constructor
   · rintro ⟨nn, cap⟩ s b
@@ -55,6 +58,9 @@ theorem within {x y : Sheet S B} : Within (supply F G) (send F G x y) ↔ Possib
 
 variable [DecidableEq S] [DecidableEq B]
 
+/-- For independent finite seller and buyer types with positive probabilities, routing the profile
+masses delivers each seller type’s mass times its interim retention rate and each buyer type’s mass
+times its interim receipt rate. -/
 theorem sent (x y : Sheet S B) :
     delivered recipient (send F G x y) = demand F G (G.rows x) (F.cols y) := by
   funext k

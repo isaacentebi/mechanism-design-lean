@@ -27,9 +27,11 @@ def price (t : Vec) : ℝ := quantity t ^ 2
 def curve (r : ℝ) : Vec := ![r, 1 - r ^ 2]
 def chord := line (curve 0) (curve 1)
 
+/-- The part of the closed unit square where x² + y ≤ 1 is compact. -/
 theorem compact : IsCompact domain :=
   isCompact_Icc.inter_right (isClosed_le (by fun_prop) continuous_const)
 
+/-- The part of the closed unit square where x² + y ≤ 1 is convex. -/
 theorem convex : Convex ℝ domain := by
   apply (convex_Icc 0 1).inter
   intro s hs t ht a b ha hb e
@@ -40,6 +42,8 @@ theorem convex : Convex ℝ domain := by
         congrArg (fun z => z * (a * s 0 ^ 2 + b * t 0 ^ 2)) e]
     _ ≤ 1 := by linarith [mul_le_mul_of_nonneg_left hs ha, mul_le_mul_of_nonneg_left ht hb]
 
+/-- For every (x,y) in the unit square with x² + y ≤ 1, the allocation (2q,q²) has
+nonnegative coordinates when q = x/(1 − y) and q = 0 at (0,1). -/
 theorem nonnegative (t : Vec) (ht : t ∈ domain) : 0 ≤ allocation t := by
   have hq : 0 ≤ quantity t := div_nonneg (ht.1.1 0) (sub_nonneg.mpr (ht.1.2 1))
   intro i
@@ -47,6 +51,9 @@ theorem nonnegative (t : Vec) (ht : t ∈ domain) : 0 ≤ allocation t := by
   · exact mul_nonneg (by norm_num) hq
   · exact sq_nonneg _
 
+/-- For reports (x,y) in the unit square with x² + y ≤ 1, assigning (2q,q²) at price q² with
+q = x/(1 − y) and q = 0 at (0,1) makes truth maximize the type’s dot product with the
+allocation minus price. -/
 theorem truthful : Obeys domain dot allocation price := by
   intro t ht s _
   have hy : 0 ≤ 1 - t 1 := sub_nonneg.mpr (ht.1.2 1)
@@ -59,11 +66,14 @@ theorem truthful : Obeys domain dot allocation price := by
   linarith only [mul_nonneg hy (sq_nonneg (quantity t - quantity s)),
     congrArg (fun z => z * (quantity t - quantity s)) ex]
 
+/-- The path r ↦ (r,1 − r²) is infinitely differentiable on the real line. -/
 theorem curve_smooth : ContDiff ℝ ∞ curve := by
   apply contDiff_pi.mpr
   intro i
   fin_cases i <;> simp [curve] <;> fun_prop
 
+/-- For every r in [0,1], the point (r,1 − r²) lies in the unit square and satisfies x² + y ≤
+1. -/
 theorem curve_mem : MapsTo curve (Icc (0 : ℝ) 1) domain := by
   intro r hr
   have sq : r ^ 2 ≤ 1 := by nlinarith [hr.1, hr.2]
@@ -78,9 +88,13 @@ theorem curve_mem : MapsTo curve (Icc (0 : ℝ) 1) domain := by
     · exact sub_le_self _ (sq_nonneg _)
   · simp [curve]
 
+/-- At (0,1) the allocation (2q,q²) at price q² with q set to zero gives truthful dot-product
+value minus price equal to zero. -/
 theorem rent_start : rent dot allocation price (curve 0) = 0 := by
   norm_num [rent, dot, allocation, price, quantity, curve]
 
+/-- For any nonzero real r, at (x,y) = (r,1 − r²) the allocation (2q,q²) at price q² with q =
+x/(1 − y) gives truthful dot-product value minus price equal to one. -/
 theorem rent_after {r : ℝ} (hr : r ≠ 0) : rent dot allocation price (curve r) = 1 := by
   simp [rent, dot, allocation, price, quantity, curve]
   field_simp
@@ -98,6 +112,8 @@ theorem discontinuous : ¬ ContinuousOn (rent dot allocation price) domain := by
   have z : rent dot allocation price (curve 0) = 1 := k (left_mem_Icc.mpr zero_le_one)
   linarith [rent_start]
 
+/-- Along (x,y) = (r,1 − r²), the velocity has zero dot product with (2q,q²) for every real r
+when q = x/(1 − y) and q = 0 at (0,1). -/
 theorem curve_density : density allocation curve = fun _ => 0 := by
   funext r
   have d : HasDerivAt curve ![1, -(2 * r)] r := by
@@ -133,6 +149,8 @@ theorem path_values :
       rent_start, rent_after one_ne_zero, sub_zero]
   · simp [lineIntegral, curve_density]
 
+/-- Along (x,y) = (r,1 − r), the velocity has dot product one with the allocation (2q,q²) for
+every nonzero real r when q = x/(1 − y). -/
 theorem chord_density {r : ℝ} (hr : r ≠ 0) : density allocation chord r = 1 := by
   rw [chord, density_line]
   norm_num [direction, line, dot, quantity, allocation, curve, hr]

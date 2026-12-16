@@ -16,6 +16,8 @@ noncomputable section
 
 variable (F : Law) {r c t : ℝ}
 
+/-- For a draw from any density on [0,1], the probability of falling strictly below a threshold
+in [0,1] equals the distribution function at that threshold. -/
 theorem prob_below (ht : t ∈ unit) : F.μ.real (Iio t) = F.cdf t := by
   have he : Iio t =ᵐ[F.μ] Ico 0 t := by
     filter_upwards [F.ae_mem] with s hs
@@ -25,6 +27,8 @@ theorem prob_below (ht : t ∈ unit) : F.μ.real (Iio t) = F.cdf t := by
     ← integral_Ico_eq_integral_Ioc]
   simpa using F.setIntegral_eq measurableSet_Ico hsub (fun _ => 1)
 
+/-- For a draw from any density on [0,1], the probability of reaching or exceeding a cutoff
+in [0,1] equals one minus the distribution function at that cutoff. -/
 theorem prob_above (hc : c ∈ unit) : F.μ.real (Ici c) = 1 - F.cdf c := by
   rw [← compl_Iio, probReal_compl_eq_one_sub measurableSet_Iio, prob_below F hc]
 

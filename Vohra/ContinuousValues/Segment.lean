@@ -43,6 +43,9 @@ structure ConvexValues (S : Set E) (v : E → A → ℝ) (g : E → A) : Prop wh
   lower : ∀ s ∈ S, ∀ t ∈ S,
     LowerSemicontinuousWithinAt (fun r => v (line s t r) (g s)) (Icc 0 1) 0
 
+/-- If each assigned outcome’s value is convex on a real vector type domain and lower
+semicontinuous along segments starting at each report receiving it, both properties persist
+on every convex subset. -/
 theorem ConvexValues.mono (hv : ConvexValues S v g) (sub : D ⊆ S) (hD : Convex ℝ D) :
     ConvexValues D v g :=
   ⟨fun s hs => (hv.convex s (sub hs)).subset sub hD,
@@ -55,6 +58,8 @@ theorem ConvexValues.of_continuous (hc : ∀ z, ConvexOn ℝ S (fun x => v x z))
   ⟨fun s _ => hc (g s), fun s hs t ht =>
     (h s hs t ht (g s) 0 (left_mem_Icc.mpr zero_le_one)).lowerSemicontinuousWithinAt⟩
 
+/-- A convex real function on a convex subset of a real vector space stays convex in the
+parameter on [0,1] along the straight segment between any two points in that subset. -/
 theorem convex_along_line {f : E → ℝ} (hf : ConvexOn ℝ S f) (hs : s ∈ S) (ht : t ∈ S) :
     ConvexOn ℝ (Icc (0 : ℝ) 1) (fun r => f (line s t r)) := by
   let l : ℝ →ᵃ[ℝ] E := AffineMap.lineMap s t

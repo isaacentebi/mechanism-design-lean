@@ -45,9 +45,9 @@ private theorem normalized (w : Option I → ℝ) (hw : Dual (augmented A c) 0 w
   simp only [mul_assoc, ← mul_sum]
   exact (le_inv_mul_iff₀ pos).mpr (by linarith)
 
-/-- In a feasible finite maximization LP a given target can be met
-exactly when no feasible dual price vector puts the upper bound below
-that target. This includes an empty dual feasible set. -/
+/-- For a feasible finite real maximization problem with linear constraints, some feasible
+solution reaches or exceeds a given linear objective target exactly when every feasible dual
+cost is at least that target, even if the dual has no feasible solution. -/
 theorem target_iff (ok : ∃ x, Primal A b x) (c : J → ℝ) (r : ℝ) :
     (∃ x, Primal A b x ∧ r ≤ dot c x) ↔ ∀ y, Dual A c y → r ≤ dot b y := by
   constructor
@@ -91,8 +91,8 @@ theorem opposite_dual : Dual (opposite A) (-b) x ↔ Primal A b x := by
 
 theorem dot_neg (b x : I → ℝ) : dot (-b) x = -dot b x := by simp [dot, sum_neg_distrib]
 
-/-- Strong duality. If both sides of a finite real LP are feasible,
-the primal maximum and dual minimum are attained and equal. -/
+/-- If a finite real linear program and its dual are both feasible, the primal maximum and
+dual minimum are both attained and equal. -/
 theorem strong (hp : ∃ x, Primal A b x) (hd : ∃ y, Dual A c y) :
     ∃ x y, Primal A b x ∧ Dual A c y ∧ dot c x = dot b y := by
   let values := {t | ∃ y, Dual A c y ∧ dot b y = t}
@@ -180,9 +180,9 @@ theorem improve_iff (hy : Dual A c y) :
   · rintro ⟨z, hz, h⟩ ⟨x, hx, cp⟩
     exact h.not_ge (((complementary_iff hx hy).mpr cp).symm.trans_le (weak hx hz))
 
-/-- If the restricted primal is infeasible, one fixed price direction
-strictly improves cost for every positive step up to one. The direction
-need not be nonnegative in every coordinate. -/
+/-- For a finite real linear program, if a feasible dual solution has no feasible primal
+solution satisfying complementary slackness with it, one fixed direction of negative cost
+preserves dual feasibility and strictly lowers cost at every positive step size up to one. -/
 theorem direction (hy : Dual A c y) (no : ¬∃ x, Primal A b x ∧ Complementary A b c x y) :
     ∃ d : I → ℝ, dot b d < 0 ∧ ∀ t : ℝ, 0 < t → t ≤ 1 →
       Dual A c (fun i => y i + t * d i) ∧ dot b (fun i => y i + t * d i) < dot b y := by

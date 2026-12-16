@@ -32,12 +32,15 @@ structure Assumptions [LinearOrder T] (v : T → ℝ → ℝ) : Prop where
   mono : ∀ t, Monotone (fun q : Amount => v t q.val)
   differences : IncreasingDifferences (fun t (q : Amount) => v t q.val)
 
+/-- If values vanish at zero, are nondecreasing in nonnegative quantity and have strictly increasing
+differences, then the value of every nonnegative quantity is nondecreasing in type. -/
 theorem Assumptions.type_mono [LinearOrder T] {v : T → ℝ → ℝ} (h : Assumptions v)
     (q : Amount) : Monotone (fun t => v t q.val) := by
   intro i j ij
   have k := h.differences.weak ij (show (⟨0, le_rfl⟩ : Amount) ≤ q from q.property)
   simpa only [h.zero, sub_zero] using k
 
+/-- Among nonnegative real quantities, a strictly larger quantity has a strictly larger square. -/
 theorem square_lt {x y : Amount} (lt : x < y) : x.val ^ 2 < y.val ^ 2 := by
   have h : x.val < y.val := lt
   nlinarith [x.property]
@@ -50,6 +53,8 @@ open TwoAgents
 def fair (_ : Bool) : ℝ := 1/2
 def value (t : Bool) (q : ℝ) : ℝ := (if t then 2 else 1) * q ^ 2
 
+/-- Assigning probability 1/2 to each of two types gives positive probabilities totaling one and
+assigns probability 1/4 to each ordered pair of independent draws. -/
 theorem probability :
     (∀ s, 0 < fair s) ∧ ∑ s, fair s = 1 ∧ ∀ t s, fair t * fair s = 1/4 := by
   norm_num [fair, Fintype.sum_bool]

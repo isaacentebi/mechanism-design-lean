@@ -76,6 +76,9 @@ theorem full_prices (m : A → I → B) (hv : ∀ i b, 0 ≤ v i b) :
     Dual m v (fun _ => 0) (value m v univ) v :=
   ⟨fun _ => le_rfl, value_nonneg m v hv _, hv, fun _ _ => by simp, assignment_le m v _⟩
 
+/-- For finitely many buyers with nonnegative bundle values and a finite nonempty assignment
+set, a DP3 solution is optimal exactly when it is feasible and its seller revenue bound plus
+buyer surplus bounds equal maximum welfare. -/
 theorem optimal_iff (hv : ∀ i b, 0 ≤ v i b) :
     Optimal m v u r p ↔ Dual m v u r p ∧ r + ∑ i, u i = value m v univ := by
   constructor

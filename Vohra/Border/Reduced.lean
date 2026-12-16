@@ -31,6 +31,9 @@ theorem Reduced.nonneg (h : Reduced F q) (i : I) (t : T) : 0 ≤ q i t := by
   exact F.interim_nonneg hx.1 i t
 
 omit [DecidableEq I] in
+/-- With a positive finite product prior, multiplying each allocation by its profile probability
+gives nonnegative flows within each profile’s supply exactly when allocations are nonnegative and
+total at most one per profile. -/
 theorem within_iff (F : Prior I T) (x : Rule I T) :
     Within F.prob (send F x) ↔ Optimal.Feasible x := by
   constructor
@@ -46,6 +49,8 @@ theorem within_iff (F : Prior I T) (x : Rule I T) :
 
 variable [DecidableEq T]
 
+/-- Under a positive finite product prior, any rule sends each bidder and type a total profile mass
+equal to the type probability times the interim allocation. -/
 theorem sent_eq (F : Prior I T) (x : Rule I T) :
     delivered pair (send F x) = joint F (F.interim x) := by
   funext b

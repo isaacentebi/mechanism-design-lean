@@ -34,9 +34,13 @@ private theorem scan (v : Fin k → ℚ) (xs : List (Fin k)) (a : Fin k) :
     obtain ⟨le, all, keep⟩ := ih a
     exact ⟨le, ⟨(le_of_not_gt h).trans le, all⟩, keep⟩
 
+/-- For a finite nonempty set of outcomes with rational scores, the search from any initial
+outcome returns an outcome scoring at least as high as every alternative. -/
 theorem pick_max (v : Fin k → ℚ) (a t : Fin k) : v t ≤ v (pick v a) :=
   (scan v (List.finRange k) a).2.1 t (List.mem_finRange t)
 
+/-- For a finite nonempty set of outcomes with rational scores, the search keeps its initial
+outcome exactly when no alternative scores higher. -/
 theorem pick_eq_iff (v : Fin k → ℚ) (a : Fin k) :
     pick v a = a ↔ ∀ t, v t ≤ v a := by
   constructor
@@ -60,6 +64,8 @@ def inefficient : Option (Profile m n × Fin k) :=
   ((profiles m n).find? fun r => decide (efficientRule M r ≠ M.give r)).map
     fun r => (r, efficientRule M r)
 
+/-- In a finite market with rational private values, the computed total for any report profile
+and outcome equals the sum of the reported values interpreted as real numbers. -/
 theorem total_real (r : Profile m n) (a : Fin k) :
     (total M r a : ℝ) = welfare M.realValue r a := by
   simp [total, welfare, Market.realValue]

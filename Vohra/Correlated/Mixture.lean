@@ -35,6 +35,8 @@ theorem rows :
   fin_cases t <;> fin_cases s <;>
     norm_num [Joint.belief,Joint.marginal,prior,Fin.sum_univ_three]
 
+/-- Under the specified symmetric three-type prior, type 0’s conditional distribution of the rival’s
+type is the equal mixture of the conditional distributions for types 1 and 2. -/
 theorem midpoint : prior.belief.Mixes 0 ![0,1/2,1/2] := by
   refine ⟨?_,rfl,?_⟩
   · intro t

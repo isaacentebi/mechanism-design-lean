@@ -39,6 +39,8 @@ def prob (r : I → T) : ℝ := ∏ i, F.mass i (r i)
 omit [DecidableEq I] in
 theorem prob_pos (r : I → T) : 0 < F.prob r := prod_pos fun i _ => F.pos i _
 
+/-- For finitely many independent bidders with normalized positive probabilities on a finite type
+set, the probabilities of all type profiles sum to one. -/
 theorem prob_sum : ∑ r, F.prob r = 1 := by
   rw [show (∑ r, F.prob r) = ∏ i, ∑ t, F.mass i t from (Fintype.prod_sum F.mass).symm]
   simp [F.total]

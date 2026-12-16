@@ -20,6 +20,8 @@ def gross (v : T → Q → ℝ) (x : T → S → Q) (t r : T) (s : S) : ℝ := v
 def mean (μ : S → ℝ) (g : Q → ℝ) (x : A → S → Q) (a : A) : ℝ :=
   ∑ s, μ s * g (x a s)
 
+/-- With finitely many states and weights summing to one, a payment depending only on the report
+equals its own weighted average over states. -/
 theorem expected_fixed {μ : S → ℝ} (one : ∑ s, μ s = 1) (p : T → ℝ) :
     expectedPay μ (fun r _ => p r) = p := by
   funext t
@@ -94,6 +96,9 @@ theorem prices_bottom (U : Table T ℝ) {t : T} (ht : ∀ s, t ≤ s) :
     exact (not_lt.mpr (ht s) (mem_filter.mp hs).2).elim
   simp [prices, charge, hz]
 
+/-- For finitely many ordered types, if each type values its predecessor’s report at least as much
+as the predecessor does, prices that set the lowest rent to zero and bind each downward neighbor
+constraint leave nonnegative truthful payoffs. -/
 theorem prices_IR (hi : ∀ s, U s s ≤ U (nextType s) s) : IR U (prices U) :=
   charge_IR (v := U) (q := id) (fun s => sub_nonneg.mpr (hi s))
 

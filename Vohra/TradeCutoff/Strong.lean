@@ -18,6 +18,10 @@ variable {x p z : Rule}
 def upper (x : Rule) : Rule := fun r =>
   whenFree x r.1 * lowCost r.2 + highValue r.1 * whenHighest x r.2
 
+/-- If a measurable trade probability x admits transfers making truth weakly dominant for
+both parties with nonnegative truthful payoffs and no outside subsidy at every pair, then
+every value and cost pair (v,s) in [0,1]² satisfies (v − s)x(v,s) ≤ x(v,0) max(0,1/2 − s) +
+x(1,s) max(0,v − 1/2). -/
 theorem Statewise.bounds (h : Statewise x p z) (r : ℝ × ℝ) (hr : Box 0 1 0 1 r) :
     (r.1 - r.2) * x r ≤ upper x r := by
   have hb : x r ≤ whenHighest x r.2 :=
@@ -34,6 +38,10 @@ theorem Statewise.bounds (h : Statewise x p z) (r : ℝ × ℝ) (hr : Box 0 1 0 
   unfold upper
   linarith only [ha,hd]
 
+/-- For independent value v and cost s uniform on [0,1], if a measurable trade probability x
+admits transfers making truth weakly dominant for both parties with nonnegative truthful
+payoffs and no outside subsidy at every pair, then x(v,0) max(0,1/2 − s) + x(1,s) max(0,v −
+1/2) is integrable with mean at most 1/8. -/
 theorem Statewise.majorant (h : Statewise x p z) :
     Integrable (upper x) joint ∧ (∫ r, upper x r ∂joint) ≤ 1 / 8 := by
   have infree : Integrable (whenFree x) U.μ :=

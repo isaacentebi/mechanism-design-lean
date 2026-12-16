@@ -44,6 +44,9 @@ private theorem interior_down (hx : x ∈ interior S) :
     mul_one, abs_lt]
   constructor <;> linarith
 
+/-- With finitely many nonnegative weights summing to one, if a set of real vectors contains
+all vectors whose weighted sum exceeds a threshold and none below it, its interior consists
+exactly of the vectors strictly above that threshold. -/
 theorem Supports.interior_eq (hs : Supports w r S) (hw : Feasible w) :
     interior S = {x | r < w ⬝ᵥ x} := by
   apply Subset.antisymm _ (interior_maximal (fun _ hx => hs.above hx)
@@ -55,6 +58,9 @@ theorem Supports.interior_eq (hs : Supports w r S) (hw : Feasible w) :
   change r < w ⬝ᵥ x
   linarith
 
+/-- With finitely many nonnegative weights summing to one, if a set of real vectors contains
+all vectors whose weighted sum exceeds a threshold and none below it, its closure consists
+exactly of vectors at or above that threshold. -/
 theorem Supports.closure_eq (hs : Supports w r S) (hw : Feasible w) :
     closure S = {x | r ≤ w ⬝ᵥ x} := by
   apply Subset.antisymm (closure_minimal (fun _ hx => hs.bound hx)
@@ -85,6 +91,9 @@ theorem Supports.add (hs : Supports w r S) (ht : Supports w s T') (hw : Feasible
     rw [dotProduct_sub, hw.dot_const]
     linarith
 
+/-- If two sets of real vectors use the same finite nonnegative weights summing to one and
+each contains all vectors with weighted sum above its own threshold and none below, the
+interior of their sum is the sum of their interiors. -/
 theorem Supports.interior_add (hs : Supports w r S) (ht : Supports w s T') (hw : Feasible w) :
     interior (S + T') = interior S + interior T' := by
   have inside {p : ℝ} {D : Set (I → ℝ)} (h : Supports w p D) :
@@ -199,6 +208,10 @@ theorem Rule.convex_interior_sum (h : Rule v g) (three : Arrow.Three A) (a b : A
   rw [(same a b ab).1]
   exact convex_halfSpace_gt ⟨dotProduct_add w, fun k x => dotProduct_smul k w x⟩ 0
 
+/-- For a finite nonempty group with unrestricted value differences and an onto rule where
+swapping one agent’s outcomes across two own reports never raises combined value, if at
+least three outcomes are available, the sums of winning advantage vectors in opposite
+directions have the same interior for every pair of distinct outcomes. -/
 theorem Rule.interior_sum_eq (h : Rule v g) (three : Arrow.Three A) (ab : a ≠ b) (cd : c ≠ d) :
     interior (U v g a b + U v g b a) = interior (U v g c d + U v g d c) := by
   obtain ⟨_, _, same⟩ := h.sum_geometry three

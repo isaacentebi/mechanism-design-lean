@@ -48,6 +48,8 @@ theorem cap1_max_min (v : I → Val G) :
   rintro _ ⟨a',ha',rfl⟩
   exact LP.weak hy ha'
 
+/-- For finite buyers and goods with real bundle values, some nonnegative allocation
+respecting the unit limits on buyers and goods attains the fractional CAP1 welfare supremum. -/
 theorem cap1_max (v : I → Val G) :
     IsGreatest {w | ∃ y, Fractional y ∧ LP.dot (worth v) y = w} (Z₁ v) :=
   (cap1_max_min v).1
@@ -69,12 +71,19 @@ theorem cap2_max_min (v : I → Val G) :
   rintro _ ⟨u',r',p',d',rfl⟩
   exact weak h d'
 
+/-- For finite buyers and goods with real bundle values, each nonnegative allocation
+respecting the unit limits on buyers and goods has welfare at most the fractional CAP1
+optimum. -/
 theorem le_Z₁ (v : I → Val G) (h : Fractional y) : LP.dot (worth v) y ≤ Z₁ v :=
   (cap1_max v).2 ⟨_,h,rfl⟩
 
+/-- For finite buyers and goods with real bundle values, the welfare of any feasible
+allocation backed by partition weights in CAP2 is at most the fractional CAP2 optimum. -/
 theorem le_Z₂ (v : I → Val G) (h : Feasible y z) : LP.dot (worth v) y ≤ Z₂ v :=
   (cap2_max_min v).1.2 ⟨_,_,h,rfl⟩
 
+/-- In a finite market with real bundle values, the sum of the buyer surplus bounds and seller
+revenue bound of any feasible CAP2 dual is at least the fractional CAP2 optimum. -/
 theorem Dual.bound (d : Dual v u r p) : Z₂ v ≤ (∑ i, u i) + r :=
   (cap2_max_min v).2.2 ⟨_,_,_,d,rfl⟩
 
@@ -84,6 +93,8 @@ theorem dominance (v : I → Val G) : Z₂ v ≤ Z₁ v := by
   obtain ⟨y,z,h,e⟩ := (cap2_max_min v).1.1
   exact e.symm.trans_le (le_Z₁ v h.cap1)
 
+/-- For finite buyers and goods with zero value for the empty bundle, the best whole
+assignment has welfare at most the fractional CAP2 optimum. -/
 theorem value_le (empty : ∀ i, v i ∅ = 0) : value held v univ ≤ Z₂ v := by
   obtain ⟨y,z,h,_,_,e⟩ := (cap2_integer empty).1
   exact e.symm.trans_le (le_Z₂ v h)

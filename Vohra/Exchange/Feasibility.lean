@@ -68,6 +68,9 @@ private theorem available (k : Finset (S ⊕ B)) (u : Finset S) (v : Finset B)
   rw [← all, ← other]
   exact eq_sub_iff_add_eq.mpr (sum_add_sum_compl _ _)
 
+/-- For independent finite draws with positive type probabilities, the flow cut tests are equivalent
+to requiring that for every pair of type subsets, weighted seller retention plus buyer receipt never
+exceeds the probability that a selected type appears. -/
 theorem cuts_iff :
     Cuts recipient (supply F G) (demand F G a d) ↔ ∀ u v, Room F G a d u v := by
   constructor
@@ -148,6 +151,9 @@ theorem trade_cutoffs_iff (ha : Monotone a) (hd : Monotone d) :
 def Schedule (a : S → ℝ) (d : B → ℝ) : Prop :=
   Monotone a ∧ Monotone d ∧ Bounds a d ∧ F.mean a = G.mean d ∧ TradeCutoffs F G a d
 
+/-- For independent finite ordered types with positive probabilities, nondecreasing interim
+schedules permit trade without disposal exactly when they lie in [0,1], agree in expectation and
+satisfy the joint bounds for lower seller tails and upper buyer tails, allowing empty tails. -/
 theorem schedule_iff :
     Schedule F G a d ↔ Monotone a ∧ Monotone d ∧ TradeReduced F G a d := by
   unfold Schedule

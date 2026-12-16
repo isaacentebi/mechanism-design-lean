@@ -38,6 +38,9 @@ theorem dictatorial_sum (d : I) (r : Profile I) :
   · rename_i h
     simp [le_antisymm (not_lt.mp h) hc]
 
+/-- For finitely many retailers reporting demands in (0,1], giving a designated retailer its
+report and dividing the remainder of one unit equally among the others, if any, gives each a
+quantity in [0,1] and uses at most one unit. -/
 theorem dictatorial_feasible (d : I) : Feasible (dictatorial d) := by
   apply feasible_of_sum
   · intro r i
@@ -52,6 +55,9 @@ theorem dictatorial_feasible (d : I) : Feasible (dictatorial d) := by
     · exact le_rfl
     · exact (r d).property.2
 
+/-- For finitely many retailers reporting demands in (0,1], a retailer changing only its own
+report receives that new amount if designated and otherwise keeps its equal share of the unit
+left after the designated retailer receives its report. -/
 theorem dictatorial_own (d i : I) (r : Profile I) (t : D) :
     own (dictatorial d) i r t =
       if i = d then t.val else (1 - (r d).val) / (Fintype.card I - 1 : ℝ) := by
@@ -62,6 +68,8 @@ theorem dictatorial_own (d i : I) (r : Profile I) (t : D) :
 
 def refund (d i : I) (r : Profile I) : ℝ := if i = d then (r d).val - 1 else 0
 
+/-- For finitely many retailers reporting demands in (0,1], refunding only the designated
+retailer one minus its report makes the total signed charge equal to that report minus one. -/
 theorem refund_total (d : I) (r : Profile I) : ∑ i, refund d i r = (r d).val - 1 := by
   simp [refund]
 
@@ -92,11 +100,16 @@ theorem dictatorial_shifts (d : I) {C : Charges I} (hc : Independent C) :
   exact ⟨by simpa using add_independent free hc, add_independent paid hc⟩
 
 omit [Fintype I] in
+/-- When retailers can report any demand in (0,1], refunding only the designated retailer one
+minus its report makes that retailer’s charge vary with its own report. -/
 theorem refund_varies (d : I) : ¬Independent (refund d) := by
   intro hi
   have h := hi d (fun _ => unitDemand) ⟨1/2, by norm_num⟩
   norm_num [refund, unitDemand] at h
 
+/-- For finitely many retailers with demands in (0,1] minimizing unmet demand plus charge,
+giving a designated retailer its report and splitting the rest of one unit equally among any
+others admits two truthful schedules whose difference depends on a retailer’s own report. -/
 theorem dictatorial_not_unique (d : I) : ¬UniquePrices (dictatorial d) := by
   intro h
   obtain ⟨free, paid⟩ := dictatorial_dsic d
@@ -114,6 +127,10 @@ theorem example10 (d : I) (hn : 1 < Fintype.card I) :
   ⟨dictatorial_feasible d, fun r => (dictatorial_sum d r).trans (ite_eq_left hn),
     (dictatorial_dsic d).1, (dictatorial_dsic d).2, dictatorial_not_unique d⟩
 
+/-- For finitely many retailers with demands in (0,1], when the designated retailer gets its
+report and the others split the rest of one unit equally, reporting s instead of true demand
+t at fixed other reports increases unmet demand by max(0,t − s) for the designated retailer
+and zero for anyone else. -/
 theorem dictatorial_arc (d i : I) (r : Profile I) (s t : D) :
     arc (slice values (dictatorial d) i r) s t = if i = d then max 0 (t.val - s.val) else 0 := by
   change arc (table Rationing.value (own (dictatorial d) i r)) s t = _
@@ -169,6 +186,10 @@ theorem dictatorial_shortest (d i : I) (r : Profile I) (s t : D) :
     simpa [refund] using max_le nn diff
   · exact nn
 
+/-- For finitely many retailers with demands in (0,1], if a designated retailer gets its
+report and the others split the remainder equally, the shortest distance from s to t based
+on increases in unmet demand at fixed other reports is max(0,t − s) for the designated
+retailer and zero for the others. -/
 theorem dictatorial_dist (d i : I) (r : Profile I) (s t : D) :
     Network.dist (arc (slice values (dictatorial d) i r)) s t =
       if i = d then max 0 (t.val - s.val) else 0 :=

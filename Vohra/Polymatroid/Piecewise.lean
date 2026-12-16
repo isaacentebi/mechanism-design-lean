@@ -23,6 +23,9 @@ structure SegmentOpt (g : Finset E → ℝ) (b r : E → J → ℝ)
 
 variable [Nonempty J]
 
+/-- For an optimal greedy solution of the finite segment program with nonempty lists of nonnegative
+widths covering each coordinate bound and slopes nondecreasing by index, the totals are feasible and
+maximize the sum of piecewise linear returns. -/
 theorem SegmentOpt.projects {G : Finset (E × J) → ℝ} {z : E × J → ℝ}
     (h : SegmentOpt g b r G z) (nn : ∀ i j, 0 ≤ b i j) (mono : ∀ i, Monotone (r i))
     (wide : ∀ i, g {i} ≤ ∑ j, b i j) :

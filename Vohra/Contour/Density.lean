@@ -19,6 +19,8 @@ noncomputable section
 variable {K : Type} [Fintype K] {S : Set (K → ℝ)}
     {g : (K → ℝ) → K → ℝ} {u : (K → ℝ) → ℝ} {x : ℝ → K → ℝ} {a b : ℝ}
 
+/-- For a finite-dimensional real path continuously differentiable on each of finitely many
+adjoining closed intervals, the derivative is continuous at almost every time in their union. -/
 theorem PiecewiseC1.ae_continuous_deriv (h : PiecewiseC1 x a b) :
     ∀ᵐ r : ℝ, r ∈ Icc a b → ContinuousAt (deriv x) r := by
   induction h with
@@ -81,6 +83,10 @@ theorem density_ae_continuous (h : Subgradients S g u) (hx : PiecewiseC1 x 0 1)
   exact continuous_density_at h (nh.mono (fun _ ht => hs ht)) (nh.mono hb)
     (dx (Icc_subset_uIcc hr)) (du (Icc_subset_uIcc hr)) (cv hr)
 
+/-- If a finite-dimensional path is continuously differentiable on finitely many adjoining
+closed pieces of [0,1] and the allocation coordinates share an absolute bound along it, the
+dot product of velocity with allocation is bounded throughout [0,1], taking undefined
+velocity as zero. -/
 theorem density_bounded (hx : PiecewiseC1 x 0 1) {M : ℝ}
     (hb : ∀ r ∈ Icc (0 : ℝ) 1, ∀ k, |g (x r) k| ≤ M) :
     ∃ C : ℝ, ∀ r ∈ Icc (0 : ℝ) 1, ‖density g x r‖ ≤ C := by

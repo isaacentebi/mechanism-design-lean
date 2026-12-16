@@ -116,15 +116,22 @@ theorem dual_iff {a : Row I G → ℝ} :
         exact sub_nonneg.mpr (h.revenue σ)
 
 omit [DecidableEq I] in
+/-- For finite buyers and goods, the CAP2 objective at any real quantities equals the total
+value of buyer allocations because the partition weights contribute zero. -/
 theorem primal_cost (q : Column I G → ℝ) :
     LP.dot (bids v) q = LP.dot (worth v) (fun k => q (.inl k)) := by
   simp [LP.dot, bids, Fintype.sum_sum_type]
 
 omit [DecidableEq I] [DecidableEq G] in
+/-- For finite buyers and goods, the CAP2 dual objective at any real row values equals the sum
+of the buyer entries plus the seller entry. -/
 theorem dual_cost (a : Row I G → ℝ) :
     LP.dot rhs a = (∑ i, a (.inl i)) + a (.inr none) := by
   simp [LP.dot, rhs, Fintype.sum_sum_type, Fintype.sum_option]
 
+/-- In a finite market with real bundle values, the welfare of any feasible fractional CAP2
+allocation cannot exceed the sum of the buyer surplus bounds and seller revenue bound in any
+feasible CAP2 dual. -/
 theorem weak (h : Feasible y z) (d : Dual v u r p) :
     LP.dot (worth v) y ≤ (∑ i, u i) + r := by
   have le := LP.weak ((primal_iff (q := Sum.elim y z)).mpr h)
@@ -133,6 +140,9 @@ theorem weak (h : Feasible y z) (d : Dual v u r p) :
   exact le
 
 omit [Fintype I] [DecidableEq I] in
+/-- For finitely many goods and arbitrary real bundle values, zero bundle prices and zero
+seller revenue give a feasible CAP2 dual when each buyer’s surplus bound is the larger of zero
+and their best bundle value. -/
 theorem free_dual (v : I → Val G) : Dual v (fun i => max 0 (indirect (v i) 0)) 0 0 := by
   refine ⟨fun i => le_max_left _ _, le_rfl, le_rfl, ?_, by simp⟩
   intro i b

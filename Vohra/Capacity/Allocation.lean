@@ -74,6 +74,9 @@ theorem allocate_monotone (Q : ℝ) (hw : ∀ i, Monotone (w i)) (i : I) (b : I 
   intro j hj
   simp [priority, update_of_ne hj]
 
+/-- For independent bidders on a finite value and capacity grid with positive type probabilities and
+scores nondecreasing in both coordinates, the descending priority rule gives each bidder a
+nondecreasing interim quantity in both reports. -/
 theorem interim_monotone (F : Prior I (Bid r k)) (Q : ℝ)
     (hw : ∀ i, Monotone (w i)) (i : I) : Monotone (F.interim (allocate Q w) i) :=
   fun _ _ h => sum_le_sum fun b _ =>

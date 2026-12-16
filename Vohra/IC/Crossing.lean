@@ -43,6 +43,9 @@ def Crossing (v : Marginal Bool S) :=
 variable {v : Marginal Bool S}
 
 omit [LinearOrder S] [Nonempty S] in
+/-- For two bidders with arbitrary real winning values depending on both signals, choosing
+the bidder with the higher value and favoring the first bidder at ties always selects a
+highest-value bidder. -/
 theorem priority_highest (v : Marginal Bool S) : Highest v (priority v) := by
   intro r j
   unfold priority

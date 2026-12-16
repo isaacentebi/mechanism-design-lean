@@ -15,6 +15,8 @@ variable {E : Type}
 def poly (g : Finset E → ℝ) : Set (E → ℝ) :=
   {x | (∀ j, 0 ≤ x j) ∧ ∀ s, ∑ j ∈ s, x j ≤ g s}
 
+/-- For arbitrary real bounds on finite subsets, the nonnegative vectors whose sums on each subset
+respect its bound form a convex set. -/
 theorem convex_poly (g : Finset E → ℝ) : Convex ℝ (poly g) := by
   intro x hx y hy a b ha hb one
   refine ⟨fun j => add_nonneg (mul_nonneg ha (hx.1 j)) (mul_nonneg hb (hy.1 j)), ?_⟩
@@ -37,10 +39,14 @@ variable [Fintype E] {f : E → ℝ} {n : ℕ}
 def rank (n : ℕ) (f : E → ℝ) (s : Finset E) :=
   (1 - outside f s ^ n) / (n : ℝ)
 
+/-- With nonnegative weights on a finite set, enlarging a subset cannot increase the total weight
+outside it. -/
 theorem outside_antitone (nn : ∀ i, 0 ≤ f i) : Antitone (outside f) := by
   intro s t h
   exact sum_le_sum_of_subset_of_nonneg (compl_subset_compl.mpr h) (fun i _ _ => nn i)
 
+/-- For any real weights on a finite set, the outside total before adding a new element minus the
+outside total afterward equals that element’s weight. -/
 theorem outside_insert {s : Finset E} {j : E} (h : j ∉ s) (f : E → ℝ) :
     outside f s - outside f (insert j s) = f j := by
   unfold outside

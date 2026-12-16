@@ -13,6 +13,8 @@ variable {E J : Type} [DecidableEq E] [DecidableEq J] {g : Finset E → ℝ}
 /-- Replace each coordinate by a collection of segments sharing its original rank limits. -/
 def duplicate (g : Finset E → ℝ) (s : Finset (E × J)) := g (s.image Prod.fst)
 
+/-- If a rank function is normalized, monotone and has diminishing returns, assigning each set of
+copies the rank of the distinct original coordinates it represents preserves these properties. -/
 theorem duplicate_rank (h : IsRank g) : IsRank (duplicate (J := J) g) := by
   refine ⟨by simp [duplicate, h.empty], fun _ _ st => h.mono (image_mono Prod.fst st), ?_⟩
   intro s t st p _
@@ -28,6 +30,9 @@ variable [Fintype J]
 def totals (y : E × J → ℝ) (i : E) := ∑ j, y (i, j)
 
 omit [DecidableEq J] in
+/-- With a rank function and finitely many copies per coordinate, the duplicated constraints hold
+exactly when all copy amounts are nonnegative and their totals by coordinate satisfy the original
+constraints. -/
 theorem duplicate_iff (h : IsRank g) (y : E × J → ℝ) :
     y ∈ poly (duplicate g) ↔ (∀ p, 0 ≤ y p) ∧ totals y ∈ poly g := by
   constructor

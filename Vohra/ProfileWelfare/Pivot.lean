@@ -27,6 +27,9 @@ def pivotLevel : Charges m n :=
 def pivot : Charges m n :=
   fun i r => pivotLevel M i r - otherTotal M i r (M.give r)
 
+/-- In a finite market with rational private values, the computed total excluding any one
+bidder at any profile and outcome equals the sum of all other bidders’ reported values
+interpreted as real numbers. -/
 theorem otherTotal_real (i : Fin m) (r : Profile m n) (a : Fin k) :
     (otherTotal M i r a : ℝ) = others M.realValue i r a := by
   simp [otherTotal, others, Market.realValue]

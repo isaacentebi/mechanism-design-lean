@@ -54,6 +54,8 @@ theorem ae_box : ∀ᵐ r ∂(B.μ.prod S.μ), Box a b c d r := by
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae B.ae_mem,
     Measure.quasiMeasurePreserving_snd.ae S.ae_mem] with r h k using ⟨h,k⟩
 
+/-- For every admissible buyer report, a measurable efficient trade probability is integrable
+over seller costs drawn from a density on the seller’s interval. -/
 theorem Efficient.atBuy (hx : Efficient a b c d x) {v : ℝ} (hv : v ∈ Icc a b) :
     Integrable (fun s => x (v,s)) S.μ := by
   refine .of_bound (hx.measurable.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable 1 ?_
@@ -62,6 +64,8 @@ theorem Efficient.atBuy (hx : Efficient a b c d x) {v : ℝ} (hv : v ∈ Icc a b
   rw [Real.norm_eq_abs,abs_of_nonneg hh.1]
   exact hh.2
 
+/-- For every admissible seller report, a measurable efficient trade probability is
+integrable over buyer values drawn from a density on the buyer’s interval. -/
 theorem Efficient.atSell (hx : Efficient a b c d x) {s : ℝ} (hs : s ∈ Icc c d) :
     Integrable (fun v => x (v,s)) B.μ := by
   refine .of_bound (hx.measurable.comp (measurable_id.prodMk measurable_const)).aestronglyMeasurable 1 ?_

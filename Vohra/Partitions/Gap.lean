@@ -18,10 +18,15 @@ def half (k : Bool × Finset Good) : ℝ :=
 def lottery (σ : Partition Good) : ℝ :=
   point (split true) σ / 2 + point (split false) σ / 2
 
+/-- In the square of four goods, assigning each buyer half of each of their two preferred
+pairs gives that buyer total bundle weight one. -/
 theorem buyer (i : Bool) : (∑ b, half (i,b)) = 1 := by
   simp only [half, sum_ite_mem, univ_inter]
   norm_num [split, different]
 
+/-- For four goods in a square, mixing the row and column partitions equally supplies exactly
+the quantity of every bundle needed to give one buyer half of each row and the other half of
+each column. -/
 theorem supply (b : Finset Good) :
     (∑ σ : Partition Good, if b ∈ σ.val then lottery σ else 0) = ∑ i, half (i,b) := by
   have one (i : Bool) :
@@ -36,6 +41,8 @@ theorem supply (b : Finset Good) :
     by_cases h : b ∈ σ.val <;> simp [h,lottery]
   simp only [add, sum_add_distrib, one, Fintype.sum_bool]
 
+/-- For four goods in a square, giving one buyer half of each row and the other half of each
+column with equal weights on the two partitions is feasible in fractional CAP2. -/
 theorem feasible : Feasible half lottery := by
   refine ⟨fun k => ?_, fun σ => ?_, fun i => (buyer i).le, fun b => (supply b).ge, ?_⟩
   · change 0 ≤ half k
@@ -46,10 +53,14 @@ theorem feasible : Feasible half lottery := by
     split_ifs <;> norm_num
   · norm_num [lottery, sum_add_distrib, ← sum_div, point]
 
+/-- In the four-good square, the buyer who prefers rows values each row at four and the buyer
+who prefers columns values each column at four. -/
 theorem favorite (i j : Bool) : v i (pair i j) = 4 := by
   have e : score i (pair i j) = 4 := by cases i <;> cases j <;> decide
   norm_num [v,e]
 
+/-- If one buyer values each row of a four-good square at four and the other values each
+column at four, assigning them half of each preferred pair yields welfare eight. -/
 theorem fractional_welfare : LP.dot (worth v) half = 8 := by
   have row (i : Bool) : (∑ b, v i b * half (i,b)) = 4 := by
     simp only [half, mul_ite, mul_zero, sum_ite_mem, univ_inter]

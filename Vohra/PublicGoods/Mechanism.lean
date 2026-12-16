@@ -26,6 +26,8 @@ def value (_ : Bool) (t : Report B) := t.val
 
 def gain (t : Report B) := t.val univ - t.val ∅
 
+/-- For any nonnegative bundle values weakly increasing with inclusion and any allowed
+empty-bundle value, the gain from both public goods over the empty bundle is nonnegative. -/
 theorem gain_nonneg (t : Report B) : 0 ≤ gain t :=
   sub_nonneg.mpr (t.property.2.1 (empty_subset _))
 
@@ -46,6 +48,9 @@ def choose (r : Bool → Report B) : Bundle := if succeeds r then provide r else
 def charge (i : Bool) (r : Bool → Report B) : ℝ :=
   if succeeds r then 1 / gain (r (!i)) else 0
 
+/-- For two agents with nonnegative bundle values weakly increasing with inclusion and any
+allowed baselines, choosing the first single public good both agents value as much as the
+pair, or the pair if none qualifies, gives each agent the value of the pair. -/
 theorem provide_value (r : Bool → Report B) (i : Bool) :
     (r i).val (provide r) = (r i).val univ := by
   unfold provide

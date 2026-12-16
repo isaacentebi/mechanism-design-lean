@@ -27,6 +27,8 @@ structure Fractional (y : I × Finset G → ℝ) : Prop where
 
 variable {v : I → Val G} {y : I × Finset G → ℝ} {a : I ⊕ G → ℝ}
 
+/-- For finite buyers and goods, the CAP1 matrix constraints hold exactly when bundle
+quantities are nonnegative and total at most one per buyer and per good. -/
 theorem fractional_iff :
     LP.Primal useRow (fun _ => 1) y ↔ Fractional y := by
   have buyer (i : I) : ∑ z, useRow (.inl i) z * y z = ∑ b, y (i, b) := by
@@ -47,6 +49,9 @@ theorem fractional_iff :
     · rw [good]
       exact h.goods x
 
+/-- For finite buyers and goods with real bundle values, the CAP1 dual is feasible exactly
+when all entries are nonnegative and each buyer’s entry covers the maximum over bundles of
+value minus the sum of item prices. -/
 theorem dual_iff :
     LP.Dual useRow (worth v) a ↔ 0 ≤ a ∧
       ∀ i, indirect (v i) (fun x => a (.inr x)) ≤ a (.inl i) := by
@@ -85,6 +90,8 @@ theorem prices_dual (empty : ∀ i, v i ∅ = 0) {p : Prices G} (hp : 0 ≤ p) :
 
 def certain (r : Assignment I G) (z : I × Finset G) : ℝ := if held r z.1 = z.2 then 1 else 0
 
+/-- For finite buyers and goods, assigning each good to one buyer or leaving it unsold gives a
+feasible fractional CAP1 allocation by placing unit weight on each buyer’s actual bundle. -/
 theorem certain_feasible (r : Assignment I G) : Fractional (certain r) := by
   constructor
   · intro z

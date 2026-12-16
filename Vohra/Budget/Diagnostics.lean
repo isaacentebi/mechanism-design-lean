@@ -66,6 +66,8 @@ theorem upper_unique {b : ℝ} (l : 7/5 ≤ b) (u : b ≤ 41/20) (q : T → ℝ)
     norm_num [upper]
     linarith
 
+/-- For two bidders independently drawing values 1, 2 and 3 with probabilities 2/5, 7/20 and 1/4
+and a budget of 13/10, the sole multiplier supporting winning chances 1/10, 7/10 and 7/10 is 1/5. -/
 theorem rate_iff (η : ℝ) :
     Support 2 f v (13/10) η (lower (13/10)) ↔ η = 1/5 := by
   have only (z : ℝ) (s : Support 2 f v (13/10) z (lower (13/10))) : z = 1/5 := by

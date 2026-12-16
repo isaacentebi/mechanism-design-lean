@@ -17,6 +17,9 @@ variable {x p z : Rule} {k : ℝ}
 value denoting money retained by the broker. -/
 def needed (k : ℝ) : ℝ := (1-k)^2 * (1-4*k)/6
 
+/-- For independent buyer value and seller cost uniform on [0,1] and k in [0,1], the
+probability of trade minus twice expected surplus equals (1 − k)²(1 − 4k)/6 when trade
+occurs exactly if value minus cost is at least k. -/
 theorem needed_eq (hk : k ∈ Icc (0:ℝ) 1) :
     needed k = (∫ r, cutoff k r ∂joint) - 2 * surplus U U (cutoff k) := by
   rw [needed,cutoff_area hk,cutoff_surplus hk]
@@ -45,6 +48,9 @@ theorem mass_limit (hk0 : 0 ≤ k) (hk : k < 1 / 2)
   rw [needed_eq ⟨hk0,by linarith⟩] at hf
   linarith only [cash_bound hx h, hw, hf]
 
+/-- For independent buyer value and seller cost uniform on [0,1], every measurable trade
+lottery misses a strictly profitable trade with probability at least one half minus the
+overall probability of trade. -/
 theorem miss_lower (hx : Feasible 0 1 0 1 x) :
     (1:ℝ) / 2 - (∫ r, x r ∂joint) ≤ ∫ r, miss x r ∂joint := by
   have ht : Feasible 0 1 0 1 strictTrade := strict_efficient.feasible
@@ -58,6 +64,9 @@ theorem miss_lower (hx : Feasible 0 1 0 1 x) :
   · exact le_rfl
   simpa using (hx.prob r hr).1
 
+/-- For independent buyer value and seller cost uniform on [0,1] and 0 < k ≤ 1, trading
+exactly when value minus cost is at least k misses a strictly profitable trade with
+probability 1/2 − (1 − k)²/2. -/
 theorem cutoff_miss (hk0 : 0 < k) (hk : k ≤ 1) :
     (∫ r, miss (cutoff k) r ∂joint) = (1:ℝ)/2 - (1-k)^2/2 := by
   have he : miss (cutoff k) = fun r => strictTrade r - cutoff k r := by

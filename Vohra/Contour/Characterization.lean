@@ -19,6 +19,9 @@ noncomputable section
 variable {K : Type} [Fintype K] {S : Set (K → ℝ)}
     {g : (K → ℝ) → K → ℝ} {x : ℝ → K → ℝ} {P : (ℝ → K → ℝ) → Prop}
 
+/-- Along a straight path from s to t with constant velocity t − s in finite dimensions, the
+dot product of velocity with any allocation equals the value at t minus the value at s of
+that same allocation under dot-product values. -/
 theorem density_line (g : (K → ℝ) → K → ℝ) (s t : K → ℝ) :
     density g (line s t) = direction dot g s t := by
   funext r
@@ -28,11 +31,18 @@ theorem density_line (g : (K → ℝ) → K → ℝ) (s t : K → ℝ) :
   rw [density, d.deriv, sub_dotProduct]
   rfl
 
+/-- For any finite-dimensional allocation and types s and t with dot-product values, the line
+integral along the straight path from s to t equals the segment integral of the difference
+between their values for each allocation along the path. -/
 theorem lineIntegral_line (g : (K → ℝ) → K → ℝ) (s t : K → ℝ) :
     lineIntegral g (line s t) = Geometry.integral dot g s t := by
   rw [lineIntegral, density_line]
   rfl
 
+/-- For any finite-dimensional path and allocation and real endpoints a and b, linearly
+rescaling the parameter from [0,1] to run from a to b gives the same line integral as
+integrating velocity dotted with allocation from a to b, with undefined derivatives and
+nonintegrable integrals taken as zero. -/
 theorem lineIntegral_rescale (g : (K → ℝ) → K → ℝ) (x : ℝ → K → ℝ) (a b : ℝ) :
     lineIntegral g (fun r => x ((b - a) * r + a)) = ∫ r in a..b, density g x r := by
   have e : density g (fun r => x ((b - a) * r + a)) =
@@ -60,6 +70,9 @@ private theorem smooth_via (hS : Convex ℝ S) {s m t : K → ℝ}
   · norm_num
   · norm_num
 
+/-- On a convex finite-dimensional type set, if an allocation’s line integrals exist and
+depend only on endpoints for a path class containing all smooth paths, each such path in the
+set over [0,1] has the same integral as its straight chord. -/
 theorem Independent.chord (h : Independent S g P) (hS : Convex ℝ S)
     (smooth : ∀ y, ContDiff ℝ ∞ y → P y) (hx : P x) (hs : MapsTo x (Icc (0 : ℝ) 1) S) :
     lineIntegral g x = Geometry.integral dot g (x 0) (x 1) := by
@@ -70,6 +83,9 @@ theorem Independent.chord (h : Independent S g P) (hS : Convex ℝ S)
   · simp
   · simp
 
+/-- On a convex finite-dimensional type set, if line integrals along smooth paths exist and
+depend only on endpoints, integrating along any such path in the set from any a to any b in
+[0,1] gives the integral along the straight chord joining those points in that order. -/
 theorem Independent.subinterval (h : Independent S g (ContDiff ℝ ∞)) (hS : Convex ℝ S)
     (hx : ContDiff ℝ ∞ x) (hs : MapsTo x (Icc (0 : ℝ) 1) S)
     {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (hb : b ∈ Icc (0 : ℝ) 1) :
@@ -140,6 +156,8 @@ theorem characterization (hS : Convex ℝ S) (hb : BoundedOnCompacts S g)
     exact ⟨hp.pairwise, (independent_ac hp hb).mono ac⟩
   · exact fun ⟨pairs, h⟩ => implementable_of_smooth hS pairs (h.mono smooth)
 
+/-- Every infinitely differentiable path from the real line into a finite-dimensional real
+coordinate space is piecewise continuously differentiable on [0,1]. -/
 theorem smooth_piecewise (x : ℝ → K → ℝ) (hx : ContDiff ℝ ∞ x) :
     PiecewiseC1 x 0 1 :=
   .smooth zero_le_one (hx.of_le (by simp)).contDiffOn

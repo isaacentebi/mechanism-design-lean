@@ -38,6 +38,8 @@ theorem cash_bound (hx : Feasible 0 1 0 1 x) (h : Voluntary U U x p z) :
 
 def adjusted (k : ℝ) (x : Rule) : Rule := fun r => (r.1 - r.2 - k) * x r
 
+/-- For independent buyer value and seller cost uniform on [0,1] and any real k, the product
+of a measurable trade probability and (value − cost − k) is integrable. -/
 theorem adjusted_integrable (k : ℝ) (hx : Feasible 0 1 0 1 x) :
     Integrable (adjusted k x) joint := by
   have he : adjusted k x = fun r => (r.1 - r.2) * x r - k * x r := by
@@ -46,6 +48,9 @@ theorem adjusted_integrable (k : ℝ) (hx : Feasible 0 1 0 1 x) :
   rw [he]
   exact (hx.gains U U).sub ((hx.means U U).left.const_mul k)
 
+/-- For independent buyer value and seller cost uniform on [0,1], any real k and any
+measurable trade probability, deducting k per trade leaves expected surplus minus k times the
+overall probability of trade. -/
 theorem adjusted_mean (k : ℝ) (hx : Feasible 0 1 0 1 x) :
     (∫ r, adjusted k x r ∂joint) = surplus U U x - k * ∫ r, x r ∂joint := by
   have he : adjusted k x = fun r => (r.1 - r.2) * x r - k * x r := by
@@ -55,6 +60,9 @@ theorem adjusted_mean (k : ℝ) (hx : Feasible 0 1 0 1 x) :
     integral_const_mul]
   rfl
 
+/-- For independent value v and cost s uniform on [0,1] and any real k, the gain from any
+measurable trade lottery is almost surely at most that from trading exactly when v − s ≥ k,
+counting each trade as worth v − s − k. -/
 theorem adjusted_best (k : ℝ) (hx : Feasible 0 1 0 1 x) :
     adjusted k x ≤ᵐ[joint] adjusted k (cutoff k) := by
   filter_upwards [ae_box U U] with r hr

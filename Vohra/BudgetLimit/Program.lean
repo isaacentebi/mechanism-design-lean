@@ -45,6 +45,8 @@ theorem split_int {f : ℝ → ℝ} (int : IntervalIntegrable f volume 0 1)
 
 namespace LR
 
+/-- For any allocation satisfying the continuous program LR, the allocation at one minus its
+integral over [0,1] equals the budget. -/
 theorem top_eq (p : LR F n b r c A) : top A = b := by
   have eq : (∫ t in c..1, A t) = (1 - c) * A c := by
     rw [integral_congr_Ioo_of_le p.high

@@ -18,6 +18,9 @@ variable {T : Type} [MeasurableSpace T] {U : Table T ℝ}
 def atoms (S : Finset T) (σ : Equiv.Perm S) : Measure (T × T) :=
   ∑ t : S, Measure.dirac ((t : T), (σ t : T))
 
+/-- For a permutation of any finite subset of a measurable type space, putting one unit of
+mass on each true type and its assigned report gives both marginals equal to the sum of unit
+point masses at the selected types. -/
 theorem atoms_marginals (S : Finset T) (σ : Equiv.Perm S) :
     (atoms S σ).fst = ∑ t : S, Measure.dirac (t : T) ∧
     (atoms S σ).snd = ∑ t : S, Measure.dirac (t : T) := by
@@ -28,6 +31,9 @@ theorem atoms_marginals (S : Finset T) (σ : Equiv.Perm S) :
       Measure.map_dirac' measurable_snd]
     exact Equiv.sum_comp σ (fun t : S => Measure.dirac (t : T))
 
+/-- If singletons are measurable or the real gain before charges is jointly measurable, then
+under unit mass on each type and its report in any finite permutation the gain is integrable
+and its integral is the permutation’s total gain. -/
 theorem atoms_integral (h : MeasurableSingletonClass T ∨ Measurable (gross U))
     (S : Finset T) (σ : Equiv.Perm S) :
     Integrable (gross U) (atoms S σ) ∧ ∫ z, gross U z ∂atoms S σ = permGain U S σ := by

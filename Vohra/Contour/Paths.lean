@@ -20,6 +20,9 @@ inductive PiecewiseC1 (x : ℝ → E) : ℝ → ℝ → Prop where
   | smooth {a b : ℝ} (hab : a ≤ b) (h : ContDiffOn ℝ 1 x (Icc a b)) : PiecewiseC1 x a b
   | join {a b c : ℝ} (left : PiecewiseC1 x a b) (right : PiecewiseC1 x b c) : PiecewiseC1 x a c
 
+/-- If a path in a real normed space is formed by joining finitely many continuously
+differentiable pieces on successive closed intervals, the starting time is at most the ending
+time. -/
 theorem PiecewiseC1.le (h : PiecewiseC1 x a b) : a ≤ b := by
   induction h with
   | smooth hab _ => exact hab
@@ -50,6 +53,8 @@ private theorem join_lipschitz {L R : ℝ≥0}
   exact add_le_add (hl.dist_le_mul s ⟨hs.1, hsb⟩ b ⟨hs.1.trans hsb, le_rfl⟩)
     (hr.dist_le_mul b ⟨le_rfl, hbt.trans ht.2⟩ t ⟨hbt, ht.2⟩)
 
+/-- A path in a real normed space that is continuously differentiable on each of finitely
+many adjoining closed intervals has a single Lipschitz bound on their union. -/
 theorem PiecewiseC1.lipschitz (h : PiecewiseC1 x a b) :
     ∃ L, LipschitzOnWith L x (Icc a b) := by
   induction h with
@@ -59,11 +64,15 @@ theorem PiecewiseC1.lipschitz (h : PiecewiseC1 x a b) :
     obtain ⟨_, hr⟩ := r
     exact ⟨_, join_lipschitz hl hr⟩
 
+/-- A path in a real normed space that is continuously differentiable on each of finitely
+many adjoining closed intervals is absolutely continuous on their union. -/
 theorem PiecewiseC1.ac (h : PiecewiseC1 x a b) : AbsolutelyContinuousOnInterval x a b := by
   obtain ⟨L, hl⟩ := h.lipschitz
   rw [← uIcc_of_le h.le] at hl
   exact hl.absolutelyContinuousOnInterval
 
+/-- A path in a real normed space that is continuously differentiable on each of finitely
+many adjoining closed intervals is continuous throughout their union, including at the joins. -/
 theorem PiecewiseC1.continuousOn (h : PiecewiseC1 x a b) : ContinuousOn x (Icc a b) := by
   obtain ⟨L, hl⟩ := h.lipschitz
   exact hl.continuousOn
@@ -80,6 +89,8 @@ def Independent (S : Set (K → ℝ)) (g : (K → ℝ) → K → ℝ) (P : (ℝ 
   ∀ x y, P x → P y → MapsTo x (Icc (0 : ℝ) 1) S → MapsTo y (Icc (0 : ℝ) 1) S →
     x 0 = y 0 → x 1 = y 1 → lineIntegral g x = lineIntegral g y
 
+/-- If a finite-dimensional allocation’s line integrals exist and depend only on the
+endpoints for a class of paths in a type set over [0,1], the same holds for any subclass. -/
 theorem Independent.mono (h : Independent S g P) (sub : ∀ x, Q x → P x) : Independent S g Q :=
   ⟨fun x hx => h.1 x (sub x hx), fun x y hx hy => h.2 x y (sub x hx) (sub y hy)⟩
 

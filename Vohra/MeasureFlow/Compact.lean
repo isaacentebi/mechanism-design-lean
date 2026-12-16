@@ -45,6 +45,9 @@ theorem Lottery.division (hx : Lottery x) (μ : Measure Ω) [IsProbabilityMeasur
 def receipts (μ : Measure Ω) (I : Type) [Fintype I] : Set (I → Set Ω → ℝ) :=
   {y | ∃ x, Lottery x ∧ trace μ x = y}
 
+/-- For finitely many bidders on a probability space, the set of arrays recording each bidder’s
+integrated share on every profile set under feasible measurable lotteries has compact closure
+in the product topology. -/
 theorem compact (μ : Measure Ω) [IsProbabilityMeasure μ] (I : Type) [Fintype I] :
     IsCompact (closure (receipts μ I)) := by
   have hc : IsCompact {y : I → Set Ω → ℝ | ∀ i B, y i B ∈ Icc 0 1} :=
@@ -59,6 +62,9 @@ omit [MeasurableSpace Ω] [Fintype I] in
 private theorem coord (i : I) (B : Set Ω) : Continuous (fun y : I → Set Ω → ℝ => y i B) :=
   (continuous_apply B).comp (continuous_apply i)
 
+/-- For finitely many bidders on a probability space, every array in the closure of lottery
+receipts is nonnegative and finitely additive on measurable events, with total receipts on
+each event at most its probability. -/
 theorem division_of_mem {y : I → Set Ω → ℝ} (hy : y ∈ closure (receipts μ I)) :
     Division μ y := by
   constructor

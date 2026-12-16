@@ -18,6 +18,8 @@ variable {T : Type} {a b : T}
 def permGain (U : Table T ℝ) (S : Finset T) (σ : Equiv.Perm S) :=
   ∑ t : S, (U t (σ t) - U t t)
 
+/-- If permuting the reports of a finite set of types strictly increases their total real
+value before charges, the set contains at least one type. -/
 theorem nonempty_of_profitable {U : Table T ℝ} {S : Finset T} {σ : Equiv.Perm S}
     (h : 0 < permGain U S σ) : S.Nonempty := by
   obtain ⟨t,_,_⟩ := exists_ne_zero_of_sum_ne_zero h.ne'

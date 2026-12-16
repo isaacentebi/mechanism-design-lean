@@ -26,6 +26,8 @@ theorem drop_nonneg {b : T → ℝ} (nn : ∀ i, 0 ≤ b i) (dec : Antitone b) (
   · exact sub_nonneg.mpr (dec (le_next i))
   · simpa using nn i
 
+/-- On a finite ordered set, summing each entry minus its successor over an upper tail recovers the
+first entry of the tail when the last entry is followed by zero. -/
 theorem drop_total (b : T → ℝ) (i : T) : ∑ j ∈ tail i, drop b j = b i := by
   suffices ∀ n : ℕ, ∀ i : T, (tail i).card ≤ n → ∑ j ∈ tail i, drop b j = b i from
     this _ i le_rfl
@@ -57,6 +59,9 @@ theorem drop_total (b : T → ℝ) (i : T) : ∑ j ∈ tail i, drop b j = b i :=
 
 def rise (b : T → ℝ) : T → ℝ := drop (T := Tᵒᵈ) b
 
+/-- For two real sequences on a finite ordered set, their dot product equals the sum over indices of
+the first sequence’s change from the preceding entry, initially zero, times the second sequence’s
+upper-tail total. -/
 theorem parts (w x : T → ℝ) :
     ∑ i, w i * x i = ∑ r, rise w r * ∑ i ∈ tail r, x i := by
   simp only [tail, sum_filter, mul_sum, mul_ite, mul_zero]

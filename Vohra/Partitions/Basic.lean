@@ -31,12 +31,15 @@ structure Feasible (y : I × Finset G → ℝ) (z : Partition G → ℝ) : Prop 
 variable {y : I × Finset G → ℝ} {z : Partition G → ℝ}
 
 omit [Fintype G] in
+/-- Two distinct blocks of a partition have no good in common. -/
 theorem disjoint {σ : Partition G} {b c : Finset G}
     (hb : b ∈ σ.val) (hc : c ∈ σ.val) (ne : b ≠ c) : Disjoint b c := by
   refine disjoint_left.mpr fun x xb xc => ?_
   obtain ⟨_, _, _, unique⟩ := σ.property.2 x
   exact ne ((unique b hb xb).trans (unique c hc xc).symm)
 
+/-- For a partition of finitely many goods, summing any fixed real weight over the blocks
+containing a given good counts that weight exactly once. -/
 theorem one_block (σ : Partition G) (x : G) (w : ℝ) :
     ∑ b : Finset G, (if x ∈ b then if b ∈ σ.val then w else 0 else 0) = w := by
   obtain ⟨b, hb, xb, unique⟩ := σ.property.2 x
@@ -69,6 +72,8 @@ theorem Feasible.cap1 (h : Feasible y z) : Fractional y := by
     _ ≤ 1 := h.total
 
 omit [DecidableEq I] in
+/-- In a finite market, every feasible fractional CAP2 allocation gives each buyer zero weight
+on the empty bundle. -/
 theorem Feasible.empty (h : Feasible y z) (i : I) : y (i, ∅) = 0 := by
   have cap := h.capacity ∅
   have zero (σ : Partition G) : (if ∅ ∈ σ.val then z σ else 0) = 0 := ite_eq_right σ.property.1

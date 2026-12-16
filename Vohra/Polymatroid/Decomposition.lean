@@ -23,6 +23,9 @@ theorem finite_awards (I T : Type) [Fintype I] [DecidableEq I] [Fintype T] :
 
 variable [LinearOrder T] {F : Prior I T} {f a : T → ℝ}
 
+/-- For n ≥ 1 independent bidders with the same positive finite ordered type distribution, only
+finitely many nonnegative nondecreasing schedules satisfy the Border tail bounds with equality at
+each positive jump. -/
 theorem finite_quasi (law : Common F f) (i : I) :
     {x | Quasi (Fintype.card I) f x}.Finite := by
   apply ((finite_awards I T).image (fun x => F.interim x i)).subset

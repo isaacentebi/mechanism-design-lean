@@ -64,6 +64,8 @@ theorem participation_iff :
     (∀ b, 0 ≤ ∑ s, F.mass s * (v b * y s b - q s b)) := by
   simp only [Participation, IR, table, linear, Pi.neg_apply, seller_payoff, buyer_payoff]
 
+/-- For independent finite seller and buyer types, expected revenue from any two charge rules equals
+the sum of the seller’s and buyer’s expected interim charges. -/
 theorem revenue_eq : revenue F G p q = F.mean (G.rows p) + G.mean (F.cols q) := by
   rw [F.mean_rows, F.mean_cols]
   simp only [revenue, Law.jointMean, mul_add, sum_add_distrib]
@@ -97,6 +99,9 @@ theorem Voluntary.participation (h : Voluntary c v x y p q) : Participation F G 
 def surplus (u : S → ℝ) (w : B → ℝ) (a : S → ℝ) (d : B → ℝ) :=
   (∑ s, F.mass s * u s * a s) + ∑ b, G.mass b * w b * d b
 
+/-- For independent finite seller and buyer types, computing expected total score with each party’s
+interim quantities gives the same result as averaging the sum of scores times quantities over
+profiles. -/
 theorem surplus_eq (u : S → ℝ) (w : B → ℝ) (x y : Sheet S B) :
     surplus F G u w (G.rows x) (F.cols y) =
       F.jointMean G (fun s b => u s * x s b + w b * y s b) := by

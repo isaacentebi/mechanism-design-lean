@@ -14,6 +14,7 @@ open Vohra.Continuous (uniform uniform_virtual expected)
 open Vohra.Optimal (Rule offers)
 noncomputable section
 
+/-- The uniform law on [0,1] has positive continuous density and strictly increasing virtual values. -/
 theorem regular : Regular uniform := by
   refine ⟨continuousOn_const,fun _ _ => zero_lt_one,?_⟩
   intro t _ s _ h
@@ -56,6 +57,8 @@ theorem middle : (∫ t in (3/8:ℝ)..1/2, uniform.virtual t * (uniform.pdf t * 
     intervalIntegral.integral_const_mul, integral_pow, integral_id]
   norm_num
 
+/-- For two independent uniform values on [0,1], a reserve of 3/8 and pooling from 1/2 give
+expected virtual surplus of 139/768 per bidder. -/
 theorem each : revenue uniform chances = 139/768 := by
   have p : LR uniform 2 (41/128) (3/8) (1/2) chances :=
     (solves_LR regular (by decide) cuts budget).1
@@ -79,6 +82,8 @@ theorem best : Best uniform (41/128) sale charges ∧
 
 theorem zero : IC.envelope chances 0 0 0 = 0 := by simp [IC.envelope]
 
+/-- For two independent uniform values on [0,1] with reserve 3/8 and pooling from 1/2, the
+normalized envelope charge at the reserve is 9/64. -/
 theorem reserve_charge : IC.envelope chances 0 0 (3/8) = 9/64 := by
   have eq : (Ioo (0:ℝ) (3/8)).EqOn chances (fun _ => 0) := by
     intro t ht
@@ -86,6 +91,8 @@ theorem reserve_charge : IC.envelope chances 0 0 (3/8) = 9/64 := by
   rw [IC.envelope, intervalIntegral.integral_congr_Ioo_of_le (by norm_num) eq]
   norm_num [chances,chance,cdf]
 
+/-- For two independent uniform values on [0,1] with reserve 3/8 and pooling from 1/2, the
+normalized envelope charge at the pooling cutoff is 41/128. -/
 theorem pool_charge : IC.envelope chances 0 0 (1/2) = 41/128 := by
   have p : LR uniform 2 (41/128) (3/8) (1/2) chances :=
     (solves_LR regular (by decide) cuts budget).1

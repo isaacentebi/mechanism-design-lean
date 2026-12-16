@@ -17,6 +17,8 @@ def select (g : Finset E → ℝ) (d : Finset E) (i : E) := if i ∈ d then marg
 
 def Upper (d : Finset E) := ∀ i ∈ d, ∀ j, i ≤ j → j ∈ d
 
+/-- For a normalized monotone rank function with diminishing returns on a finite ordered set, adding
+an element to the set of all larger elements gives a nonnegative rank increment. -/
 theorem marginal_nonneg (hg : IsRank g) (i : E) : 0 ≤ marginal g i :=
   sub_nonneg.mpr (hg.mono (erase_subset _ _))
 
@@ -54,6 +56,8 @@ theorem select_mem (hg : IsRank g) (d : Finset E) : select g d ∈ poly g := by
     · exact le_rfl
     · exact marginal_nonneg hg i
 
+/-- In a finite linear order, removing the least element of an upper tail leaves the tail starting
+at its successor or the empty set if the removed element was last. -/
 theorem erase_tail (i : E) :
     (tail i).erase i = if i < nextType i then tail (nextType i) else ∅ := by
   split
@@ -66,12 +70,16 @@ theorem erase_tail (i : E) :
     exact eq_empty_of_forall_notMem fun j hj =>
       h (lt_next (lt_of_le_of_ne (mem_tail.mp (mem_erase.mp hj).2) (Ne.symm (mem_erase.mp hj).1)))
 
+/-- For a rank function on a finite ordered set, the greedy marginal at each element is its
+upper-tail rank minus the next upper-tail rank, using zero after the last element. -/
 theorem marginal_drop (hg : IsRank g) :
     marginal g = drop (fun i => g (tail i)) := by
   funext i
   rw [marginal, drop, erase_tail]
   split <;> simp [hg.empty]
 
+/-- For a finite ordered set with a rank function, retaining greedy marginals on an upper set and
+setting the others to zero makes each tail starting in that set sum to its rank. -/
 theorem select_tight (hg : IsRank g) {d : Finset E} (up : Upper d) {i : E} (hi : i ∈ d) :
     ∑ j ∈ tail i, select g d j = g (tail i) := by
   refine Eq.trans ?_ (drop_total (fun j => g (tail j)) i)

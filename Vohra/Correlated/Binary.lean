@@ -60,6 +60,8 @@ theorem perfect_swap : perfect.swap = perfect :=
 
 theorem iid_swap : iid.swap = iid := rfl
 
+/-- In both the perfectly correlated and independent fair binary examples, each type of the first
+bidder has marginal probability 1/2. -/
 theorem fair (t : Bool) : perfect.marginal t = 1/2 ∧ iid.marginal t = 1/2 := by
   cases t <;> norm_num [Joint.marginal,perfect,iid,Fintype.sum_bool]
 
@@ -163,6 +165,9 @@ theorem policy (high : L < H) (nn : 0 ≤ d) (le : d ≤ 1/2) :
   · intro s t
     cases s <;> cases t <;> norm_num [V,p,linear,value,share,charge] <;> linarith
 
+/-- When two bidders independently draw L or H with equal probability and L < H, the specified
+charges and low-tie shares 0 ≤ d ≤ 1/2 give a feasible, Bayesian truthful and interim voluntary sale
+earning (3H + 2d(2L − H))/4 in expectation. -/
 theorem iid_policy (high : L < H) (nn : 0 ≤ d) (le : d ≤ 1/2) :
     let p := charge L H d
     iid.Admissible (value L H) (value L H) (share d) (share d) p p ∧

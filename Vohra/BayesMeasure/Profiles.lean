@@ -22,9 +22,13 @@ abbrev Others (T : I → Type) (i : I) := ∀ j : {k : I // k ≠ i}, T j.val
 def join (i : I) (t : T i) (s : Others T i) : Profile T :=
   fun j => if h : j = i then h.symm ▸ t else s ⟨j,h⟩
 
+/-- Combining one agent’s report with any opponents’ reports places that agent’s own report
+in the corresponding coordinate of the full profile. -/
 @[simp] theorem join_self (i : I) (t : T i) (s : Others T i) :
     join i t s i = t := by simp [join]
 
+/-- Combining one agent’s report with any opponents’ reports leaves each other agent’s
+coordinate equal to that opponent’s report. -/
 @[simp] theorem join_other (i : I) (t : T i) (s : Others T i) (j : {k // k ≠ i}) :
     join i t s j.val = s j := by simp [join, j.property]
 
@@ -37,6 +41,8 @@ def charge (P : I → Profile T → ℝ) (i : I) (r : T i) (s : Others T i) : �
 
 def ownPrice (p : ∀ i, T i → ℝ) (i : I) (r : Profile T) : ℝ := p i (r i)
 
+/-- When every agent pays a real price depending only on their own report, the charge for
+each fixed report equals that price for every combination of opposing reports. -/
 theorem charge_ownPrice (p : ∀ i, T i → ℝ) (i : I) :
     charge (ownPrice p) i = fixedCharge (p i) := by
   funext r s
@@ -50,6 +56,8 @@ def IBN (μ : ∀ i, Measure (Others T i)) (v : I → Profile T → A → ℝ)
     (g : Profile T → A) (P : I → Profile T → ℝ) : Prop :=
   ∀ i, Bayesian (μ i) (gross v g i) (charge P i)
 
+/-- With measurable type spaces and the product measurable structure on profiles, combining
+an agent’s report with the opponents’ reports is jointly measurable. -/
 theorem measurable_join (i : I) : Measurable (uncurry (join (T := T) i)) := by
   apply Measurable.of_eval
   intro j
@@ -61,6 +69,9 @@ theorem measurable_join (i : I) : Measurable (uncurry (join (T := T) i)) := by
       ((measurable_pi_apply (⟨j,h⟩ : {k // k ≠ i})).comp
         (measurable_snd : Measurable (@Prod.snd (T i) (Others T i))))
 
+/-- With measurable type and outcome spaces, a measurable allocation and each agent’s value
+jointly measurable in the full true profile and outcome, the agent’s gross value from
+reporting is jointly measurable in true type, report and truthful opponents’ reports. -/
 theorem joint_gross [MeasurableSpace A] (hv : ∀ i, Measurable (uncurry (v i)))
     (hg : Measurable g) (i : I) : JointValues (gross v g i) := by
   have hj := measurable_join (T := T) i

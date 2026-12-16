@@ -21,6 +21,9 @@ def NoProfitableAt (U : Table T ℝ) (π : Measure T) : Prop :=
   ∀ μ : Measure (T × T), μ.fst = π → μ.snd = π →
     Integrable (gross U) μ → ∫ z, gross U z ∂μ ≤ 0
 
+/-- If every joint probability law with matching truth and report distributions and
+integrable gains before charges gives nonpositive expected gain, this holds in particular
+when both distributions equal any fixed probability law. -/
 theorem NoProfitableLaw.at_prior (h : NoProfitableLaw U) (π : Measure T)
     [IsProbabilityMeasure π] : NoProfitableAt U π := by
   intro μ h₁ h₂ hi
@@ -28,6 +31,9 @@ theorem NoProfitableLaw.at_prior (h : NoProfitableLaw U) (π : Measure T)
   exact h μ hp (h₁.trans h₂.symm) hi
 
 -- Leave all residual mass on the diagonal, where the gain vanishes.
+/-- If the gain before charges is measurable and its integral is nonpositive whenever it is
+integrable under a joint measure with both marginals equal to a fixed finite measure, the
+same holds for any equal marginals dominated by that measure. -/
 theorem NoProfitableAt.submeasure [IsFiniteMeasure π] (h : NoProfitableAt U π)
     (hg : Measurable (gross U)) {μ : Measure (T × T)} (he : μ.fst = μ.snd)
     (hb : μ.fst ≤ π) (hi : Integrable (gross U) μ) : ∫ z, gross U z ∂μ ≤ 0 := by

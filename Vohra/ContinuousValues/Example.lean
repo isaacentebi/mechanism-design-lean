@@ -15,6 +15,9 @@ noncomputable section
 def value (x : ℝ) (z : Bool) : ℝ := if z then 1 - √x else 1/2
 def assign (x : ℝ) : Bool := if √x ≤ 1/2 then true else false
 
+/-- For types x in [0,1] assigned the higher of 1 − √x and 1/2 with ties favoring the first,
+each assigned outcome’s value is convex in type and lower semicontinuous along every segment
+starting at a type receiving it. -/
 theorem regular : ConvexValues (Icc 0 1) value assign := by
   apply ConvexValues.of_continuous
   · rintro (_ | _)
@@ -51,6 +54,9 @@ theorem no_slope :
   have small : r * b = b⁻¹ := by unfold r; field_simp
   linarith [mul_lt_mul_of_pos_left lt rp]
 
+/-- For types x in [0,1] assigned the higher of 1 − √x and 1/2 with ties favoring the first,
+no family of affine functions supports each assigned outcome’s value from below at its
+assigned type. -/
 theorem no_minorants : ¬∃ w, Minorants (Icc 0 1) value assign w := by
   rintro ⟨w, hw⟩
   refine no_slope ⟨w 1 0 - w 0 0, fun r hr => ?_⟩

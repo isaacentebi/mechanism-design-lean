@@ -61,17 +61,27 @@ theorem result5 : signature (check ex5Value ex5Alloc) =
 /-- Example 9. On the two valuation regions, the efficient allocation yields charges zero for a and one half for b. -/
 theorem result9 : signature (check ex9Value ex9Alloc) = .inl [0,1/2] := by decide +kernel
 
+/-- At zero charges on the three pure types in Example 11, the first profitable lie the checker
+finds is x reporting y for a gain of 1. -/
 theorem lie11 : audit ex11 (fun _ => 0) = some (0,1) ∧ gain ex11 (fun _ => 0) 0 1 = 1 :=
   by decide +kernel
 
+/-- With zero charges on the three listed types in Example 5, the first profitable lie the checker
+finds is (1,0) reporting (0,1) for an expected gain of 1/3. -/
 theorem lie5 : audit ex5 (fun _ => 0) = some (0,2) ∧ gain ex5 (fun _ => 0) 0 2 = 1/3 :=
   by decide +kernel
 
+/-- For Example 9’s two valuation regions, the checker finds no profitable lie or negative truthful
+payoff when the efficient allocation charges 0 for a and 1/2 for b. -/
 theorem check9 : audit ex9 (fun i => if i = 0 then 0 else 1/2) = none ∧
     optOut ex9 (fun i => if i = 0 then 0 else 1/2) = none := by decide +kernel
 
+/-- For the three pure types in Example 11 with the printed column values, no pair can increase its
+combined value by swapping the assigned outcomes. -/
 theorem allPairs11 : ∀ i j, 0 ≤ arc ex11 i j + arc ex11 j i := by decide +kernel
 
+/-- For the three listed types and the two-good lottery in Example 5, no pair can increase its
+combined expected additive value by swapping reports. -/
 theorem allPairs5 : ∀ i j, 0 ≤ arc ex5 i j + arc ex5 j i := by decide +kernel
 
 end Vohra.Examples

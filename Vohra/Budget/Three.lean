@@ -58,6 +58,7 @@ theorem hazard : StrictAnti (fun i => tailMass f i / f i) := by
   intro i j ij
   fin_cases i <;> fin_cases j <;> norm_num [Fin.lt_def] at ij <;> norm_num
 
+/-- For values 1, 2 and 3 with probabilities 2/5, 7/20 and 1/4, virtual values increase strictly. -/
 theorem regular : StrictMono (virtual f v) := hazard_regular positive inc unit hazard.antitone
 
 theorem charges (a : T → ℝ) :

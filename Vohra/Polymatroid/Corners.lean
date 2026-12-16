@@ -15,6 +15,8 @@ cutoff. -/
 def corners (g : Finset E → ℝ) : Set (E → ℝ) :=
   {x | ∃ (l : LinearOrder E) (d : Finset E), @Upper E l d ∧ @select E _ l g d = x}
 
+/-- For any real set function on a finite ground set, varying the linear order and upper set
+produces only finitely many distinct greedy corners. -/
 theorem finite_corners (g : Finset E → ℝ) : (corners g).Finite := by
   classical
   let eval (z : E → Finset E × Finset E) (i : E) := g (z i).1 - g (z i).2
@@ -51,6 +53,8 @@ def ByScore (g : Finset E → ℝ) (c y : E → ℝ) : Prop :=
     @select E _ l g (univ.filter fun i => 0 < c i) = y
 
 omit dec in
+/-- For any set function on a finite ground set, taking greedy marginals only at positive scores in
+an order of nondecreasing scores produces a corner defined by an upper set. -/
 theorem ByScore.corner {c y : E → ℝ} (h : ByScore g c y) : y ∈ corners g := by
   obtain ⟨l, mono, rfl⟩ := h
   refine ⟨l, _, ?_, rfl⟩
@@ -75,6 +79,8 @@ theorem greedy_optimum (h : IsRank g) (c : E → ℝ) :
   obtain ⟨y, order, rest⟩ := greedy_by_score h c
   exact ⟨y, order.corner, rest⟩
 
+/-- For a normalized monotone rank function with diminishing returns on a finite set, every greedy
+corner obtained from a linear order and an upper set is an extreme point of its polymatroid. -/
 theorem corners_extreme (h : IsRank g) : corners g ⊆ (poly g).extremePoints ℝ := by
   rintro _ ⟨l, d, up, rfl⟩
   exact @select_extreme E _ l g (change_order h l) d up

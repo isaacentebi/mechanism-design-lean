@@ -118,9 +118,10 @@ private theorem bounded_steps (steps : Steps δ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ 
   · have cmp := single_le_sum (f := δ) (fun j _ => (steps.positive j).le) (mem_range.mpr lt)
     linarith
 
-/-- All projected price iterates from zero lie in one compact feasible
-box. A price can rise only for a demanded bundle, whose old price cannot
-exceed value while the empty bundle is free. -/
+/-- In a finite market with nonnegative values and zero value for nothing, projected prices
+starting at zero and updated from optimal supply and demand with positive steps tending to
+zero whose sum diverges stay in one compact set of nonnegative quotes with the empty bundle
+free. -/
 theorem Process.box (h : Process m e v δ p a b) (hv : Normal e v) (steps : Steps δ) :
     ∃ K, IsCompact K ∧ K ⊆ domain e ∧ ∀ t, p t ∈ K := by
   obtain ⟨C, nn, cap⟩ := bounded_steps steps

@@ -28,8 +28,9 @@ theorem shrink (pq : p ≤ q) (eq : surplus v q i = surplus v p i) :
   exact mem_demand.mpr (le_antisymm (net_le v p i t)
     (by linarith [show p i t ≤ q i t from pq i t]))
 
-/-- Under any price increases, the buyer's best surplus falls or stays
-fixed. If fixed, the number of demanded bundles cannot increase. -/
+/-- With a finite nonempty set of bundles and real values, if no personalized price falls then
+each buyer’s best net value cannot rise and, when it stays fixed, the number of bundles
+attaining it cannot rise either. -/
 theorem rank_anti (v : I → B → ℝ) (pq : p ≤ q) : rank v q ≤ rank v p :=
   fun i => Prod.Lex.toLex_le_toLex'.mpr
     ⟨surplus_anti v pq i, fun eq => card_le_card (shrink pq eq)⟩

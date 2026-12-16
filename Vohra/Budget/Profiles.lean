@@ -77,6 +77,9 @@ def EfficientAt (x : Rule I T) (r : I → T) (t : T) :=
   (∑ i with r i = t, x r i = 1) ∧ (∀ i, r i ≠ t → x r i = 0) ∧
   (∀ i, r i = t → x r i = 1 / ((univ.filter fun j => r j = t).card : ℝ))
 
+/-- With independent draws from a common finite full-support law, a feasible anonymous lottery
+whose common interim rule fills an upper tail splits the whole item equally among the highest
+bidders whenever their report is the lowest type in that tail. -/
 theorem Tight.efficient_at (law : Common F f) (hx : Feasible x) (anon : Anonymous x)
     (inter : F.interim x = fun _ => q) {t : T} (h : Tight (Fintype.card I) f q t)
     (r : I → T) (high : ∀ i, r i ≤ t) (hit : ∃ i, r i = t) : EfficientAt x r t := by

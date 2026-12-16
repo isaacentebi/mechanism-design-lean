@@ -84,6 +84,11 @@ theorem Certificate.next_fills (h : Certificate n f v b η k q) (hf : ∀ t, 0 <
   · exact p.trans_lt (strict (lt_next lt))
   · exact p.trans_lt (h.peak.before hf unit strict.monotone lt)
 
+/-- With at least one bidder, a full-support law on a finite grid of positive values increasing by
+one and strictly increasing corrected scores, a certified schedule excludes types below the first
+nonnegative corrected score, gives efficient chances at positive scores before the first maximum
+of the adjusted upper-tail average and equalizes chances and charges from that maximum or its
+successor onward. -/
 theorem Certificate.cutoffs (h : Certificate n f v b η k q) (hn : 0 < n)
     (hf : ∀ t, 0 < f t) (total : ∑ i, f i = 1) (hv : StrictMono v)
     (pos : ∀ t, 0 < v t) (unit : UnitSteps v) (strict : StrictMono (corrected f v η)) :
@@ -119,10 +124,16 @@ theorem Certificate.cutoffs (h : Certificate n f v b η k q) (hn : 0 < n)
     rw [bill_eq v q top]
     exact taxation (price_IC hv h.feasible.mono) ((pool t le).trans (pool m (top s)).symm)
 
+/-- Under the cutoff conditions and strictly increasing corrected scores, every type strictly
+between the reserve and the first maximizer of the adjusted upper-tail average receives its
+efficient winning chance. -/
 theorem Cutoffs.between (h : Cutoffs n f v b η r k s q) (strict : StrictMono (corrected f v η))
     (lo : r < i) (hi : i < k) : q i = efficient n f i :=
   h.middle _ hi (((h.reserve r).mp le_rfl).trans_lt (strict lo))
 
+/-- With at least one bidder and a full-support law, if the cutoff pool starts at the first
+maximizer of the adjusted upper-tail average and that maximum is positive, the common winning
+chance equals the probability of a nonempty pool divided by the expected number of bidders in it. -/
 theorem Cutoffs.pool_chance (h : Cutoffs n f v b η r k s q) (hn : 0 < n)
     (hf : ∀ t, 0 < f t) (total : ∑ i, f i = 1) (e : s = k) (p : 0 < poolScore f v η k) :
     q k = pooledChance n f k := by

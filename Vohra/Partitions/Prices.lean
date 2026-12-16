@@ -23,6 +23,8 @@ structure Supports (v : I → Val G) (a : Assignment I G) (p : Val G) : Prop whe
   seller : ∀ σ : Partition G, ∑ b ∈ σ.val, p b ≤ ∑ i, p (held a i)
 
 omit [Fintype I] [DecidableEq I] [Fintype G] in
+/-- If all buyers value the empty bundle at zero, reducing its price to zero preserves every
+feasible CAP2 dual with all other entries unchanged. -/
 theorem Dual.normalize (d : Dual v u r p) (empty : ∀ i, v i ∅ = 0) :
     Dual v u r (fun b => if b = ∅ then 0 else p b) := by
   refine ⟨d.buyers, d.seller, fun b => ?_, fun i b => ?_, fun σ => ?_⟩
@@ -62,11 +64,17 @@ theorem Dual.personalized (d : Dual v u r p) (free : p ∅ = 0) :
   rw [add_comm]
   exact sub_le_iff_le_add.mp (d.cover i b)
 
+/-- For finite buyers and goods with zero value for the empty bundle, common nonnegative
+prices supporting an assignment with the empty bundle free give a feasible CAP2 dual using
+actual buyer surpluses and total receipts. -/
 theorem Supports.dual (s : Supports v a p) (empty : ∀ i, v i ∅ = 0) :
     Dual v (fun i => v i (held a i) - p (held a i)) (∑ i, p (held a i)) p := by
   refine ⟨fun i => ?_, sum_nonneg (fun i _ => s.prices _), s.prices, s.buyers, s.seller⟩
   simpa [empty, s.free] using s.buyers i ∅
 
+/-- In a finite market, if common nonnegative bundle prices support an assignment with the
+empty bundle free, buyer payments sum to the price of the partition by owner including any
+unsold block. -/
 theorem Supports.payment (s : Supports v a p) :
     ∑ i, p (held a i) = ∑ b ∈ (blocks a).val, p b :=
   le_antisymm (receipts_le a s.prices s.free) (s.seller _)

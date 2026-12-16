@@ -24,6 +24,8 @@ variable [Fintype I] [DecidableEq I]
 def average (x : Rule I T) : Rule I T :=
   fun r i => (Fintype.card (Equiv.Perm I) : ℝ)⁻¹ * ∑ e, relabel e x r i
 
+/-- For finitely many bidders, averaging any allocation rule over all bidder permutations makes it
+invariant under relabeling the bidders. -/
 theorem average_anonymous (x : Rule I T) : Anonymous (average x) := by
   intro e
   funext r i
@@ -33,6 +35,8 @@ theorem average_anonymous (x : Rule I T) : Anonymous (average x) := by
   intro k
   rfl
 
+/-- For finitely many bidders, averaging a feasible one-object allocation over all bidder
+permutations preserves nonnegativity and the unit supply limit at every profile. -/
 theorem average_feasible {x : Rule I T} (h : Feasible x) : Feasible (average x) := by
   have pos : 0 < (Fintype.card (Equiv.Perm I) : ℝ) := by exact_mod_cast Fintype.card_pos
   constructor
@@ -65,6 +69,9 @@ theorem relabel_interim (law : Common F f) (x : Rule I T) (e : Equiv.Perm I) (i 
     exact Equiv.prod_comp e (fun j => f (r j))
   rw [ep]
 
+/-- When finitely many bidders draw independently from the same positive finite type distribution
+and have identical interim allocations, averaging the rule over all bidder permutations preserves
+those allocations. -/
 theorem average_interim (law : Common F f) {x : Rule I T}
     (h : F.interim x = fun _ => a) : F.interim (average x) = fun _ => a := by
   funext i t

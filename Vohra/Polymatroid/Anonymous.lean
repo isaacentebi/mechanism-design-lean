@@ -11,6 +11,8 @@ noncomputable section
 variable {I T : Type} [Fintype I] [DecidableEq I] [Fintype T]
     {F : Prior I T} {f : T → ℝ} {x p : Rule I T}
 
+/-- When finitely many bidders draw independently from the same positive finite type distribution,
+any anonymous rule gives all bidders the same interim allocation at each type. -/
 theorem common_interim (law : Common F f) (ax : Anonymous x) (i : I) :
     F.interim x = fun _ => F.interim x i := by
   funext j t
@@ -21,6 +23,8 @@ theorem common_interim (law : Common F f) (ax : Anonymous x) (i : I) :
 variable [LinearOrder T]
 
 omit [Fintype I] in
+/-- For finitely many ordered types, an anonymous allocation with common values, rates and fixed
+adjustment yields charges invariant under relabeling bidders. -/
 theorem anonymous_collect (ax : Anonymous x) (v d : T → ℝ) (k : ℝ) :
     Anonymous (collect (fun _ => v) (fun _ => d) (fun _ => k) x) := by
   intro e

@@ -65,6 +65,8 @@ theorem rise_price (v q : T → ℝ) (i : T) : rise (price v q) i = v i * rise q
     rw [ite_eq_right h, ite_eq_right h, price_eq, e, sum_empty]
     simp
 
+/-- On a finite ordered type set, the normalized charge is the running sum of each type’s value
+times its change in allocation, starting from an allocation of zero. -/
 theorem price_cumul (v q : T → ℝ) :
     price v q = cumul (fun j => v j * rise q j) := by
   rw [← funext (rise_price v q), cumul_rise]

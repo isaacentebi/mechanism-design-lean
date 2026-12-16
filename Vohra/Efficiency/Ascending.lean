@@ -62,6 +62,10 @@ theorem same_demand (u : Premium) {d : ℝ} (hd : 0 ≤ d) {p : Bundle → ℝ}
 
 variable [DecidableEq I] [Fintype I]
 
+/-- In the finite two-good example with three distinct bidders, nonnegative base values and a
+positive pair premium, nondecreasing prices with no subsidy for nothing and identical paths
+for matching demands along one path cannot deliver efficient VCG sales for both shifts of
+bidder three, zero and a quarter of the premium. -/
 theorem incompatible (w : Trio I) (u : Premium) {P : Auction I} (h : Ascending P)
     (one : Reproduces P (profile w u 0)) (two : Reproduces P (profile w u (u.y / 4))) :
     False := by

@@ -59,6 +59,9 @@ theorem core_iff (hv : ∀ i b, 0 ≤ v i b) :
     obtain ⟨d, e⟩ := (optimal_iff hv).mp op
     exact ⟨d.buyers, e, d.coalition⟩
 
+/-- For finitely many buyers with nonnegative bundle values and a finite nonempty assignment
+set, the core includes the division giving maximum welfare entirely to the seller and zero to
+each buyer. -/
 theorem seller_all (m : A → I → B) (hv : ∀ i b, 0 ≤ v i b) :
     Core m v (fun _ => 0) (value m v univ) :=
   (core_iff hv).mpr ⟨_, (optimal_iff hv).mpr ⟨full_prices m hv, by simp⟩⟩

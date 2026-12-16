@@ -57,6 +57,9 @@ theorem block_chance (law : Common F f) (i : I) (t : T) (pos : 0 ≤ w t) :
 variable [LinearOrder T]
 
 omit [DecidableEq T] in
+/-- For finite independent draws with positive type probabilities and nondecreasing common scores,
+each bidder’s interim winning chance under equal sharing at the highest nonnegative score is
+nondecreasing in type. -/
 theorem chances_monotone (F : Prior I T) (mono : Monotone w) (i : I) :
     Monotone (chances F w i) := by
   intro t u e
@@ -65,6 +68,9 @@ theorem chances_monotone (F : Prior I T) (mono : Monotone w) (i : I) :
 
 def Relaxed (n : ℕ) (f x : T → ℝ) := (∀ t, 0 ≤ x t) ∧ TailBounds n f x
 
+/-- For independent draws from a common positive finite ordered type distribution and nondecreasing
+scores, equal sharing at the highest nonnegative score gives nonnegative interim chances satisfying
+all upper-tail Border bounds. -/
 theorem chances_relaxed (law : Common F f) (mono : Monotone w) (i : I) :
     Relaxed (Fintype.card I) f (chances F w i) := by
   let : Nonempty I := ⟨i⟩

@@ -90,6 +90,10 @@ theorem truthful : Surjective choose ∧ DSIC values choose (fun _ _ => 0) := by
   simp [slice, table, values, full, choose]
   split_ifs <;> linarith
 
+/-- For two agents with all nonnegative values for left, right and outside, choosing the
+first agent’s favorite under the tie rule specified in the definition allows unrestricted
+value differences, reaches every outcome and prevents two types of one agent from gaining
+combined value by swapping outcomes at a fixed opposing report. -/
 theorem rule : Rule values choose := of_dsic full_rich truthful.1 truthful.2
 
 theorem three : Arrow.Three Alt := ⟨none, left, right, by decide, by decide, by decide⟩

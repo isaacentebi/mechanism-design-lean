@@ -124,6 +124,9 @@ theorem Stage.advance (z : Stage v s ε r p) (pos : 0 ≤ ε)
       obtain ⟨new, hn, preserve⟩ := gs j hj ge h
       exact ⟨new, hn, fun x hx => preserve x (keep (fixed x hx).1) (fixed x hx).2⟩
 
+/-- With finitely many goods, if a bid includes an item the bidder does not hold and the price
+increment is nonnegative, the new total of item prices is at least the old total plus one
+increment. -/
 theorem price_gain (pos : 0 ≤ ε) (p : Prices G) (larger : ¬d ⊆ held r i) :
     (∑ x, p x) + ε ≤ ∑ x, bid r p ε i d x := by
   obtain ⟨x, hx, notHeld⟩ := not_subset.mp larger

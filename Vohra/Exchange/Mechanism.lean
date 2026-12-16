@@ -26,6 +26,8 @@ variable [Fintype S] [Fintype B] (F : Law S) (G : Law B)
 /-- Expected positive part of the signed score sum. -/
 def benchmark := F.jointMean G (fun s b => max (u s + w b) 0)
 
+/-- Under independent finite type distributions, trading whenever the two scores sum to at least
+zero yields expected score equal to the expected positive part of their sum. -/
 theorem trade_surplus :
     surplus F G u w (G.rows (trade u w)) (F.cols (trade u w)) = benchmark u w F G := by
   rw [surplus_eq]
@@ -39,6 +41,8 @@ theorem trade_surplus :
   · rename_i h
     rw [mul_zero, max_eq_right (le_of_not_ge h)]
 
+/-- With independent finite types and trade at nonnegative total scores, equal scores give equal
+interim trade chances among sellers and among buyers. -/
 theorem trade_pooled :
     Pooled u (G.rows (trade u w)) ∧ Pooled w (F.cols (trade u w)) := by
   constructor
@@ -54,6 +58,8 @@ def Increasing (x : Sheet S B) : Prop :=
   (∀ b, Monotone (fun s => x s b)) ∧ (∀ s, Monotone (x s))
 
 omit [Fintype S] [Fintype B] in
+/-- If both parties’ scores are nondecreasing in their own ordered reports, trading whenever the two
+scores sum to at least zero is nondecreasing in each report with the other fixed. -/
 theorem trade_increasing (hu : Monotone u) (hw : Monotone w) : Increasing (trade u w) := by
   have step {a b : ℝ} (h : a ≤ b) :
       (if 0 ≤ a then (1 : ℝ) else 0) ≤ if 0 ≤ b then 1 else 0 := by

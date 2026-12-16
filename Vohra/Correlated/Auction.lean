@@ -28,6 +28,9 @@ private theorem award_lt {a b : ℝ} (h : a < b) :
   simp [award, best, h, h.not_gt, h.ne, hb, max_eq_right h.le,
     max_eq_right (not_lt.mp hb)]
 
+/-- For any two real values, awarding the object to the highest nonnegative value with equal tie
+breaking gives nonnegative shares totaling at most one and achieves the largest of zero and the two
+values. -/
 theorem award_spec (a b : ℝ) :
     (0 ≤ award a b ∧ 0 ≤ award b a ∧ award a b + award b a ≤ 1) ∧
       a * award a b + b * award b a = best a b := by
@@ -98,6 +101,9 @@ theorem revenue_eq (p : T → S → ℝ) (q : S → T → ℝ) :
   simp only [revenue, average, swap, mul_add, sum_add_distrib]
   rw [sum_comm (f := fun s t => m.mass t s * q s t)]
 
+/-- For a finite joint distribution with positive marginal probabilities, the mean of any function
+of both types equals the average of its conditional means given the first type, weighted by that
+type’s probabilities. -/
 theorem average_eq (z : T → S → ℝ) :
     m.average z = ∑ t, m.marginal t * m.belief.mean t (z t) := by
   refine sum_congr rfl fun t _ => ?_
