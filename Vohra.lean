@@ -13,7 +13,7 @@ public import Vohra.IC.Subgradient
 public import Vohra.IC.RoundTrip
 public import Vohra.IC.TriangleCycles
 public import Vohra.IC.ConvexValues
-public import Vohra.Boundary.Planes
+public import Vohra.Boundary.Witness
 public import Vohra.IC.Crossing
 public import Vohra.Simplex
 public import Vohra.Roberts.Examples
@@ -47,6 +47,7 @@ public import Vohra.ContinuousValues.All
 public import Vohra.Continuous.All
 public import Vohra.CapacityMore.All
 public import Vohra.LotteryValues.All
+public import Vohra.LotteryValues.Program
 public import Vohra.CutoffExistence.All
 public import Vohra.PoolFeasible.All
 public import Vohra.BudgetBridge.All
@@ -56,3 +57,13 @@ public import Vohra.PriceDiscovery.All
 public import Vohra.FlowRays.All
 public import Vohra.Polymatroid.All
 public import Vohra.DiscreteCases.All
+public import Vohra.FlowFigures.All
+public import Vohra.MeasureCells.All
+public import Vohra.MeasureDensity.All
+public import Vohra.ExactInterim.All
+public import Vohra.ContinuousCuts.All
+public import Vohra.MeasureFlow.All
+public import Vohra.DemandChecks.All
+public import Vohra.CapacityCases.All
+public import Vohra.IrregularBudget.All
+public import Vohra.ChoiceChecks.All

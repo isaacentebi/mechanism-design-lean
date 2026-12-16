@@ -1,6 +1,6 @@
 # Where the book stands
 
-The 2011 edition has **93 numbered mathematical results** across Chapters 2–7. This count includes claims, lemmas, corollaries and theorems. A result in the checked column has a Lean proof of the version stated in the [theorem guide](README.md#theorem-guide) or a Lean counterexample. It does **not** necessarily hold as printed. See the [proof notes](NOTES.md) for what changed.
+The 2011 edition has **93 numbered mathematical results** across Chapters 2–7. This count includes claims, lemmas, corollaries and theorems. A result in the checked column has a Lean proof of the version stated in the [theorem guide](README.md#theorem-guide) or a Lean counterexample. It does **not** necessarily hold as printed. The [result-by-result review](FINDINGS.md) separates counterexamples from extra assumptions and repaired proofs. See the [proof notes](NOTES.md) for details.
 
 | Chapter | Numbered results | Checked in Lean | Still open in this edition of the project |
 |---|---:|---|---|
