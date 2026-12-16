@@ -18,9 +18,11 @@ variable {I T : Type} [Fintype I] [DecidableEq I] [Fintype T]
 def Feasible (x : Rule I T) : Prop :=
   (∀ r i, 0 ≤ x r i) ∧ ∀ r, ∑ i, x r i ≤ 1
 
+/-- At every profile, honesty maximizes expected payoff over the allocation lottery. -/
 def Dominant (v : I → T → ℝ) (x p : Rule I T) : Prop :=
   ∀ i r, Honest (table (linear (v i)) (offers x i r)) (offers p i r)
 
+/-- At every report profile, expected honest payoff over the allocation lottery is nonnegative. -/
 def ExPostIR (v : I → T → ℝ) (x p : Rule I T) : Prop :=
   ∀ i r, IR (table (linear (v i)) (offers x i r)) (offers p i r)
 

@@ -44,3 +44,5 @@ public import Vohra.Ascending.All
 public import Vohra.Budget.All
 public import Vohra.Partitions.All
 public import Vohra.ContinuousValues.All
+public import Vohra.Continuous.All
+public import Vohra.CapacityMore.All
