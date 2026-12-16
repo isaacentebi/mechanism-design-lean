@@ -4,7 +4,7 @@ The 2011 edition has **93 numbered mathematical results** across Chapters 2–7.
 
 | Chapter | Numbered results | Checked in Lean | Still open in this edition of the project |
 |---|---:|---|---|
-| 1 · Introduction | 0 | Overview of the later chapters | — |
+| 1 · Introduction | 0 | [Liability, bargaining and the clock auction](README.md#1-liability-and-bargaining) | — |
 | 2 · Social choice | 13 | 2.1.1–5, 2.2.1–6, 2.2.8, 2.3.1 | — |
 | 3 · Network flows | 5 | 3.3.1, 3.4.1–4 | — |
 | 4 · Incentives | 36 | 4.2.1–23, 4.3.1–6, 4.4.1–3, 4.5.1–3, 4.6.1 | — |
