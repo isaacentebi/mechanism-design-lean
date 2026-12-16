@@ -27,3 +27,4 @@ public import Vohra.Arrow.Constraints
 public import Vohra.Arrow.Majority
 public import Vohra.Revelation
 public import Vohra.Rationality.Counterexamples
+public import Vohra.Capacity.All
