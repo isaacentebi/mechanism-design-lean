@@ -28,3 +28,5 @@ public import Vohra.Arrow.Majority
 public import Vohra.Revelation
 public import Vohra.Rationality.Counterexamples
 public import Vohra.Capacity.All
+public import Vohra.TypeExamples.All
+public import Vohra.Correlated.All
