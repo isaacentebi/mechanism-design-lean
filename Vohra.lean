@@ -12,6 +12,7 @@ public import Vohra.IC.RoundTrip
 public import Vohra.IC.TriangleCycles
 public import Vohra.IC.ConvexValues
 public import Vohra.Simplex
+public import Vohra.Roberts.Examples
 public import Vohra.Examples
 public import Vohra.Efficiency.Single
 public import Vohra.Optimal.Myerson

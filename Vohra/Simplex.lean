@@ -1,6 +1,7 @@
 module
 
 public import Vohra.IC.Decomposable
+public import Vohra.IC.Lines
 public import Vohra.Examples
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Tactic.FinCases
@@ -95,6 +96,15 @@ theorem segment_counterexample :
   obtain ⟨u, hu⟩ := ((path_iff convex affine).mp h).2
   obtain ⟨p, q⟩ := path_values
   linarith [hu _ (mem 0) _ (mem 1), hu _ (mem 0) _ (mem 2), hu _ (mem 2) _ (mem 1)]
+
+/-- Every collinear subset of the simplex has truthful lottery prices,
+including complete line intersections, but the full domain has none. -/
+theorem line_counterexample :
+    Decomposes domain v id ∧
+    (∀ D ⊆ domain, CollinearTypes D → Implementable (restricted D v id)) ∧
+    ¬Implementable (restricted domain v id) :=
+  ⟨segment_counterexample.1, fun _ sub col =>
+    OnSegments.lines segment_counterexample.2.1 sub col, segment_counterexample.2.2⟩
 
 end
 end Vohra.Examples.Simplex
