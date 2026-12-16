@@ -92,3 +92,11 @@ public import Vohra.FiniteBargain.All
 public import Vohra.InterimRent.All
 public import Vohra.BargainRevelation.All
 public import Vohra.Bargain.All
+public import Vohra.TradeArea.All
+public import Vohra.TradeRevenue.All
+public import Vohra.TradeThreshold.All
+public import Vohra.TradePrice.All
+public import Vohra.TradePosted.All
+public import Vohra.TradeImplication.All
+public import Vohra.TradeCutoff.All
+public import Vohra.BorderLimit.All
