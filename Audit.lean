@@ -132,6 +132,15 @@ open Vohra
 #print axioms Efficiency.Packages.pivot_shares
 #print axioms Efficiency.Packages.vcg_core_iff
 #print axioms Efficiency.Packages.vcg_prices
+#print axioms Efficiency.TwoGoods.substitutes_iff
+#print axioms Efficiency.TwoGoods.profile_valid
+#print axioms Efficiency.TwoGoods.others_substitutes
+#print axioms Efficiency.TwoGoods.value_without
+#print axioms Efficiency.TwoGoods.forced_split
+#print axioms Efficiency.TwoGoods.forced_prices
+#print axioms Efficiency.TwoGoods.same_demand
+#print axioms Efficiency.TwoGoods.incompatible
+#print axioms Efficiency.TwoGoods.ascending_impossible
 #print axioms Optimal.bic_monotone
 #print axioms Optimal.adjacent_iff
 #print axioms Optimal.charge_step

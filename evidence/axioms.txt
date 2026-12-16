@@ -127,6 +127,15 @@
 'Vohra.Efficiency.Packages.pivot_shares' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Efficiency.Packages.vcg_core_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Efficiency.Packages.vcg_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Efficiency.TwoGoods.substitutes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Efficiency.TwoGoods.profile_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Efficiency.TwoGoods.others_substitutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Efficiency.TwoGoods.value_without' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Efficiency.TwoGoods.forced_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Efficiency.TwoGoods.forced_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Efficiency.TwoGoods.same_demand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Efficiency.TwoGoods.incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Vohra.Efficiency.TwoGoods.ascending_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Optimal.bic_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Optimal.adjacent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Optimal.charge_step' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -189,4 +198,4 @@
 'Vohra.Rationality.demand_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Rationality.common_budget_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Vohra.Rationality.Diagnostics.different_spending' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked 1356 declarations in 66 Vohra modules.
+Checked 1485 declarations in 69 Vohra modules.
