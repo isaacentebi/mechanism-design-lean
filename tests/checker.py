@@ -68,9 +68,23 @@ def trial(path, values, allocation, prices):
         assert Q(utility) == u[i][i] - prices[i] == -Q(change) < 0, output
 
     if possible:
-        p = amounts(proposed)
+        p = amounts(proposed.splitlines()[0])
         assert len(p) == len(types) and honest(p), output
         assert ("Every type gets at least zero" in proposed) == willing(p), output
+        # Propagate each participation bound one report at a time. A cheapest
+        # simple route visits at most n types, so n−1 rounds suffice.
+        upper = [u[i][i] for i in types]
+        for _ in range(len(types) - 1):
+            upper = [
+                min(upper[j] + u[i][i] - u[i][j] for j in types) for i in types
+            ]
+        if "These are also the highest" in proposed:
+            best = p
+        else:
+            best = amounts(proposed.split("Highest truthful charges with voluntary participation · ")[1])
+        assert best == upper and honest(best) and willing(best), output
+        if honest(prices) and willing(prices):
+            assert all(a <= b for a, b in zip(prices, best)), output
     else:
         reports = output.split("Reports · ")[1].splitlines()[0]
         moves = [int(i) for i in re.findall(r"t(\d+)", reports)]
@@ -109,5 +123,5 @@ if __name__ == "__main__":
         assert "#1(x) → #2(x)" in duplicate and "#2(x) → #1(x)" in duplicate, duplicate
         assert re.search(r"Type #(1|2)\(x\).*by reporting #(?!\1)[12]\(x\)", duplicate), duplicate
         counts = Counter(trial(table, *data) for data in cases())
-    print(f"Passed {sum(counts.values())} cases. Verified {counts[True]} schedules "
-          f"and {counts[False]} negative cycles.")
+    print(f"Passed {sum(counts.values())} cases. Verified {counts[True]} truthful schedules, "
+          f"their highest voluntary charges and {counts[False]} negative cycles.")

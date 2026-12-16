@@ -1,7 +1,9 @@
 module
 
 public import Vohra.Examples
+public import Vohra.Voluntary.Answer
 meta import Vohra.Examples
+meta import Vohra.Voluntary.Answer
 
 open Vohra IC Checker Examples
 
@@ -20,20 +22,24 @@ private def participation {n : ℕ} (U : Input n) (label : Fin n → String) (p 
 
 private def showResult {n : ℕ} (U : Input n) (label : Fin n → String)
     (prices : Option (Fin n → ℚ) := none) : IO Unit := do
-  let result := solve U
+  let result := solveWithHighest U
   if let some p := prices then
     IO.println s!"Given prices · {fmtPrices label p}"
     let lie := match result with
       | .cycle _ moves _ => findLie U p moves
-      | .payments _ => audit U p
+      | .payments _ _ => audit U p
     match lie with
     | none => IO.println "Honesty is optimal at these prices. Ties count."
     | some m => IO.println (explainLie U label p m)
     participation U label p
   match result with
-  | .payments p =>
+  | .payments p best =>
     IO.println s!"Honesty is possible · {fmtPrices label p}"
     participation U label p
+    if (List.finRange n).all (fun i => best i == p i) then
+      IO.println "These are also the highest truthful charges that keep every type willing to participate."
+    else
+      IO.println s!"Highest truthful charges with voluntary participation · {fmtPrices label best}"
   | .cycle i moves w =>
     let reports := moves.map fun m => label m.2
     IO.println "No prices can make every type honest."

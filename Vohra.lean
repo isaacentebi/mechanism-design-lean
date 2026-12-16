@@ -67,3 +67,5 @@ public import Vohra.DemandChecks.All
 public import Vohra.CapacityCases.All
 public import Vohra.IrregularBudget.All
 public import Vohra.ChoiceChecks.All
+public import Vohra.DomainChecks.All
+public import Vohra.Voluntary.All

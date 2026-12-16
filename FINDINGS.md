@@ -32,6 +32,7 @@ Each numbered claim, lemma, corollary or theorem gets one entry. Definition 2.2.
 ## Outside the count
 
 - On [page 29](Vohra/FlowChecks/Repeated.lean), adding one unit on each distinct arc of a closed walk can break flow conservation. Count repeated traversals.
+- On [page 62](Vohra/DomainChecks/EndpointLottery.lean), convex values alone allow the winning price to be anywhere from zero to one while losers pay zero. A jump at the endpoint defeats revenue equivalence.
 - On [page 85](Vohra/Partitions/Gap.lean), submodular valuations can give a whole allocation worth 7 and a fractional optimum of 8.
 - On [page 108](Vohra/PriceDiscovery/Page108.lean), one VCG charge is 1 where the calculation says ½.
 - On [page 121](Vohra/DiscreteCases/SecondPrice.lean), a two-bidder discrete example earns at most 10/9 by second price with a reserve. Truthful envelope charges earn 4/3.
@@ -83,8 +84,8 @@ Each numbered claim, lemma, corollary or theorem gets one entry. Definition 2.2.
 | 4.2.9 | 50 | Holds | The round-trip calculation works for any affine values, including the risk-neutral lotteries on page 50. | [RoundTrip](Vohra/IC/RoundTrip.lean) |
 | 4.2.10 | 51 | Proof | Cutting a cycle can expose new extreme points. Lean proves that even walks confined to three triangle sides suffice, including intermediate reports. | [TriangleCycles](Vohra/IC/TriangleCycles.lean) |
 | 4.2.11 | 51 | Scope | Read planes as affine sections in a domain of dimension at least two, or include degenerate triangles. Exactly two-dimensional tests alone are vacuous on a line. | [LinePrices](Vohra/IC/LinePrices.lean) · [Planes](Vohra/ContinuousValues/Planes.lean) |
-| 4.2.12 | 52 | Refuted | Every plane in a five-dimensional cube admits truthful prices. Four corner types together gain 4 under any charges because convex values can jump at the boundary. | [Planes](Vohra/Boundary/Planes.lean) · [Witness](Vohra/Boundary/Witness.lean) |
-| 4.2.13 | 53 | Refuted | Example 11 passes every line test and the decomposition inequality on the full simplex. Three reports still gain 3 in total, so no common prices work. | [Simplex](Vohra/Simplex.lean) |
+| 4.2.12 | 52 | Refuted | Every plane in a five-dimensional cube admits truthful prices. Four corner types together gain 4 under any charges because convex values can jump at the boundary. | [Planes](Vohra/Boundary/Planes.lean) · [Witness](Vohra/Boundary/Witness.lean) · [Cube](Vohra/DomainChecks/Cube.lean) |
+| 4.2.13 | 53 | Refuted | Example 11 passes every line test and the decomposition inequality on the full simplex. Three reports still gain 3 in total, so no common prices work. | [Simplex](Vohra/Simplex.lean) · [Nonlinear](Vohra/DomainChecks/Nonlinear.lean) |
 | 4.2.14 | 54 | Holds | The full nonnegative domain permits all differences by a common shift. Lean proves the affine maximum with nonnegative weights summing to one. | [Affine](Vohra/Roberts/Affine.lean) |
 | 4.2.15 | 54 | Proof | Page 59 confirms the full domain. The page 55 outline can fail to transfer exact round trips across pairs at ties. The weighted network conclusion holds. | [Affine](Vohra/Roberts/Affine.lean) · [Ties](Vohra/AffineLemmas/Ties.lean) |
 | 4.2.16 | 55 | Holds | An intermediate profile proves the strict comparison across agents. The later weak comparison at ties is a separate step. | [Comparison](Vohra/Roberts/Comparison.lean) |
@@ -104,9 +105,9 @@ Each numbered claim, lemma, corollary or theorem gets one entry. Definition 2.2.
 | 4.4.1 | 69 | Refuted | Giving the object free only at report zero passes every interior slope test with constant truthful utility. No prices make the rule truthful on the closed interval. | [Subgradient](Vohra/IC/Subgradient.lean) |
 | 4.4.2 | 70 | Scope | A truthful rule with unbounded allocations gives integrals 1 and 0 along smooth paths with the same endpoints. The preceding discussion may intend smoothness of the allocation. Boundedness on compact subsets suffices. | [Unbounded](Vohra/Contour/Unbounded.lean) · [All](Vohra/Contour/All.lean) |
 | 4.4.3 | 73 | Scope | Read the undefined ∇g as a selected type subgradient of the assigned outcome’s value. The polygon and triangle tests then hold, even with one neighborhood per point. | [ConvexValues](Vohra/IC/ConvexValues.lean) |
-| 4.5.1 | 76 | Scope | If signals are ordered by dominance across all rival profiles, incomparable signals can reverse value rankings. If the order must agree at each profile, the theorem holds. | [Crossing](Vohra/IC/Crossing.lean) · [Interdependent](Vohra/IC/Interdependent.lean) |
-| 4.5.2 | 76 | Refuted | A truthful highest-bid auction permits a strict lead to reverse as the rival raises its bid. The printed crossing condition excludes that reversal. | [Crossing](Vohra/IC/Crossing.lean) |
-| 4.5.3 | 76 | Scope | The phrase “crosses zero” leaves ties open. Raising a weak leader’s signal to a strict lead suffices. Preserving only a weak lead can let a winner lose a tie. | [Interdependent](Vohra/IC/Interdependent.lean) |
+| 4.5.1 | 76 | Scope | If signals are ordered by dominance across all rival profiles, incomparable signals can reverse value rankings. If the order must agree at each profile, the theorem holds. | [Crossing](Vohra/IC/Crossing.lean) · [Interdependent](Vohra/IC/Interdependent.lean) · [Order](Vohra/DomainChecks/Order.lean) |
+| 4.5.2 | 76 | Refuted | Both directions fail even with values strictly increasing in both signals. One efficient truthful sale fails the printed crossing test. Another pair of valuations passes it while every efficient sale admits a profitable lie. | [Crossing](Vohra/IC/Crossing.lean) · [Signals](Vohra/DomainChecks/Signals.lean) |
+| 4.5.3 | 76 | Scope | The phrase “crosses zero” leaves ties open. Raising a weak leader’s signal to a strict lead suffices. Preserving only a weak lead can let a winner lose a tie. | [Interdependent](Vohra/IC/Interdependent.lean) · [TieRules](Vohra/DomainChecks/TieRules.lean) |
 | 4.6.1 | 78 | Holds | With independent types and ordinary finite expected utilities, the expected-loss cycles characterize implementation. Reversing every arrow in (4.31) preserves the test. | [Profiles](Vohra/BayesMeasure/Profiles.lean) |
 
 ### 5 · Efficiency
