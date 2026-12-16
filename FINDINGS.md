@@ -4,7 +4,9 @@
 
 A simple example is [Lemma 5.4.6](Vohra/Ascending/Counterexample.lean). A buyer honestly reports a value of 1, wins the first good and pays 1. Reporting zero instead wins the same good for free. The auction keeps the same rule for choosing which prices rise and the same final tie choice. Both profiles satisfy the required coalition inequalities. The same example also defeats the Vickrey payment claim in 5.4.5.
 
-The central [cycle test for truthfulness](Vohra/IC/Basic.lean), [Groves payments](Vohra/Efficiency/Groves.lean), [finite Myerson auction](Vohra/Optimal/Myerson.lean), [Arrow theorem](Vohra/Arrow/Impossibility.lean) and [Afriat test](Vohra/Rationality/GARP.lean) all have checked proofs. See the [theorem guide](README.md#theorem-guide) for assumptions and the [proof notes](NOTES.md) for the repairs.
+The central [cycle test for truthfulness](Vohra/IC/Basic.lean), [Groves payments](Vohra/Efficiency/Groves.lean), [finite](Vohra/Optimal/Myerson.lean) and [continuous Myerson auctions](Vohra/ContinuousIron/Auction.lean), [Arrow theorem](Vohra/Arrow/Impossibility.lean) and [Afriat test](Vohra/Rationality/GARP.lean) all have checked proofs. See the [theorem guide](README.md#theorem-guide) for assumptions and the [proof notes](NOTES.md) for the repairs.
+
+The count excludes unnumbered claims. For example, [page 59](Vohra/PublicGoods/All.lean) extends Roberts’s theorem to public goods. With two people and two goods, a rule can make truth best and use all four outcomes even though no fixed weighted sum of values plus outcome constants can explain the choices. This uses weak monotonicity and ties. The [unrestricted theorem](Vohra/Roberts/Affine.lean) survives.
 
 ## How to read the counts
 

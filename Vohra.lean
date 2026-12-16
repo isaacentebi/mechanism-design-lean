@@ -69,3 +69,10 @@ public import Vohra.IrregularBudget.All
 public import Vohra.ChoiceChecks.All
 public import Vohra.DomainChecks.All
 public import Vohra.Voluntary.All
+public import Vohra.GraphChecks.All
+public import Vohra.MonotoneFit.All
+public import Vohra.PoolEquality.All
+public import Vohra.ScoreVariation.All
+public import Vohra.ContinuousIron.All
+public import Vohra.GridScores.All
+public import Vohra.PublicGoods.All
