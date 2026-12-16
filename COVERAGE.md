@@ -19,7 +19,7 @@ Definition 2.2.7 specifies the decisions used in 2.2.8. The three observations i
 
 | Example | What has been checked |
 |---|---|
-| 1 | Open |
+| 1 | [Independent unit-interval values and the three-action contest](Vohra/FirstExample.lean) |
 | 2 | [Unit flows and worker-job bijections](Vohra/Network/Assignment.lean) |
 | 3 | [Compounded returns and minimum-cost routes](Vohra/Network/Returns.lean) |
 | 4 | [Unit demand on the nonconvex type domain](Vohra/TypeExamples/UnitDemand.lean) |

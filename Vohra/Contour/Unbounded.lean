@@ -1,0 +1,181 @@
+module
+
+public import Vohra.Contour.Riemann
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
+
+/-! A compact convex counterexample to the unrestricted smooth claim.
+At type (x,y) the menu indexed by q gives payoff 2xq − (1−y)q².
+Truth chooses its maximum. Along (r,1−r²) this maximum jumps from
+zero to one, although the pairing with velocity is identically zero. -/
+
+namespace Vohra.Contour.Unbounded
+open IC IC.Geometry Set MeasureTheory
+open scoped ContDiff
+noncomputable section
+
+abbrev Vec := Fin 2 → ℝ
+
+def domain : Set Vec := Icc 0 1 ∩ {t | t 0 ^ 2 + t 1 ≤ 1}
+
+def quantity (t : Vec) : ℝ := t 0 / (1 - t 1)
+def allocation (t : Vec) : Vec := ![2 * quantity t, quantity t ^ 2]
+def price (t : Vec) : ℝ := quantity t ^ 2
+
+def curve (r : ℝ) : Vec := ![r, 1 - r ^ 2]
+def chord := line (curve 0) (curve 1)
+
+theorem compact : IsCompact domain :=
+  isCompact_Icc.inter_right (isClosed_le (by fun_prop) continuous_const)
+
+theorem convex : Convex ℝ domain := by
+  apply (convex_Icc 0 1).inter
+  intro s hs t ht a b ha hb e
+  simp only [mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at *
+  calc
+    _ ≤ a * (s 0 ^ 2 + s 1) + b * (t 0 ^ 2 + t 1) := by
+      linarith only [mul_nonneg (mul_nonneg ha hb) (sq_nonneg (s 0 - t 0)),
+        congrArg (fun z => z * (a * s 0 ^ 2 + b * t 0 ^ 2)) e]
+    _ ≤ 1 := by linarith [mul_le_mul_of_nonneg_left hs ha, mul_le_mul_of_nonneg_left ht hb]
+
+theorem nonnegative (t : Vec) (ht : t ∈ domain) : 0 ≤ allocation t := by
+  have hq : 0 ≤ quantity t := div_nonneg (ht.1.1 0) (sub_nonneg.mpr (ht.1.2 1))
+  intro i
+  fin_cases i
+  · exact mul_nonneg (by norm_num) hq
+  · exact sq_nonneg _
+
+theorem truthful : Obeys domain dot allocation price := by
+  intro t ht s _
+  have hy : 0 ≤ 1 - t 1 := sub_nonneg.mpr (ht.1.2 1)
+  have ex : t 0 = (1 - t 1) * quantity t := by
+    rcases hy.eq_or_lt with h | h
+    · have h0 : t 0 = 0 := by nlinarith [show t 0 ^ 2 + t 1 ≤ 1 from ht.2]
+      rw [← h, zero_mul, h0]
+    · exact (mul_div_cancel₀ _ h.ne').symm
+  simp only [dot, Matrix.vec2_dotProduct, allocation, price, Matrix.cons_val_zero, Matrix.cons_val_one]
+  linarith only [mul_nonneg hy (sq_nonneg (quantity t - quantity s)),
+    congrArg (fun z => z * (quantity t - quantity s)) ex]
+
+theorem curve_smooth : ContDiff ℝ ∞ curve := by
+  apply contDiff_pi.mpr
+  intro i
+  fin_cases i <;> simp [curve] <;> fun_prop
+
+theorem curve_mem : MapsTo curve (Icc (0 : ℝ) 1) domain := by
+  intro r hr
+  have sq : r ^ 2 ≤ 1 := by nlinarith [hr.1, hr.2]
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · intro i
+    fin_cases i
+    · exact hr.1
+    · exact sub_nonneg.mpr sq
+  · intro i
+    fin_cases i
+    · exact hr.2
+    · exact sub_le_self _ (sq_nonneg _)
+  · simp [curve]
+
+theorem rent_start : rent dot allocation price (curve 0) = 0 := by
+  norm_num [rent, dot, allocation, price, quantity, curve]
+
+theorem rent_after {r : ℝ} (hr : r ≠ 0) : rent dot allocation price (curve r) = 1 := by
+  simp [rent, dot, allocation, price, quantity, curve]
+  field_simp
+  ring
+
+/-- On this compact convex set of two-dimensional types, truthful utility
+jumps at the top of the parabola despite quasilinear dot-product preferences. -/
+theorem discontinuous : ¬ ContinuousOn (rent dot allocation price) domain := by
+  intro hu
+  have e : EqOn (rent dot allocation price ∘ curve) (fun _ => 1) (Ioo (0 : ℝ) 1) :=
+    fun _ hr => rent_after hr.1.ne'
+  have k := e.of_subset_closure (hu.comp curve_smooth.continuous.continuousOn curve_mem)
+    continuousOn_const Ioo_subset_Icc_self (by rw [closure_Ioo zero_ne_one])
+  have z : rent dot allocation price (curve 0) = 1 := k (left_mem_Icc.mpr zero_le_one)
+  linarith [rent_start]
+
+theorem curve_density : density allocation curve = fun _ => 0 := by
+  funext r
+  have d : HasDerivAt curve ![1, -(2 * r)] r := by
+    apply hasDerivAt_pi.mpr
+    intro i
+    fin_cases i
+    · exact hasDerivAt_id' r
+    · simpa [curve] using (((hasDerivAt_id' r).pow 2).const_sub 1)
+  rw [density, d.deriv]
+  by_cases e : r = 0
+  · simp [e, allocation, curve, quantity]
+  · simp [allocation, curve, quantity]
+    field_simp
+    ring
+
+/-- Between (0,1) and (1,0) both smooth paths have integrable velocity
+pairings, with integral one on the chord and zero on the parabola. -/
+theorem path_values :
+    IntervalIntegrable (density allocation chord) volume 0 1 ∧
+    IntervalIntegrable (density allocation curve) volume 0 1 ∧
+    lineIntegral allocation chord = 1 ∧ lineIntegral allocation curve = 0 := by
+  have a := curve_mem (left_mem_Icc.mpr zero_le_one)
+  have b := curve_mem (right_mem_Icc.mpr zero_le_one)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [chord, density_line]
+    apply MonotoneOn.intervalIntegrable
+    rw [uIcc_of_le zero_le_one]
+    exact truthful.pairwise.monotone convex (dot_affine _) a b
+  · rw [curve_density]
+    exact intervalIntegrable_const
+  · rw [chord, lineIntegral_line, truthful.envelope convex (dot_affine _) a b,
+      rent_start, rent_after one_ne_zero, sub_zero]
+  · simp [lineIntegral, curve_density]
+
+theorem chord_density {r : ℝ} (hr : r ≠ 0) : density allocation chord r = 1 := by
+  rw [chord, density_line]
+  norm_num [direction, line, dot, quantity, allocation, curve, hr]
+
+/-- The two unequal integrals in this truthful example exist even as
+ordinary tagged Riemann integrals on the unit interval. -/
+theorem riemann_values :
+    HasRiemannIntegral (density allocation chord) 1 ∧
+    HasRiemannIntegral (density allocation curve) 0 := by
+  obtain ⟨il, ic, vl, vc⟩ := path_values
+  constructor
+  · rw [← vl]
+    apply hasRiemannIntegral_of_ae_continuous il
+    · refine ⟨1, fun r _ => ?_⟩
+      by_cases hr : r = 0
+      · simp [hr, chord, density_line, direction, dot, quantity, allocation, curve]
+      · simp [chord_density hr]
+    · filter_upwards [volume.ae_ne (0 : ℝ)] with r hr _
+      apply (continuousAt_const (y := (1 : ℝ))).congr
+      filter_upwards [eventually_ne_nhds hr] with t ht
+      exact (chord_density ht).symm
+  · rw [← vc]
+    apply hasRiemannIntegral_of_ae_continuous ic
+    · exact ⟨0, by simp [curve_density]⟩
+    · rw [curve_density]
+      exact Filter.Eventually.of_forall fun _ _ => continuousAt_const
+
+/-- On a compact convex set of nonnegative two-dimensional types, unbounded
+nonnegative allocations can be truthfully priced and pass every two-cycle
+while two smooth paths with the same endpoints have different integrals. -/
+theorem counterexample :
+    IsCompact domain ∧ Convex ℝ domain ∧ (∀ t ∈ domain, 0 ≤ allocation t) ∧
+    ¬ BoundedOnCompacts domain allocation ∧ Implementable (restricted domain dot allocation) ∧
+    Pairwise domain dot allocation ∧ ¬ Independent domain allocation (ContDiff ℝ ∞) := by
+  have fail : ¬ Independent domain allocation (ContDiff ℝ ∞) := by
+    intro hi
+    have hc : MapsTo chord (Icc (0 : ℝ) 1) domain :=
+      fun _ hr => line_mem convex (curve_mem (left_mem_Icc.mpr zero_le_one))
+        (curve_mem (right_mem_Icc.mpr zero_le_one)) hr
+    have e := hi.2 chord curve (by unfold chord line; fun_prop) curve_smooth hc curve_mem
+      (by simp [chord]) (by simp [chord])
+    linarith [path_values.2.2.1, path_values.2.2.2]
+  have hi := implements_iff.mpr ⟨price, truthful⟩
+  exact ⟨compact, convex, nonnegative, fun h => fail (((smooth_iff convex h).mp hi).2),
+    hi, truthful.pairwise, fail⟩
+
+end
+end Vohra.Contour.Unbounded

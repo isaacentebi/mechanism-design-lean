@@ -28,9 +28,12 @@ public import Vohra.Arrow.TopPair
 public import Vohra.Arrow.Constraints
 public import Vohra.Arrow.Majority
 public import Vohra.Revelation
+public import Vohra.FirstExample
 public import Vohra.Rationality.Counterexamples
 public import Vohra.Capacity.All
 public import Vohra.TypeExamples.All
 public import Vohra.Correlated.All
 public import Vohra.AffineLemmas.All
 public import Vohra.FlowChecks.All
+public import Vohra.Exchange.All
+public import Vohra.Contour.All
