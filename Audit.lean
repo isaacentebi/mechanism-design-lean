@@ -1,4 +1,5 @@
 import Vohra
+import Lean.Util.CollectAxioms
 
 open Vohra
 
@@ -29,6 +30,14 @@ open Vohra
 #print axioms IC.normalize_IR
 #print axioms IC.revenue_types
 #print axioms IC.revenue_equivalence
+#print axioms IC.all_revenue_iff
+#print axioms IC.SplitExamples.pointwise_gap
+#print axioms IC.SplitExamples.fixed_rule
+#print axioms IC.Rationing.exact_demand
+#print axioms IC.Rationing.unique
+#print axioms IC.Rationing.rationing
+#print axioms IC.Rationing.three_cases
+#print axioms IC.Rationing.proportional_rule
 #print axioms IC.two_connected
 #print axioms IC.connected_revenue
 #print axioms IC.interval_unique
@@ -102,3 +111,19 @@ open Vohra
 #print axioms Rationality.demand_iff
 #print axioms Rationality.common_budget_iff
 #print axioms Rationality.Diagnostics.different_spending
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let mut total : Nat := 0
+  let mut modules : Nat := 0
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    if (`Vohra).isPrefixOf mod then
+      modules := modules + 1
+      for name in data.constNames do
+        let deps ← collectAxioms name
+        for ax in deps do
+          unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
+            throwError "{name} uses {ax}"
+        total := total + 1
+  logInfo m!"Checked {total} declarations in {modules} Vohra modules."
