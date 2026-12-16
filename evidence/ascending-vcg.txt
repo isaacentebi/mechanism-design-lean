@@ -1,0 +1,7 @@
+4 agents · 16 report profiles · 25 feasible outcomes
+Honesty passes. No unilateral misreport improves payoff.
+Participation passes. Every truthful payoff is at least zero.
+Efficiency passes. Total value is maximal at every profile.
+Highest truthful and voluntary charges for this allocation
+  All profiles · buyer0 pays 0, buyer1 pays 1, buyer2 pays 0, buyer3 pays 0
+These are also the VCG charges.

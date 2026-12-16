@@ -27,7 +27,7 @@ Definition 2.2.7 specifies the decisions used in 2.2.8. The three observations i
 | 6 | [Convex values on the unit interval](Vohra/TypeExamples/Cycles.lean) |
 | 7–8 | [Limits of Roberts’s theorem](Vohra/Roberts/Examples.lean) |
 | 9 | [Full interval and both price bounds](Vohra/TypeExamples/Jump.lean) and [checker run](evidence/examples.txt) |
-| 10 | [Demand and nonunique payments](Vohra/IC/Rationing.lean) |
+| 10 | [Full demand rule and nonunique payments](Vohra/FullRationing/Dictator.lean) |
 | 11 | [Whole simplex](Vohra/Simplex.lean) and [checker run](evidence/examples.txt) |
 | 12 | [Path independence without incentives](Vohra/TypeExamples/Parabola.lean) |
 | 13 | [Interim and contingent charges](Vohra/Correlated/Example13.lean) |

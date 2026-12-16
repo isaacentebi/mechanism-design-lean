@@ -76,3 +76,11 @@ public import Vohra.ScoreVariation.All
 public import Vohra.ContinuousIron.All
 public import Vohra.GridScores.All
 public import Vohra.PublicGoods.All
+public import Vohra.Profiles.All
+public import Vohra.ProfilePrices.All
+public import Vohra.ProfileWelfare.All
+public import Vohra.ProfileFour.All
+public import Vohra.ProfileCheck.All
+public import Vohra.BinaryMenu.All
+public import Vohra.FullRationing.All
+public import Vohra.ProfileIndex.All

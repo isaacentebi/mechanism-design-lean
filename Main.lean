@@ -2,8 +2,12 @@ module
 
 public import Vohra.Examples
 public import Vohra.Voluntary.Answer
+public import Vohra.Profiles.All
+public import Vohra.ProfileIndex.All
 meta import Vohra.Examples
 meta import Vohra.Voluntary.Answer
+meta import Vohra.Profiles.All
+meta import Vohra.ProfileIndex.All
 
 open Vohra IC Checker Examples
 
@@ -96,8 +100,130 @@ private def fileDemo (file : String) (prices : List String) : IO Unit := do
     else fun i => s!"#{i.val + 1}({label i})"
   showResult (table v g) labels p
 
+namespace FullMarket
+open Vohra.Profiles
+
+private structure Names (m n k : ℕ) where
+  agents : Fin m → String
+  types : Fin n → String
+  outcomes : Fin k → String
+
+variable {m n k : ℕ}
+
+private def profileText (names : Names m n k) (r : Profile m n) : String :=
+  "(" ++ String.intercalate ", " (List.ofFn fun i => s!"{names.agents i}={names.types (r i)}") ++ ")"
+
+private def describeLie (names : Names m n k) (M : Market m n k) (p : Charges m n)
+    (i : Fin m) (r : Profile m n) (s : Fin n) : IO Unit := do
+  let u := payoff M p i r (r i)
+  let v := payoff M p i r s
+  let q := Function.update r i s
+  IO.println s!"At {profileText names r}, {names.agents i} gains {v - u} by reporting {names.types s} instead of {names.types (r i)}."
+  IO.println s!"  Honest · {names.outcomes (M.give r)}, charge {p i r}, payoff {u}"
+  IO.println s!"  Lie    · {names.outcomes (M.give q)}, charge {p i q}, payoff {v}"
+
+private def showSchedule (names : Names m n k) (p : Charges m n) : IO Unit := do
+  let rows := (profiles m n).map fun r => (r, fmtPrices names.agents (fun i => p i r))
+  if let (r,s) :: tail := rows then
+    if tail.all (fun e => e.2 == s) then
+      IO.println s!"  All profiles · {s}"
+    else
+      for (r,s) in (r,s) :: tail do
+        IO.println s!"  {profileText names r} · {s}"
+
+private def showGrade (names : Names m n k) (M : Market m n k) (p : Charges m n) : IO Unit := do
+  let result := grade M p
+  IO.println s!"{m} agents · {n ^ m} report profiles · {k} feasible outcomes"
+  match result.lie with
+  | none => IO.println "Honesty passes. No unilateral misreport improves payoff."
+  | some (i,r,s) =>
+    IO.println "Honesty fails at the supplied charges."
+    describeLie names M p i r s
+  match result.exit with
+  | none => IO.println "Participation passes. Every truthful payoff is at least zero."
+  | some (i,r) =>
+    let u := payoff M p i r (r i)
+    IO.println s!"Participation fails. At {profileText names r}, {names.agents i} gets {u} and gains {-u} by opting out for zero."
+  match result.improvement with
+  | none => IO.println "Efficiency passes. Total value is maximal at every profile."
+  | some (r,a) =>
+    let old := M.give r
+    IO.println s!"Efficiency fails. At {profileText names r}, {names.outcomes old} gives total value {total M r old}. Switching to {names.outcomes a} gives {total M r a}."
+  match obstruction M with
+  | some (i,r,t,moves,w) =>
+    let labels := names.types t :: (moves.map fun b => names.types b.2)
+    IO.println "No charges can make this allocation truthful."
+    IO.println s!"Cycle for {names.agents i} starting at {profileText names r} · {String.intercalate " → " labels}"
+    IO.println s!"Cycle cost {w}. The gains add to {-w} at any prices."
+    if let some (a,b) := findLie (M.input i r) (schedule p i r) moves then
+      IO.println "A profitable lie on this cycle at the supplied charges"
+      describeLie names M p i (Function.update r i a) b
+  | none =>
+    IO.println "Highest truthful and voluntary charges for this allocation"
+    showSchedule names (highest M)
+    if result.improvement.isNone then
+      if (cases m n).all (fun (i,r) => highest M i r == pivot M i r) then
+        IO.println "These are also the VCG charges."
+      else
+        IO.println "VCG charges for this allocation"
+        showSchedule names (pivot M)
+        if let some (i,r) := refusal M (pivot M) then
+          IO.println s!"At {profileText names r}, {names.agents i} would prefer to opt out under VCG."
+
+private def header (label : String) (line : List String) : IO (Array String) := do
+  let key :: names := line | throw (IO.userError s!"Expected {label}.")
+  unless key == label && !names.isEmpty do
+    throw (IO.userError s!"Expected {label} followed by names.")
+  unless names.Nodup do throw (IO.userError s!"Please distinguish repeated names in {label}.")
+  return names.toArray
+
+private def run (file : String) : IO Unit := do
+  let raw ← IO.FS.readFile file
+  let lines := (raw.splitOn "\n").map fun s =>
+    (s.splitToList Char.isWhitespace).filter (· != "")
+  let a :: b :: c :: rows := lines.filter (!·.isEmpty)
+    | throw (IO.userError "Give headers for agents, types and outcomes.")
+  let agents ← header "agents" a
+  let types ← header "types" b
+  let outcomes ← header "outcomes" c
+  let names : Names agents.size types.size outcomes.size :=
+    ⟨fun i => agents[i.val], fun i => types[i.val], fun i => outcomes[i.val]⟩
+  let mut entries : Std.HashMap (List String) (List String) := {}
+  for row in rows do
+    let size ← match row with
+      | "value" :: _ => pure 3
+      | "rule" :: _ => pure (agents.size + 1)
+      | _ => throw (IO.userError "Each row must begin with value or rule.")
+    let key := row.take size
+    if entries.contains key then
+      throw (IO.userError s!"Duplicate row '{String.intercalate " " key}'.")
+    entries := entries.insert key (row.drop size)
+  let getRow (key : List String) : IO (List String) := do
+    let some r := entries.get? key
+      | throw (IO.userError s!"Missing row '{String.intercalate " " key}'.")
+    return r
+  let values ← Vector.ofFnM (n := agents.size) fun i =>
+    Vector.ofFnM (n := types.size) fun t => do
+      numbers outcomes.size (← getRow ["value", names.agents i, names.types t])
+  let rules ← Vector.ofFnM (n := types.size ^ agents.size) fun j => do
+    let r : Profile agents.size types.size := decode j
+    let key := "rule" :: List.ofFn (fun i => names.types (r i))
+    let option :: charges ← getRow key
+      | throw (IO.userError "Give the assigned outcome and each agent's charge.")
+    let some z := outcomes.finIdxOf? option
+      | throw (IO.userError s!"Unknown outcome '{option}'.")
+    return (z, ← numbers agents.size charges)
+  if entries.size != agents.size * types.size + types.size ^ agents.size then
+    throw (IO.userError "Extra row with an unrecognized agent or report.")
+  let M : Market agents.size types.size outcomes.size :=
+    ⟨fun i t => values[i.val][t.val], fun r => rules[(encode r).val].1⟩
+  showGrade names M fun i r => rules[(encode r).val].2 i
+
+end FullMarket
+
 public def main (args : List String) : IO Unit :=
   match args with
   | [] => examples
-  | ["--help"] => IO.println "checkIC [table.txt [price ...]]\nFirst line lists outcomes. Each row gives type, assigned outcome and one value per outcome. Use integers or fractions."
+  | ["--profiles", file] => FullMarket.run file
+  | ["--help"] => IO.println "checkIC [table.txt [price ...]]\ncheckIC --profiles market.txt\nFirst line lists outcomes. Each row gives type, assigned outcome and one value per outcome. Use integers or fractions."
   | file :: prices => fileDemo file prices
