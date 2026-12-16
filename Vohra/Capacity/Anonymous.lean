@@ -51,7 +51,14 @@ theorem expected_common (law : Common F f) (h : Anonymous x) (i : I) :
   intro j _
   rw [law j, same_interim law h j i]
 
-/-- 6.5.11 in the anonymous i.i.d. model. With positive joint masses, weakly increasing conditional virtual values, nonnegative divisible supply, no capacity inflation and outside option zero, the anonymous descending rule and its anonymous charges attain the unrestricted revenue bound. -/
+/-- For finitely many independent bidders with a common full-support law on finite grids of
+private integer unit values and capacities starting at 1, risk-neutral quasilinear payoffs up to
+capacity and no overstating capacity, if conditional virtual values never fall in either
+coordinate, allocating nonnegative divisible supply by descending nonnegative scores with envelope
+charges and ties settled by higher value, higher capacity then equal shares is anonymous,
+dominant-strategy truthful, ex-post voluntary and revenue-maximizing even against feasible rules
+facing only adjacent downward checks on both coordinates and interim participation at zero for
+type (1, 1) (6.5.11). -/
 theorem iid_optimal (law : Common F f) (hq : 0 ≤ Q) (h : Monotone (score f)) :
     let a := allocate (I := I) Q (fun _ => score f)
     Anonymous a ∧ Anonymous (charges a) ∧ Optimum F Q a (charges a) ∧

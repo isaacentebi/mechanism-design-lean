@@ -34,8 +34,9 @@ private theorem one_ordered (pos : ∀ t, 0 < f t) (total : ∑ t, f t = 1) (a :
   rw [and_comm]
   exact and_congr_right fun m => by rw [tails_iff (fun i => (pos i).le) total m]
 
-/-- With one bidder of value one or two equally likely, withholding at the zero virtual value is
-optimal but leaves the corresponding tail constraint slack. -/
+/-- For one bidder equally likely to value one object at 1 or 2, selling only at 2 maximizes
+expected virtual surplus over nondecreasing winning probabilities in [0,1] but leaves the upper-tail
+bound starting at the low type’s zero virtual value slack. -/
 theorem zero_score_slack :
     let f : Fin 2 → ℝ := fun _ => 1/2
     let v : Fin 2 → ℝ := fun t => if t = 0 then 1 else 2
@@ -71,8 +72,9 @@ theorem zero_score_slack :
     rw [all, outside, compl_univ]
     norm_num [mass, Fin.sum_univ_two, f, a]
 
-/-- With one bidder and three positive masses, deleting monotonicity raises the best virtual payoff
-from one to eleven tenths by allocating at the low and high types alone. -/
+/-- For one bidder valuing one object at 1, 2 or 3 with probabilities 3/4, 1/20 and 1/5
+respectively, allowing winning probabilities in [0,1] to fall with value raises maximum expected
+virtual surplus from 1 to 11/10 by selling only at 1 and 3. -/
 theorem irregular_relaxation_gap :
     let f : Fin 3 → ℝ := fun t => if t = 0 then 3/4 else if t = 1 then 1/20 else 1/5
     let v : Fin 3 → ℝ := fun t => (t.val : ℝ) + 1

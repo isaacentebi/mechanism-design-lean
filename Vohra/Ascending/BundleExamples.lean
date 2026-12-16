@@ -91,9 +91,10 @@ private theorem stopped : Halt give values (bids 3 3) (some false) := by
     rw [← d] at pos
     norm_num [values, bids] at pos
 
-/-- With integral monotone normalized values one and two, a constant
-increment of three permits two legal parallel rounds ending in a strictly
-inefficient allocation to the lower bidder. -/
+/-- With two buyers valuing one good at one and two and nothing at zero, if each bids for a best
+choice by value minus price and the seller maximizes receipts, starting personalized prices at
+zero and raising all unmatched bids with positive surplus by three can end after two rounds with
+the good going to the lower bidder. -/
 theorem oversized :
     Normal false values ∧ Integral values ∧ (∀ i, Monotone (values i)) ∧
     Trace give values Parallel (fixed 3) 0 2 (bids 3 3) ∧ Halt give values (bids 3 3) (some false) ∧
@@ -145,8 +146,10 @@ private theorem alive_step (p : {p // Alive p}) :
   unfold raise δ
   split <;> linarith [gap i]
 
-/-- With two unit bidders for a single item, strictly positive but
-variable increments can keep both bidders active and in conflict forever. -/
+/-- With two buyers each valuing one good at one and nothing at zero, if each bids for a best
+choice by value minus price and the seller maximizes receipts, starting personalized prices at
+zero and raising all unmatched bids with positive surplus by varying positive amounts can keep
+both buyers competing forever. -/
 theorem never_stops :
     Normal false tied ∧ Integral tied ∧
     ∃ (p : ℕ → Auction) (δ : ℕ → ℝ), p 0 = 0 ∧

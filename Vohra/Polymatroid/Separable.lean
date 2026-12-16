@@ -21,9 +21,10 @@ private theorem separable_concave (hc : ∀ i, ConcaveOn ℝ Set.univ (u i)) :
   exact sum_le_sum fun i _ =>
     (hc i).2 (Set.mem_univ (x i)) (Set.mem_univ (y i)) ha hb one
 
-/-- For continuous concave coordinate utilities on the reals, a feasible vector is optimal precisely
-when prices support each coordinate separately and the greedy maximum at those prices equals its
-price-weighted total. -/
+/-- For finitely many nonnegative quantities whose subset sums are bounded by a nondecreasing
+submodular rank zero on the empty set, a feasible vector maximizes the sum of separate continuous
+concave returns on the real line exactly when some prices make each quantity maximize return minus
+cost over all real quantities and the vector’s total cost match the greedy maximum at those prices. -/
 theorem separable_greedy_iff (h : IsRank g) (hc : ∀ i, ConcaveOn ℝ Set.univ (u i))
     (ct : ∀ i, Continuous (u i)) {x : E → ℝ} (hx : x ∈ poly g) :
     (∀ y ∈ poly g, totalUtility u y ≤ totalUtility u x) ↔

@@ -86,7 +86,10 @@ theorem derivative_support (h : ConvexOn ℝ S u) {s : K → ℝ} (hs : s ∈ S)
     linarith
   linarith
 
-/-- Equation 6.37. With dot-product values and pointwise truth on a finite-dimensional convex type set, the derivative equals the assigned vector and determines the payment almost everywhere, without assuming allocation continuity. -/
+/-- On a convex finite-dimensional set of private types with payoff equal to the dot product of
+type and bundle minus price, honesty for every type against every report implies that for Lebesgue
+almost every type the utility gradient equals the assigned bundle and the price equals the type’s
+dot product with that gradient minus utility (6.37). -/
 theorem gradient_ae (hS : Convex ℝ S) (h : Obeys S dot g p) :
     ∀ᵐ s ∂volume.restrict S, HasFDerivAt (rent dot g p) (differential (g s)) s ∧
       p s = fderiv ℝ (rent dot g p) s s - rent dot g p s := by

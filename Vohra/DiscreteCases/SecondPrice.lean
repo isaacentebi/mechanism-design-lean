@@ -42,9 +42,9 @@ theorem second_rule :
   cases h : r i <;> cases k : r (!i) <;>
     norm_num [second, lottery, rule, value, vector, h, k]
 
-/-- With two bidders valued 1 or 2, the fair highest-bid lottery with second
-price and reserve 1 is feasible, truthful in dominant strategies and
-individually rational at every profile. -/
+/-- For two risk-neutral bidders with private values 1 or 2 and payoffs equal to value minus
+payment, selling one object to the highest report with equal tie chances at the second price with
+reserve 1 makes honesty and participation at zero optimal at every profile. -/
 theorem second_valid :
     Feasible (lottery (1/2)) ∧ Dominant value (lottery (1/2)) second ∧
       ExPostIR value (lottery (1/2)) second := by
@@ -77,10 +77,10 @@ theorem third_interim (i : Bool) :
   refine ⟨?_, ?_, ?_⟩ <;> funext t <;> cases t <;>
     norm_num [lottery, bill, interim_rule, third, vector]
 
-/-- For two independent bidders with values 1 and 2 and high probability one
-third, the optimal discrete envelope earns 4/3 against the entire Bayesian
-truthful, interim voluntary class, while second price with reserve 1 earns
-only 10/9 for the same allocation. -/
+/-- When two risk-neutral bidders independently value one object at 1 or 2 with probability 1/3 of 2
+and receive value minus payment, awarding it to the highest report with equal tie chances earns 10/9
+at the second price with reserve 1 and 4/3 with discrete envelope charges, the maximum among
+Bayesian truthful lotteries with unrestricted charges and interim participation at zero. -/
 theorem second_price_gap :
     OptimalAuction third value (lottery (1/2)) (bill (1/2)) ∧
     third.expected second = 10/9 ∧ third.expected (bill (1/2)) = 4/3 ∧
@@ -130,9 +130,9 @@ theorem reserved_revenue (c : ℝ) :
     ring
   norm_num [Fintype.sum_bool, third, vector, value, lo, hi]
 
-/-- With two independent values 1 or 2 and high probability one third,
-even the best fixed reserve in a second-price auction earns at most 10/9,
-strictly below the optimal discrete envelope's 4/3. -/
+/-- When two bidders independently value one object at 1 or 2 with probability 1/3 of 2, no fixed
+reserve in a second-price auction with fair ties earns more than the 10/9 earned at reserve 1, below
+the 4/3 from discrete envelope charges for the highest-report lottery. -/
 theorem every_reserve_loses (c : ℝ) :
     third.expected (reserved c) ≤ third.expected second ∧
     third.expected (reserved c) < third.expected (bill (1/2)) := by

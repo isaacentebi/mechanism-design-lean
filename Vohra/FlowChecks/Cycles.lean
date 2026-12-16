@@ -15,7 +15,8 @@ variable {V : Type} [DecidableEq V] {s t : V}
 def arcIndicator (p : Route s t) : Flow V :=
   fun i j => if 0 < incidence p i j then 1 else 0
 
-/-- A finite directed walk uses no arc leaving a vertex that never appears before its last position. -/
+/-- If a vertex never occurs before the final position of a finite directed walk, the walk
+traverses no arc leaving that vertex. -/
 theorem no_departure (p : Route s t) (i j : V) (hi : i ∉ p.vertices.dropLast) :
     incidence p i j = 0 := by
   induction p with
@@ -25,7 +26,8 @@ theorem no_departure (p : Route s t) (i j : V) (hi : i ∉ p.vertices.dropLast) 
     have hia : i ≠ a := by rintro rfl; exact h p.end_mem_vertices
     simp [ih (fun hm => h (List.dropLast_subset _ hm)), pulse, hia]
 
-/-- On a finite walk whose vertices before the last are distinct, recording whether each arc is used gives its exact traversal count. -/
+/-- If all vertices before the last in a finite directed walk are distinct, recording one
+for each arc used and zero for each unused arc gives the exact traversal counts. -/
 theorem indicator_eq_incidence (p : Route s t) (hn : p.vertices.dropLast.Nodup) :
     arcIndicator p = incidence p := by
   funext i j
@@ -48,7 +50,10 @@ theorem indicator_eq_incidence (p : Route s t) (hn : p.vertices.dropLast.Nodup) 
 
 variable [Fintype V] {x lo hi : Flow V} {b : V → ℝ}
 
-/-- In a finite network with real arc bounds, adding any real multiple of a simple cycle's arc indicator to a feasible flow preserves feasibility whenever the new flow stays within the bounds. -/
+/-- For a real flow satisfying all vertex balances and finite arc bounds in a finite
+directed network, adding the same real amount once to each arc of a closed walk with
+distinct vertices before its final return preserves feasibility whenever all updated flows
+respect the bounds. -/
 theorem add_indicator_cycle (hx : Feasible x b lo hi) (p : Route s s)
     (hn : p.vertices.dropLast.Nodup) (c : ℝ) (hl : lo ≤ x + c • arcIndicator p)
     (hu : x + c • arcIndicator p ≤ hi) : Feasible (x + c • arcIndicator p) b lo hi := by

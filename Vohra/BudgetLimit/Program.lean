@@ -54,9 +54,9 @@ theorem top_eq (p : LR F n b r c A) : top A = b := by
     (Vohra.Continuous.integrable_mono zero_le_one p.mono) p.low p.le p.high p.zero, eq]
   linarith only [p.budget]
 
-/-- Every nonnegative monotone LR schedule that withholds below its
-reserve, pools at and above the upper cutoff and obeys the displayed
-budget equality and tail constraints also meets the full interim bounds. -/
+/-- For finitely many independent draws from one density on [0,1] and cutoffs 0 ≤ r ≤ c ≤ 1,
+nonnegative nondecreasing chances that vanish below r, stay constant from c and exhaust the budget
+at the top meet every one-item supply bound if they meet the upper-tail bounds from r onward. -/
 theorem feasible (p : LR F n b r c A) : Feasible F n b A := by
   refine ⟨p.nn,p.mono,p.top_eq.le,?_⟩
   intro s hs
@@ -83,9 +83,10 @@ theorem feasible (p : LR F n b r c A) : Feasible F n b A := by
   exact (p.tails r (left_mem_Icc.mpr rm.2)).trans (sub_le_sub_left
     (pow_le_pow_left₀ (cdf_bounds F hs).1 cdf n) 1)
 
-/-- For a regular unit-interval law and any feasible LR cutoffs and
-schedule, the objective printed on page 139 equals virtual revenue
-per bidder on the entire interval. -/
+/-- For finitely many independent draws from one continuous strictly positive density on [0,1] with
+strictly increasing virtual values and cutoffs 0 ≤ r ≤ c ≤ 1, the LR objective equals expected
+virtual surplus per bidder for nonnegative nondecreasing chances that vanish below r, stay constant
+from c, exhaust the budget at the top and meet every one-item upper-tail bound from r onward. -/
 theorem revenue_eq (p : LR F n b r c A) (h : Regular F) :
     revenue F A = objective F r c A := by
   have m : c ∈ unit := ⟨p.low.trans p.le,p.high⟩

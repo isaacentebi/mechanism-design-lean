@@ -14,9 +14,10 @@ namespace Vohra.DomainChecks.Signals
 open IC IC.Interdependent Function Set
 noncomputable section
 
-/-- Under the pointwise reading of 4.5.1 on a nonempty partial order, if every
-fixed rival profile makes strict signal order equivalent to strict marginal
-value order, ex-post implementation is equivalent to own-quantity monotonicity. -/
+/-- For any number of quasilinear agents with a common nonempty partially ordered signal set and
+values linear in own quantity, if strict signal and marginal value rankings agree for each agent at
+each fixed profile of other signals, real charges make truth optimal ex post exactly when each
+agent’s quantity never falls as their own signal rises with all others fixed. -/
 theorem pointwise_order {I S : Type} [DecidableEq I] [PartialOrder S] [Nonempty S]
     (v : Marginal I S) (q : (I → S) → I → ℝ)
     (h : ∀ i r s t, s < t ↔ v i (update r i s) < v i (update r i t)) :
@@ -51,9 +52,10 @@ theorem ordered {I : Type} [DecidableEq I] {v : Marginal I S} (h : allIncreasing
 
 def inter : Marginal Bool S := fun i r => (r i).val + (r false).val + (r true).val
 
-/-- With two nonnegative values strictly increasing in both signals, the
-highest-value sale with priority to bidder one can be ex-post truthful even
-though the printed crossing test of Theorem 4.5.2 fails. -/
+/-- For two quasilinear bidders with signals s and t in [0,1], winning values 2s + t and s + 2t and
+losing value zero, giving one object to the higher-valued bidder with ties going to bidder one
+admits ex-post truthful prices even though bidder one’s strict lead can reverse when neither signal
+falls. -/
 theorem crossing_not_necessary :
     (∀ i r, 0 ≤ inter i r) ∧ allIncreasing inter ∧ Highest inter (priority inter) ∧
     (∃ p, EPIC (utility inter) (award (priority inter)) p) ∧ ¬ PrintedCrossing inter := by
@@ -90,9 +92,10 @@ theorem lead_values {c : ℝ} (hc : 0 ≤ c) :
     simp [lead]
     ring
 
-/-- The printed direction in Theorem 4.5.2 is also insufficient, even with
-nonnegative strictly interdependent values and both strict winners possible,
-since every efficient tie rule must let bidder two lose by raising a signal. -/
+/-- For two quasilinear bidders with signals s and t in [0,1], winning values s + 2t and 1/2 + s + t
+and losing value zero, bidder one’s strict lead never reverses when neither signal falls, yet no
+real charges make awarding one object to a highest-valued bidder truthful ex post under any tie
+rule. -/
 theorem crossing_not_sufficient :
     (∀ i r, 0 ≤ lead (1/2) i r) ∧ allIncreasing (lead (1/2)) ∧
     PrintedCrossing (lead (1/2)) ∧
@@ -129,9 +132,10 @@ def weakTop {I : Type} [DecidableEq I] (v : Marginal I S) :=
   ∀ i r s t, s < t → (∀ j, v j (update r i s) ≤ v i (update r i s)) →
     ∀ j, v j (update r i t) ≤ v i (update r i t)
 
-/-- In the weak reading of top crossing a top bidder stays weakly top,
-which still permits ex-post implementation to fail at a tie with bidder one
-even when both values increase strictly in both signals. -/
+/-- For two quasilinear bidders with signals s and t in [0,1], winning values s + 2t and 1 + s + t
+and losing value zero, raising a weak leader’s own signal always preserves a weak lead, yet awarding
+one object to the higher-valued bidder with ties going to bidder one admits no ex-post truthful
+prices. -/
 theorem weak_tie_example :
     (∀ i r, 0 ≤ lead 1 i r) ∧ allIncreasing (lead 1) ∧ Highest (lead 1) (priority (lead 1)) ∧
     weakTop (lead 1) ∧ ¬ TopCrossing (lead 1) ∧

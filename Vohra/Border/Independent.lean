@@ -58,9 +58,10 @@ theorem hit_mass (F : Prior I T) (q : Target I T) (k : Finset (I × T)) (s : I �
   rw [eq, sum_filter, Fintype.sum_prod_type]
   simp [mass, joint]
 
-/-- The asymmetric finite Border inequalities are necessary and sufficient
-for nonnegative interim winning probabilities with independent full-support
-bidder-specific distributions, arbitrary types and a single object. -/
+/-- For finitely many bidders with independent, possibly different full-support laws on a common
+finite type set, a one-object lottery with optional withholding can deliver nonnegative interim
+chances exactly when, for any bidder-specific type sets, the promises within them weighted by type
+probabilities total at most the chance that someone draws a type in their own set. -/
 theorem independent_iff :
     Reduced F q ↔ (∀ i t, 0 ≤ q i t) ∧ IndependentCuts F q := by
   rw [reduced_iff]

@@ -54,7 +54,10 @@ theorem optimizer_convergence {X : Type*} [TopologicalSpace X] {K : Set X}
 
 def buyAtTie (t : ℝ) : ℝ := if 1 / 2 ≤ t then 1 else 0
 
-/-- For one uniform buyer on the unit interval, two truthful voluntary optimal half-price mechanisms disagree at the cutoff, so even exact optimality does not force pointwise convergence to a selected optimum. -/
+/-- For one buyer earning private value times winning chance minus payment with value uniform on
+[0,1], selling one item at ½ with either tie decision maximizes revenue among truthful lotteries
+giving type zero nonnegative payoff, yet repeating the rule that sells at equality never
+converges at ½ to the rule that withholds there. -/
 theorem optimum_not_unique :
     HonestOn (Icc 0 1) buyAtTie (fun t => (1 / 2) * buyAtTie t) ∧
     (∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ t * buyAtTie t - (1 / 2) * buyAtTie t) ∧

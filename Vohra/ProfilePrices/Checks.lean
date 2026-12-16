@@ -26,7 +26,10 @@ theorem obstruction_none_iff_audit :
   rintro ⟨p,hp,_⟩
   exact obstruction_none_of_dsic ((profitable_iff M p).mp hp)
 
-/-- On a finite rational market with an obstruction, the cycle search finds a strictly profitable unilateral deviation in the full profile payoff for any rational charges. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders and rational private values and charges, the search on a returned cycle identifies a
+listed unilateral change that strictly increases the named bidder’s value minus charge at the
+indicated opposing reports. -/
 theorem obstruction_findLie_payoff {i : Fin m} {r : Profile m n} {a : Fin n}
     {moves : List (Floyd.Move n)} {w : ℚ}
     (h : obstruction M = some (i,r,a,moves,w)) (p : Charges m n) :

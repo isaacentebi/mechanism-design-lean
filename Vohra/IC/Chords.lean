@@ -105,9 +105,9 @@ theorem Pairwise.monotone (h : Pairwise S v g) (hS : Convex ℝ S)
   unfold direction
   linarith
 
-/-- On a convex type set with private values affine in type and quasilinear
-payoffs, truthful utility changes by the integral of the allocation's
-directional value along each straight segment, including both endpoints. -/
+/-- On a convex set of types in a real vector space, if each outcome’s private value is affine in
+type and honesty maximizes value minus charge, the change in truthful payoff along any segment
+equals the integral of the assigned outcome’s directional value along that segment. -/
 theorem Obeys.envelope (h : Obeys S v g p) (hS : Convex ℝ S)
     (hv : AffineValues S v) (hs : s ∈ S) (ht : t ∈ S) :
     integral v g s t = rent v g p t - rent v g p s := by
@@ -126,8 +126,9 @@ theorem Obeys.envelope (h : Obeys S v g p) (hS : Convex ℝ S)
   unfold rent
   linarith
 
-/-- For convex type sets and affine private values, two truthful charges for
-the same allocation differ by a constant even with infinitely many outcomes. -/
+/-- For a fixed rule on a convex set of types in a real vector space, if each outcome’s private
+value is affine in type, any two schedules making honesty maximize value minus charge differ by a
+constant, even with infinitely many outcomes. -/
 theorem chord_revenue (hS : Convex ℝ S) (hv : AffineValues S v) :
     RevenueEquivalent (restricted S v g) := by
   classical
@@ -144,10 +145,9 @@ theorem chord_revenue (hS : Convex ℝ S) (hv : AffineValues S v) :
   simp only [rent, lift, dite_eq_left hs, dite_eq_left ht] at k
   linarith
 
-/-- Theorem 4.4.2 on polygonal paths. For a convex type set and affine
-private values, unrestricted quasilinear prices implement an allocation
-exactly when every pair passes and all segment integrals are differences
-of one potential. -/
+/-- On a convex set of types in a real vector space with affine private values, real charges can
+make honesty maximize value minus charge exactly when no pair gains in total by swapping outcomes
+and each segment integral equals the change in a single function of type (4.4.2). -/
 theorem path_iff (hS : Convex ℝ S) (hv : AffineValues S v) :
     Implementable (restricted S v g) ↔ Pairwise S v g ∧ Potential S v g := by
   rw [implements_iff]

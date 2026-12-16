@@ -24,8 +24,9 @@ private theorem valid {a : ℝ} (hl : -3 ≤ a) (hu : a ≤ 4) : Potential w (pr
   intro i j e
   cases e <;> norm_num [w,prices] <;> linarith
 
-/-- All optimal dual prices for Figure 3.4 with the source fixed at zero have
-x priced at one, t at nine and y anywhere in the closed interval from −3 to 4. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t costing 1, 5, 3, 8 and 12 respectively, real
+prices that maximize the price at t with s fixed at zero and rises bounded by arc costs are
+exactly those with x priced at 1, t at 9 and y anywhere from −3 to 4 inclusive. -/
 theorem optimal_iff (u : Vertex → ℝ) :
     optimal u ↔ u s = 0 ∧ u x = 1 ∧ u t = 9 ∧ -3 ≤ u y ∧ u y ≤ 4 := by
   constructor
@@ -46,7 +47,8 @@ theorem optimal_iff (u : Vertex → ℝ) :
     intro v hv hvs
     linarith [(hv.bound viaX).trans_eq costs.1]
 
-/-- Shortest distances from s in Figure 3.4 are 0, 1, 4 and 9 at s, x, y and t. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t costing 1, 5, 3, 8 and 12 respectively, the
+shortest walk costs from s to s, x, y and t are 0, 1, 4 and 9 respectively. -/
 theorem distances : dist w s = prices 4 := by
   funext i
   have lower (p : Path s i) : prices 4 i ≤ cost w p := by
@@ -64,9 +66,11 @@ theorem distances : dist w s = prices 4 := by
     exact lower q
   exact le_antisymm ((dist_le hb p).trans_eq hp) (le_dist ⟨p⟩ lower)
 
-/-- In Figure 3.4 two normalized optimal potentials disagree at reachable y,
-and even the distance potential makes xy tight although every cheapest unit flow
-leaves that arc unused. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t costing 1, 5, 3, 8 and 12 respectively, both
+(0,1,0,9) and the distances (0,1,4,9) in order s,x,y,t maximize the price at t with s fixed
+at zero and price rises bounded by arc costs, yet x→y attains its bound at the distances
+while carrying zero in every cheapest nonnegative real unit flow from s to t without
+capacity limits. -/
 theorem dual_checks :
     optimal (prices 0) ∧ optimal (dist w s) ∧ prices 0 y = 0 ∧ dist w s y = 4 ∧
     dist w s y - dist w s x = w x y ∧

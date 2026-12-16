@@ -35,7 +35,9 @@ private theorem feasible {c : ℝ} (hc : c ≤ 5) : Potential w (price c) := by
   intro i j e
   cases e <;> simp [w, price, hc]
 
-/-- With only arcs s → t of cost one and s → u of cost five, the normalized optimal real prices are exactly zero at s, one at t and any value at most five at u. -/
+/-- With only arcs s→t and s→u costing 1 and 5, real prices maximizing the price at t with
+s fixed at zero and rises bounded by arc costs are exactly those with t priced at 1 and u
+at any value at most 5. -/
 theorem optimal_iff (v : Vertex → ℝ) :
     Optimal v ↔ v s = 0 ∧ v t = 1 ∧ v u ≤ 5 := by
   constructor
@@ -67,7 +69,9 @@ private theorem distances : dist w s = price 5 := by
     exact h q
   exact le_antisymm ((dist_le hb p).trans_eq hp) (le_dist ⟨p⟩ h)
 
-/-- With only arcs s → t of cost one and s → u of cost five, both the source distances and the prices zero, one, zero at s, t, u maximize the sink price with the source fixed at zero. -/
+/-- With only arcs s→t and s→u costing 1 and 5, the distance prices (0,1,5) and the prices
+(0,1,0) in order s,t,u both maximize the price at t among real prices starting at zero at s
+and rising by at most each arc’s cost. -/
 theorem other_optimal_prices :
     Optimal (dist w s) ∧ dist w s t = 1 ∧ dist w s u = 5 ∧
     Optimal (price 0) ∧ price 0 s = 0 ∧ price 0 t = 1 ∧ price 0 u = 0 ∧

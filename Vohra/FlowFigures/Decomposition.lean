@@ -29,8 +29,9 @@ theorem supported_shipment {l : List (Shipment V)} {q : Shipment V} (h : q ∈ l
 
 variable [Fintype V]
 
-/-- With real costs on a finite network the cost of any finite assembly of
-shipments equals the sum of each shipment's amount times its walk cost. -/
+/-- In a finite directed network with a real unit cost per ordered pair, the total cost of
+any finite list of positive real shipments equals the sum of each amount times its walk
+cost, counting every traversal. -/
 theorem expense_assemble (w : Flow V) (l : List (Shipment V)) :
     expense w (assemble l) = (l.map fun q => q.amount * cost w q.path).sum := by
   induction l with
@@ -40,9 +41,10 @@ theorem expense_assemble (w : Flow V) (l : List (Shipment V)) :
     rw [expense_add,expense_smul,expense_inc,ih]
     simp
 
-/-- Every nonnegative real flow on a finite network has a cost-preserving
-decomposition into positive shipments along supported simple supply-to-demand
-paths and simple cycles, even if some arc costs are negative. -/
+/-- In a finite directed network with arbitrary real unit costs per ordered pair, any
+nonnegative real flow splits into finitely many positive shipments on simple
+supply-to-demand paths and simple cycles using only its positive arcs, preserving balances
+and total cost. -/
 theorem decompose_expense (w f : Flow V) (hf : 0 ≤ f) :
     ∃ l : List (Shipment V), assemble l = f ∧ net l = balance f ∧
       (∀ q ∈ l, Piece (balance f) q.path ∧ Supported f q.path) ∧

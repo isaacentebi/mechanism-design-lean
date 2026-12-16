@@ -96,7 +96,10 @@ theorem convex_of_dense_support (hS : Convex ℝ S) (hcl : IsClosed S)
   change u z ≤ a * u x + b * u y
   linarith
 
-/-- Page 142. With continuous truthful utility on a closed convex finite-dimensional type set with nonempty interior, honesty on one full-measure set of both types and reports is equivalent to convex utility with derivative equal to the allocation almost everywhere. -/
+/-- On a closed convex finite-dimensional type set with nonempty interior, if payoff is the dot
+product of private type and bundle minus price and honest utility is continuous throughout,
+honesty is optimal after excluding a single Lebesgue null set from both types and reports exactly
+when that utility is convex and its gradient equals the assigned bundle almost everywhere. -/
 theorem honest_ae_iff (hS : Convex ℝ S) (hcl : IsClosed S) (hi : (interior S).Nonempty)
     (hc : ContinuousOn (rent dot g p) S) :
     HonestAE S g p ↔ ConvexOn ℝ S (rent dot g p) ∧

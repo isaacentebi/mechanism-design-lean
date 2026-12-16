@@ -40,7 +40,9 @@ def audit (U : Input n) (p : Fin n → ℚ) := findLie U p (allMoves n)
 def optOut (U : Input n) (p : Fin n → ℚ) : Option (Fin n) :=
   (List.finRange n).find? fun t => decide (U t t - p t < 0)
 
-/-- For finite rational private values and charges, with quasilinear payoffs and an outside option of zero, nobody prefers leaving at the truthful report exactly when the participation check finds no loss. -/
+/-- With other reports fixed, finitely many private types, rational charges and rational values
+averaged over any lotteries, the participation check returns no type exactly when every type’s
+truthful value minus charge is at least the outside option of zero. -/
 theorem optOut_iff (U : Input n) (p : Fin n → ℚ) : optOut U p = none ↔ IR U p := by
   rw [optOut, List.find?_eq_none]
   constructor
@@ -48,6 +50,9 @@ theorem optOut_iff (U : Input n) (p : Fin n → ℚ) : optOut U p = none ↔ IR 
     exact not_lt.mp fun hn => h i (List.mem_finRange _) (decide_eq_true hn)
   exact fun h i _ hn => not_lt.mpr (h i) (of_decide_eq_true hn)
 
+/-- With other reports fixed, finitely many private types, rational charges and rational values
+averaged over any lotteries, each type named by the participation check gets a truthful value
+minus charge below the outside option of zero. -/
 theorem optOut_sound {U : Input n} {p : Fin n → ℚ} {t : Fin n} (h : optOut U p = some t) :
     U t t - p t < 0 := by
   unfold optOut at h
@@ -75,6 +80,8 @@ theorem prices_honest (U : Input n) (h : Regular (paths (arc U))) :
   unfold arc
   linarith
 
+/-- For a finite table of rational private values and fixed rational charges, any lie the search
+returns belongs to the supplied list and strictly raises value minus charge. -/
 theorem findLie_sound {U : Input n} {p : Fin n → ℚ} {moves : List (Move n)} {m : Move n}
     (h : findLie U p moves = some m) : m ∈ moves ∧ 0 < gain U p m.1 m.2 :=
   by
@@ -122,7 +129,10 @@ def Correct (U : Input n) : Answer n → Prop
       (∀ p : Fin n → ℝ, (moves.map fun m => gain (realTable U) p m.1 m.2).sum = -(w : ℝ)) ∧
       ∀ p : Fin n → ℚ, ∃ m, findLie U p moves = some m ∧ m ∈ moves ∧ 0 < gain U p m.1 m.2
 
-/-- For every finite rational private-value table with utility equal to value minus payment, the checker returns truthful rational charges or a negative cycle ruling out all real charges, and in the latter case finds a strictly profitable listed lie for any given rational charges. -/
+/-- With other reports fixed and a finite table of rational private values, using expected values
+for lotteries, the checker returns rational charges making honesty maximize value minus charge or
+a negative cycle ruling out all truthful real charges and revealing a profitable listed lie at any
+rational prices. -/
 theorem solve_correct (U : Input n) : Correct U (solve U) := by
   unfold solve
   dsimp only

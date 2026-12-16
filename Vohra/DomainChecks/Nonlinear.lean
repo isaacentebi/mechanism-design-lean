@@ -107,9 +107,10 @@ theorem no_prices (hk : k < 3) : ¬ Implementable (restricted domain (w k) id) :
   norm_num [w,v,vertex] at a b c
   linarith
 
-/-- For 0 ≤ k < 3 the full three-outcome simplex gives a counterexample to
-4.2.13 with continuous convex nonaffine values, valid lotteries, decomposition
-monotonicity and truthful prices on every subset of affine dimension at most one. -/
+/-- For one risk-neutral quasilinear buyer with private type (x,y,z) on the full probability simplex
+and continuous convex values 2x + 3z + (1 + k)x², 3x + 2y + x² and 3y + 2z + x² for 0 ≤ k < 3, using
+each report as a three-outcome lottery allows truthful prices on every collinear subset and never
+raises arc cost on subdivision, yet no real prices work globally (Theorem 4.2.13). -/
 theorem nonlinear_counterexample (hk : 0 ≤ k) (hu : k < 3) :
     Convex ℝ domain ∧ finrank ℝ (vectorSpan ℝ domain) = 2 ∧
     (∀ p, p ∈ domain ↔ IsLottery p) ∧

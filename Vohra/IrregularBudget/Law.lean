@@ -80,7 +80,8 @@ theorem virtual_values :
   rw [Continuous.Law.virtual,cdf (by norm_num [unit])]
   norm_num [law,density]
 
-/-- The example density on the unit interval is positive, continuous, nonincreasing and normalized, but virtual value fails even weak monotonicity. -/
+/-- On [0,1] the density 1/2 + 16 max(1/4 − t, 0) is strictly positive, continuous and nonincreasing
+and integrates to one, yet it gives a lower virtual value at 1/4 than at 3/16. -/
 theorem irregular :
     ContinuousOn law.pdf unit ∧ (∀ t ∈ unit, 0 < law.pdf t) ∧ AntitoneOn law.pdf unit ∧
     (∫ t in (0:ℝ)..1, law.pdf t) = 1 ∧ ¬MonotoneOn law.virtual unit ∧ ¬Regular law := by

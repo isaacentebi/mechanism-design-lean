@@ -15,6 +15,9 @@ noncomputable section
 variable {E A : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {S : Set E} {v : E → A → ℝ} {g : E → A}
 
+/-- With affine private values on a convex set of types in a real normed space, if no pair gains
+in total by swapping outcomes, real charges can make honesty maximize value minus charge exactly
+when each type has a neighborhood where every triangle of types has zero integral. -/
 theorem Pairwise.local_iff (h : Pairwise S v g) (hS : Convex ℝ S) (hv : AffineValues S v) :
     Implementable (restricted S v g) ↔ LocalTriangles S (integral v g) := by
   rw [(polygon_iff hS hv h).1]
@@ -54,9 +57,9 @@ theorem local_menu (h : Pairwise S v g) (cont : ∀ a, Continuous (fun t => v t 
     closure_minimal ineq closed limit
   linarith
 
-/-- Saks–Yu. With finitely many outcomes, private values continuous and
-affine in type on a convex domain, and unrestricted quasilinear transfers,
-all pairwise comparisons pass exactly when truthful prices exist. -/
+/-- For finitely many outcomes with private values continuous on a real normed space and affine on
+its convex type set, real charges can make honesty maximize value minus charge exactly when no
+pair of types gains in total by swapping outcomes (Saks–Yu, 4.2.7). -/
 theorem saks_yu (hS : Convex ℝ S) (hv : AffineValues S v)
     (cont : ∀ a, Continuous (fun t => v t a)) :
     Implementable (restricted S v g) ↔ Pairwise S v g := by
@@ -70,9 +73,9 @@ theorem saks_yu (hS : Convex ℝ S) (hv : AffineValues S v)
   have impl : Implementable (restricted (S ∩ ball x r) v g) := implements_iff.mpr ⟨_, ok⟩
   exact ((polygon_iff (hS.inter (convex_ball x r)) val ok.pairwise).1).mp impl
 
-/-- For a convex set of real value vectors and finitely many deterministic
-outcomes, pairwise monotonicity characterizes truthful implementability,
-with no closedness or allocation continuity requirement. -/
+/-- For a deterministic rule with finitely many outcomes on any convex set of real private value
+vectors, real charges can make honesty maximize value minus charge exactly when no two types can
+raise their combined value by swapping outcomes (Saks–Yu, 4.2.7). -/
 theorem coordinate_iff {D : Set (A → ℝ)} {f : (A → ℝ) → A} (hD : Convex ℝ D) :
     Implementable (restricted D (fun t a => t a) f) ↔ Pairwise D (fun t a => t a) f := by
   let := Fintype.ofFinite A
@@ -81,9 +84,9 @@ theorem coordinate_iff {D : Set (A → ℝ)} {f : (A → ℝ) → A} (hD : Conve
     rfl
   · exact continuous_apply
 
-/-- Theorem 4.2.8. For convex types and finitely many outcomes with continuous
-affine private values, truthful charges exist exactly when every segment
-admits its own truthful charges. -/
+/-- For finitely many outcomes with private values continuous on a real normed space and affine on
+its convex type set, real charges can make honesty maximize value minus charge throughout the set
+exactly when each segment admits its own such charges (4.2.8). -/
 theorem segments_iff (hS : Convex ℝ S) (hv : AffineValues S v)
     (cont : ∀ a, Continuous (fun t => v t a)) :
     Implementable (restricted S v g) ↔

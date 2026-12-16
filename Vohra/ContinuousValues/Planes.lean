@@ -16,7 +16,9 @@ noncomputable section
 variable {E A : Type} [AddCommGroup E] [Module ℝ E]
     {S : Set E} {v : E → A → ℝ} {g : E → A}
 
-/-- On a convex type set with convex private values lower semicontinuous along segments at the reports receiving them, unrestricted truthful quasilinear prices exist exactly when every coplanar subset admits them. -/
+/-- For one quasilinear agent on a convex set in a real vector space, if each offered outcome’s
+private value is convex and cannot jump up along a segment at a type receiving it, real prices make
+the rule truthful exactly when each coplanar subset admits its own truthful prices. -/
 theorem ConvexValues.coplanar (hv : ConvexValues S v g) (hS : Convex ℝ S) :
     Implementable (restricted S v g) ↔
       ∀ D ⊆ S, Coplanar ℝ D → Implementable (restricted D v g) := by
@@ -48,7 +50,10 @@ private theorem enlarge {D : Set E} (ne : D.Nonempty) (sub : D ⊆ S) {n : ℕ}
     rw [← direction_affineSpan, ← affineSpan_insert_affineSpan, direction_affineSpan_insert hy,
       sup_comm, Submodule.finrank_sup_span_singleton hxy, direction_affineSpan, ht]
 
-/-- On a finite-dimensional convex domain of affine dimension at least two with convex private values lower semicontinuous along segments at the reports receiving them, unrestricted truthful quasilinear prices exist exactly when every two-dimensional section by an affine plane admits them. -/
+/-- For one quasilinear agent on a convex set of affine dimension at least two in a
+finite-dimensional real space, if each offered outcome’s private value is convex and cannot jump up
+along a segment at a type receiving it, real prices make the rule truthful exactly when each
+two-dimensional section cut out by an affine plane admits its own truthful prices. -/
 theorem ConvexValues.planes (hv : ConvexValues S v g) (hS : Convex ℝ S)
     (dim : 2 ≤ finrank ℝ (vectorSpan ℝ S)) :
     Implementable (restricted S v g) ↔

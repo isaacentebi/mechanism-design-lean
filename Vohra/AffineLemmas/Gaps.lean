@@ -36,9 +36,10 @@ theorem Rule.U_self (h : Rule v g) (a : A) : U v g a a = {0} := by
 
 variable [Fintype I]
 
-/-- For finitely many agents with unrestricted differences and an onto rule
-satisfying unilateral two-cycle inequalities, every weak increase of a winning
-gap over a distinct rival is realizable with the same winner. -/
+/-- For finitely many agents who can each report any private value vector up to a constant, if every
+outcome can win and swapping two types’ outcomes for one agent with other reports fixed never raises
+their combined value, any combination of larger or unchanged individual value gaps for a winner over
+a distinct rival occurs at some profile with the same winner. -/
 theorem Rule.U_upper (h : Rule v g) (ab : a ≠ b) : IsUpperSet (U v g a b) := by
   classical
   intro x y le hx
@@ -134,9 +135,10 @@ theorem Rule.height_self (h : Rule v g) (a : A) : height v g a a = 0 := by
   rw [height, h.U_self, Set.image_singleton, csInf_singleton]
   exact sup'_const univ_nonempty 0
 
-/-- Lemma 4.2.17. With a finite nonempty set of agents, unrestricted differences
-and an onto rule satisfying unilateral two-cycle inequalities, the maxima of
-winning gaps for every pair have a real greatest lower bound. -/
+/-- For a finite nonempty group with all private value vectors available up to a constant per agent,
+if every outcome can win and swapping two types’ outcomes for one agent with other reports fixed
+never raises their combined value, the largest individual value advantage of b over a has a finite
+infimum across profiles where b wins, even for a = b (Lemma 4.2.17). -/
 theorem Rule.height_glb (h : Rule v g) (a b : A) :
     IsGLB (maxGap '' U v g a b) (height v g a b) := by
   rcases eq_or_ne a b with rfl | ab
@@ -158,9 +160,11 @@ theorem Rule.above_height (h : Rule v g) (ab : a ≠ b) {z : ℝ}
   obtain ⟨r, hr, better⟩ := h.below lt
   exact h.U_upper ab (fun i => by simpa using (better i).le) ⟨r, hr, rfl⟩
 
-/-- Lemma 4.2.18. For a finite nonempty set of agents with unrestricted
-differences and an onto rule satisfying unilateral two-cycle inequalities,
-the heights of each pair of opposite arcs sum to zero. -/
+/-- For a finite nonempty group with all private value vectors available up to a constant per agent,
+if every outcome can win and swapping two types’ outcomes for one agent with other reports fixed
+never raises their combined value, reversing the outcomes negates the infimum over winning profiles
+of the largest individual advantage of the winner over its rival, including zero for a
+self-comparison (Lemma 4.2.18). -/
 theorem Rule.height_reverse (h : Rule v g) (a b : A) :
     height v g a b + height v g b a = 0 := by
   rcases eq_or_ne a b with rfl | ab
@@ -171,10 +175,10 @@ theorem Rule.height_reverse (h : Rule v g) (a b : A) :
 
 end Height
 
-/-- Lemma 4.2.19. For finitely many agents with unrestricted differences
-and an onto rule satisfying unilateral two-cycle inequalities, two successive
-winning gaps plus any positive common increment give a winning gap between
-distinct endpoints. -/
+/-- For finitely many agents who can each report any private value vector up to a constant, if every
+outcome can win and swapping two types’ outcomes for one agent with other reports fixed never raises
+their combined value, the winning gaps of b over a and c over b plus any common positive increment
+give attainable winning gaps of c over a whenever a and c differ (Lemma 4.2.19). -/
 theorem Rule.chain_U (h : Rule v g) (ac : a ≠ c) (hx : x ∈ U v g a b)
     (hy : y ∈ U v g b c) (pos : 0 < ε) : x + y + ε • (1 : I → ℝ) ∈ U v g a c := by
   have up (d : I → ℝ) : d ≤ d + ε • (1 : I → ℝ) := fun i => by simp [pos.le]

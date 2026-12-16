@@ -22,7 +22,10 @@ theorem Law.setIntegral_eq (F : Law a b) {S : Set ℝ} (hs : MeasurableSet S)
   simp_rw [← Set.indicator_mul_right S F.pdf g]
   rw [setIntegral_indicator hs, inter_eq_right.mpr hsub]
 
-/-- For a measurable feasible one-object allocation with finitely many independent bids with densities, the sum of interim receipts over bidder-specific measurable type sets cannot exceed the probability that some bidder belongs to its set. -/
+/-- For finitely many independent bids with densities on a common compact interval and a
+measurable lottery awarding at most one item, the total expected allocation to bidders whose
+bids fall in their respective measurable sets cannot exceed the probability that at least one
+bid does. -/
 theorem border (F : I → Law a b) (hx : Feasible a b x) (S : I → Set ℝ)
     (hs : ∀ i, MeasurableSet (S i)) :
     (∑ i, ∫ t in S i, interim F x i t ∂(F i).μ) ≤
@@ -55,7 +58,10 @@ theorem border (F : I → Law a b) (hx : Feasible a b x) (S : I → Set ℝ)
   · simp [w, hi]
   simpa [w, hi] using (hx.2 r hr).1 i
 
-/-- For one object and independent identically distributed bids with a common interim allocation and a density on a compact interval, the number of bidders times expected interim allocation over a measurable type set is at most one minus the probability all bids miss it. -/
+/-- For finitely many independent bids drawn from one density on a compact interval and a
+measurable lottery awarding at most one item with the same interim winning chances for all
+bidders, the bidder count times the integral of that chance over any measurable subset of the
+interval under the bid law cannot exceed the probability that some bid falls there. -/
 theorem border_iid (F : Law a b) (hx : Feasible a b x) {A : ℝ → ℝ}
     (hsym : ∀ i, EqOn (interim (fun _ => F) x i) A (Icc a b))
     {S : Set ℝ} (hs : MeasurableSet S) (hsub : S ⊆ Icc a b) :

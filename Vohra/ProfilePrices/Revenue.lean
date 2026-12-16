@@ -18,13 +18,20 @@ theorem highest_revenue_at (hq : IC.DSIC M.realValue M.give q) (hv : Participate
     ∑ i, q i r ≤ ∑ i, realCharges (highest M) i r :=
   sum_le_sum fun i _ => highest_dominates hq hv i r
 
-/-- For a fixed finite rational market, every dominant-strategy truthful real schedule with ex-post participation earns at most the computed charges under any nonnegative profile weights. -/
+/-- For a fixed rule on all combinations of a shared finite report set, with finitely many
+bidders maximizing rational private value minus charge, no real charges or subsidies that make
+truth weakly dominant and every truthful payoff nonnegative earn more than the computed charges
+under any nonnegative profile weights. -/
 theorem highest_revenue (hw : ∀ r, 0 ≤ w r) (hq : IC.DSIC M.realValue M.give q)
     (hv : Participates M q) :
     ∑ r, w r * ∑ i, q i r ≤ ∑ r, w r * ∑ i, realCharges (highest M) i r :=
   sum_le_sum fun r _ => mul_le_mul_of_nonneg_left (highest_revenue_at hq hv r) (hw r)
 
-/-- For nonnegative profile weights on a fixed finite rational market, a truthful voluntary real schedule ties the maximum exactly when all bidder charges agree at each positive-weight profile. -/
+/-- For a fixed rule on all combinations of a shared finite report set, with finitely many
+bidders maximizing rational private value minus charge and nonnegative profile weights, real
+charges or subsidies making truth weakly dominant and every truthful payoff nonnegative tie the
+computed revenue exactly when they match every bidder’s computed charge at each positive-weight
+profile. -/
 theorem highest_revenue_eq_iff (hw : ∀ r, 0 ≤ w r) (hq : IC.DSIC M.realValue M.give q)
     (hv : Participates M q) :
     (∑ r, w r * ∑ i, q i r) = (∑ r, w r * ∑ i, realCharges (highest M) i r) ↔
@@ -40,7 +47,10 @@ theorem highest_revenue_eq_iff (hw : ∀ r, 0 ≤ w r) (hq : IC.DSIC M.realValue
   · rw [← hz,zero_mul,zero_mul]
   exact congrArg (w r * ·) (sum_congr rfl fun i _ => h r hp i)
 
-/-- Under a full-support joint prior on a fixed finite rational market, only the computed prices can maximize revenue among real dominant-strategy truthful schedules with ex-post participation. -/
+/-- For a fixed rule on all combinations of a shared finite report set, with finitely many
+bidders maximizing rational private value minus charge and positive weight on every profile,
+real charges or subsidies making truth weakly dominant and every truthful payoff nonnegative tie
+the computed revenue exactly when they equal the computed schedule. -/
 theorem highest_revenue_unique (hw : ∀ r, 0 < w r) (hq : IC.DSIC M.realValue M.give q)
     (hv : Participates M q) :
     (∑ r, w r * ∑ i, q i r) = (∑ r, w r * ∑ i, realCharges (highest M) i r) ↔
@@ -48,7 +58,10 @@ theorem highest_revenue_unique (hw : ∀ r, 0 < w r) (hq : IC.DSIC M.realValue M
   rw [highest_revenue_eq_iff (fun r => (hw r).le) hq hv]
   exact ⟨fun h => funext fun i => funext fun r => h r (hw r) i,fun e _ _ _ => by rw [e]⟩
 
-/-- A fixed finite rational market passing the full scan has a greatest attainable revenue under real dominant-strategy truthfulness and ex-post participation, attained by the computed charges for every nonnegative joint prior. -/
+/-- For finitely many bidders maximizing rational private value minus charge, if a fixed rule on
+all combinations of a shared finite report set passes the negative-cycle scan, the computed
+charges maximize revenue under any nonnegative profile weights among all real charges and
+subsidies making truth weakly dominant and every truthful payoff nonnegative. -/
 theorem highest_revenue_greatest (h : obstruction M = none) (hw : ∀ r, 0 ≤ w r) :
     IsGreatest {z : ℝ | ∃ q, IC.DSIC M.realValue M.give q ∧ Participates M q ∧
       z = ∑ r, w r * ∑ i, q i r} (∑ r, w r * ∑ i, realCharges (highest M) i r) := by

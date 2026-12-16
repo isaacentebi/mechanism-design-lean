@@ -21,9 +21,11 @@ each deterministic assignment is viewed as a lottery. -/
 theorem identical (D : Set E) :
     restricted D (expected value) draw = restricted D value give := same_table D value give
 
-/-- In a five-dimensional cube with five pure outcomes, even convex expected
-values for every lottery and truthful prices on every planar subset do not
-guarantee global quasilinear implementation, contrary to Theorem 4.2.12. -/
+/-- For a risk-neutral quasilinear buyer on [0,1]⁵, if the first four unit reports receive distinct
+outcomes and the rest a fifth, all with certainty, and each special type values its own outcome at 2
+and the next cyclically at 3 with all other values zero, every lottery has convex expected value and
+every subset of affine dimension at most two admits truthful prices, yet no real prices work
+globally (Theorem 4.2.12). -/
 theorem cube_lotteries :
     Convex ℝ cube ∧ finrank ℝ (vectorSpan ℝ cube) = 5 ∧
     (∀ p, IsLottery p → ConvexOn ℝ cube (fun x => expected value x p)) ∧

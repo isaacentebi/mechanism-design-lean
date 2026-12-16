@@ -107,7 +107,11 @@ theorem cutoffs_iff (hm : ∀ i, Monotone (q i)) :
   obtain ⟨z, hz, cmp⟩ := step univ
   exact le_sub_iff_add_le.mpr (cmp.trans (le_sub_iff_add_le.mp (h z fun i => hz i (mem_univ i))))
 
-/-- For one object with independent full-support bidder laws on a common finite ordered support, nondecreasing interim chances are feasible exactly when nonnegative and all bidder-specific upper-tail tests, including empty tails, hold. -/
+/-- For one object that may be withheld and finitely many independent bidders with full support on
+a common finite ordered type set, interim winning chances that never fall with own type are
+feasible exactly when they are nonnegative and, for every choice of an inclusive upper tail or the
+empty set per bidder, the promised wins on those tails total at most the chance that someone
+qualifies. -/
 theorem asymmetric_border (hm : ∀ i, Monotone (q i)) :
     Reduced F q ↔ (∀ i t, 0 ≤ q i t) ∧ Cutoffs F q := by
   rw [independent_iff, cutoffs_iff hm]
@@ -143,7 +147,10 @@ theorem rank_properties (F : Prior I T) :
   conv_rhs => rw [← sum_union_inter]
   exact add_le_add_right (weight inter) _
 
-/-- With one object and finite independent full-support priors, the feasible unconditional winning masses are exactly the nonnegative vectors whose subset sums are bounded by the matching probabilities. -/
+/-- For one object that may be withheld and finitely many independent bidders with full support on
+a common finite type set, the feasible unconditional winning probabilities without incentive
+constraints form a polymatroid in which each entry is nonnegative and each set of bidder–type
+pairs has total weight at most the chance that one of those pairs occurs. -/
 theorem polymatroid (F : Prior I T) (x : I × T → ℝ) :
     (∃ q, Reduced F q ∧ joint F q = x) ↔
       0 ≤ x ∧ ∀ k, ∑ z ∈ k, x z ≤ rank F k := by

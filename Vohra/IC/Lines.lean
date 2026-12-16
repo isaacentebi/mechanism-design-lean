@@ -15,8 +15,9 @@ variable {E A : Type} [AddCommGroup E] [Module ℝ E] {S D : Set E}
 def CollinearTypes (D : Set E) :=
   ∃ (o d : E) (r : D → ℝ), ∀ x : D, x.val = o + r x • d
 
-/-- If every segment in a convex private-type domain admits truthful
-quasilinear prices, so does every collinear subset, bounded or unbounded. -/
+/-- If every segment joining two private types in a real vector space admits its own real charges
+making honesty maximize value minus charge, so does every subset of those types lying on one line,
+even if unbounded. -/
 theorem OnSegments.lines (h : OnSegments S v g) (sub : D ⊆ S)
     (col : CollinearTypes D) : Implementable (restricted D v g) := by
   classical

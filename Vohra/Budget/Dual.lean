@@ -167,7 +167,10 @@ private theorem target (hf : ∀ i, 0 < f i) (v d : T → ℝ) :
 
 variable [Nonempty T]
 
-/-- On finite positive strictly increasing values and positive probabilities summing to one, every nonnegative budget admits a BOPT optimum and a multiplier between zero and one that supports it even against allocations ignoring the budget. -/
+/-- For any finite bidder count, a nonempty finite list of strictly increasing positive values with
+positive probabilities totaling one and a nonnegative budget, a BOPT optimum exists that also
+maximizes revenue minus a multiple of the top charge when the cap is removed, with the multiplier in
+[0,1] and zero if the cap is slack. -/
 theorem support_exists (n : ℕ) (hf : ∀ i, 0 < f i) (total : ∑ i, f i = 1)
     (hv : StrictMono v) (pos : ∀ t, 0 < v t) (hb : 0 ≤ b) :
     ∃ q η, Support n f v b η q := by
@@ -223,7 +226,11 @@ theorem Support.solves (pos : ∀ t, 0 < v t) (hv : StrictMono v)
   unfold adjusted at cmp
   linarith [h.tight, mul_le_mul_of_nonneg_left ((bill_iff pos hv ha.mono).mpr ha.cap) h.nonneg]
 
-/-- For finite positive increasing values, full-support probabilities and a nonnegative budget, every BOPT maximizer has a supporting multiplier with complementary slackness. -/
+/-- For any finite bidder count and finite list of strictly increasing positive values with positive
+probabilities totaling one, nonnegative nondecreasing chances meeting the one-item upper-tail bounds
+and a nonnegative budget on normalized charges solve BOPT exactly when removing only the cap makes
+them maximize revenue minus a multiple of the top charge for some multiplier in [0,1] that vanishes
+if the cap is slack. -/
 theorem solves_iff (hf : ∀ i, 0 < f i) (total : ∑ i, f i = 1)
     (hv : StrictMono v) (pos : ∀ t, 0 < v t) (hb : 0 ≤ b) :
     Solves n f v b q ↔ ∃ η, Support n f v b η q := by

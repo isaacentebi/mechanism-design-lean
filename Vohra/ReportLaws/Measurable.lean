@@ -48,7 +48,10 @@ theorem borel_prices [StandardBorelSpace T] (hg : Measurable (gross U))
     ((rochet U).mp hi) (Classical.choice hn)
   exact ⟨p,hm,honest_iff.mpr hp⟩
 
-/-- On standard Borel types with jointly measurable gross gain, a real quasilinear table is implementable exactly when no equal-marginal probability law with integrable gain is profitable. -/
+/-- For real private values on a standard Borel type space with gross gain jointly measurable in
+truth and report, real charges can make honesty maximize value minus charge exactly when every
+joint probability law giving truth and report the same distribution and having integrable gross
+gain has nonpositive expected gain (4.2.2). -/
 theorem standardBorel_iff [StandardBorelSpace T] (hg : Measurable (gross U)) :
     Implementable U ↔ NoProfitableLaw U :=
   laws_iff (.inr hg) (borel_prices hg)
@@ -56,7 +59,10 @@ theorem standardBorel_iff [StandardBorelSpace T] (hg : Measurable (gross U)) :
 theorem measurable_gross (hu : Measurable (uncurry U)) : Measurable (gross U) :=
   hu.sub (hu.comp (measurable_fst.prodMk measurable_fst))
 
-/-- With measurable singletons and open sets, continuity of gross gains at truthful pairs suffices for the equal-marginal law test with integrable gains to characterize quasilinear implementation. -/
+/-- When singletons and open sets are measurable and gross gain is continuous at each truthful
+pair, real charges can make honesty maximize value minus charge exactly when every joint
+probability law giving truth and report the same distribution and having integrable gross gain has
+nonpositive expected gain. -/
 theorem continuous_iff [TopologicalSpace T] [OpensMeasurableSpace T]
     [MeasurableSingletonClass T] (hg : ∀ t, ContinuousAt (gross U) (t,t)) :
     Implementable U ↔ NoProfitableLaw U := by
@@ -64,7 +70,10 @@ theorem continuous_iff [TopologicalSpace T] [OpensMeasurableSpace T]
   rintro ⟨p,hp⟩
   exact ⟨p,(continuous_price hp hg).measurable,hp⟩
 
-/-- For measurable rules with countable range and measurable type and outcome singletons, the law test with integrable gain characterizes quasilinear implementation for arbitrary real private values. -/
+/-- For arbitrary private values and a measurable rule with at most countably many assigned
+outcomes and measurable type and outcome singletons, real charges can make honesty maximize value
+minus charge exactly when every joint probability law with identically distributed truths and
+reports and integrable gross gain has nonpositive expected gain. -/
 theorem countable_menu_iff [MeasurableSingletonClass T] [MeasurableSpace A]
     [MeasurableSingletonClass A] (v : T → A → ℝ) {g : T → A}
     (hg : Measurable g) (hc : (Set.range g).Countable) :

@@ -87,7 +87,13 @@ def Optimum (F : Prior I (Bid r k)) (Q : ℝ) (x p : Rule I (Bid r k)) :=
   BIC F x p ∧ InterimIR F x p ∧
   ∀ y z, Feasible Q y → BIC F y z → InterimIR F y z → F.expected z ≤ F.expected p
 
-/-- With independent positive type masses and no capacity inflation, if ironing value separately at each capacity gives scores nondecreasing across capacities too, serving pooled scores with higher capacities first at ties is dominant-strategy truthful, ex-post voluntary and optimal against all feasible Bayesian truthful and interim-voluntary rules. -/
+/-- For finitely many independent bidders with full support on finite grids of private integer
+unit values and capacities starting at 1, risk-neutral quasilinear payoffs up to capacity and no
+overstating capacity, if virtual values ironed separately at each capacity never fall as capacity
+rises, allocating nonnegative divisible supply by descending nonnegative ironed scores with
+envelope charges and ties settled by higher capacity then equal shares is dominant-strategy
+truthful, ex-post voluntary and revenue-maximizing among feasible Bayesian truthful rules with
+interim participation at zero. -/
 theorem optimal (hq : 0 ≤ Q) (h : IronedValues F w)
     (hc : ∀ i v, Monotone (fun j => w i (v,j))) :
     Optimum F Q (allocate Q w) (charges (allocate Q w)) := by
@@ -130,7 +136,12 @@ private theorem scale {g u z : Fin (r + 1) → ℝ} {a : ℝ} (ha : 0 ≤ a)
     exact mul_le_mul_of_nonneg_left (h.bound q hq) ha
   rw [eq,eq,h.exact_on_pools q hq]
 
-/-- With private value independent of capacity for each bidder, independent bidders and positive masses, value ironing alone gives a revenue-optimal dominant-strategy auction with no regularity assumption on either marginal and no capacity inflation. -/
+/-- For finitely many independent bidders whose private unit values and capacities are independent
+with full support on finite integer grids starting at 1, risk-neutral quasilinear payoffs up to
+capacity and no overstating capacity, ironing values alone suffices to allocate nonnegative
+divisible supply by descending nonnegative scores with envelope charges and ties settled by higher
+capacity then equal shares in a dominant-strategy truthful, ex-post voluntary auction maximizing
+revenue among feasible Bayesian truthful rules with interim participation at zero. -/
 theorem independent (hq : 0 ≤ Q) {g : I → Fin (r + 1) → ℝ} {d : I → Fin (k + 1) → ℝ}
     (hd : ∀ i j, 0 < d i j) (h : ∀ i v j, F.mass i (v,j) = g i v * d i j) :
     ∃ w, IronedValues F w ∧ Optimum F Q (allocate Q w) (charges (allocate Q w)) := by

@@ -21,7 +21,10 @@ private theorem full : ∀ᵐ t ∂volume.restrict domain, t ∈ domain ∧ t �
     measure_eq_zero_iff_ae_notMem.mp (measure_singleton _)
   exact (ae_restrict_mem measurableSet_Icc).and (ae_restrict_of_ae h)
 
-/-- With one good and free delivery only at the zero report, utility is constantly zero and honesty holds on a common full-measure set, yet almost every true type strictly benefits if the exceptional report remains available. -/
+/-- For one good and a buyer with private value in [0, 1] and payoff equal to value received minus
+price, charging nothing and delivering only at report zero gives zero honest utility and makes
+honesty optimal when zero is excluded from both types and reports, yet almost every type gains if
+that report is allowed. -/
 theorem excluded_report :
     rent dot offer 0 = 0 ∧ HonestAE domain offer 0 ∧
     ∀ᵐ t ∂volume.restrict domain, 0 ∈ domain ∧
@@ -37,7 +40,9 @@ theorem excluded_report :
     refine ⟨⟨le_rfl, zero_le_one⟩, ?_⟩
     simpa [hu,offer,dotProduct] using lt_of_le_of_ne (show 0 ≤ t () from ht.1.1 ()) hne.symm
 
-/-- Charging one only at zero for a zero allocation leaves almost everyone truthful even against every report, but the exceptional payment makes the recorded utility nonconvex on the full interval. -/
+/-- For one good and a buyer with private value in [0, 1] and payoff equal to value received minus
+price, delivering nothing and charging 1 only at report zero makes honesty optimal against every
+report for Lebesgue almost every type, yet honest utility is nonconvex on the full interval. -/
 theorem exceptional_payment :
     (∀ᵐ t ∂volume.restrict domain, ∀ s ∈ domain,
       t ⬝ᵥ (0 : Point → Point) s - fee s ≤ rent dot 0 fee t) ∧
@@ -88,7 +93,10 @@ private theorem growing_honest : ∃ p, HonestAE domain growing p := by
     intro s hs t ht
     simpa [U,dotProduct,growing,hs.2] using growth_support hs.2 ht.2
 
-/-- Without an allocation bound, the one-good rule 1/(1-t)² below one is truthful on a full-measure set but cannot be the derivative of any continuous convex utility on the closed interval. -/
+/-- For one good and a buyer with private unit value t in [0, 1] and quasilinear payoffs,
+delivering 1/(1−t)² units below 1 and zero at 1 admits prices making honesty optimal when 1 is
+excluded from both types and reports, yet no continuous convex utility on the closed interval has
+this quantity as its derivative Lebesgue almost everywhere. -/
 theorem no_continuous_representative :
     (∃ p, HonestAE domain growing p) ∧
     ¬ ∃ U, ContinuousOn U domain ∧ ConvexOn ℝ domain U ∧

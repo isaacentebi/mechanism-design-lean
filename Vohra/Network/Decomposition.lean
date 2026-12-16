@@ -115,7 +115,9 @@ theorem balance_assemble (l : List (Shipment V)) : balance (assemble l) = net l 
     change balance (q.amount • incidence q.path + assemble l) = q.amount • demand q.src q.dst + net l
     rw [balance_add, balance_smul, balance_inc, ih]
 
-/-- 3.3.1, forward. Any finite list of positive real shipments on walks in a finite network that meets the specified net demands determines a unique nonnegative arc flow by summing traversals. -/
+/-- In a finite directed network, a finite list of positive real shipments along walks
+meeting the specified net demands determines a unique nonnegative flow with those balances
+when each traversal adds the shipment amount to its arc (Theorem 3.3.1). -/
 theorem compose (l : List (Shipment V)) {b : V → ℝ} (hb : net l = b) :
     ∃! x, x = assemble l ∧ 0 ≤ x ∧ balance x = b := by
   exact ⟨_, ⟨rfl, assemble_nn l, (balance_assemble l).trans hb⟩, fun _ h => h.1⟩
@@ -145,7 +147,9 @@ private theorem split_flow (x : Flow V) (hx : 0 ≤ x) :
         · exact active_iff.mp (hsub.1 ((active_iff (k := .inr (q.dst,true))).mpr hc))
       exact .inr hcy
 
-/-- 3.3.1, reverse. Every nonnegative real flow on a finite directed network is a finite sum of positive shipments on simple supply-to-demand paths and simple cycles, meeting exactly the original node balances. -/
+/-- Every nonnegative real flow on a finite directed network is a finite sum of positive
+shipments along simple supply-to-demand paths and nonempty simple cycles with exactly the
+original net inflows (Theorem 3.3.1). -/
 theorem decomposition (hx : 0 ≤ x) :
     ∃ l : List (Shipment V), assemble l = x ∧ net l = balance x ∧
       ∀ q ∈ l, Piece (balance x) q.path := by

@@ -39,10 +39,10 @@ theorem not_rich : ¬ Rich (value (B := B)) := by
   rw [h, h] at le
   norm_num at le
 
-/-- For two agents with all nonnegative weakly monotone values and any
-allowed baselines including zero, the zero gaps on full to singleton and
-singleton to empty are attainable but every positive increment to their sum
-is impossible, refuting the proposed extension of Lemma 4.2.19. -/
+/-- For two agents with all nonnegative private values that never fall when a public good is added
+and zero allowed for the empty bundle, a single good can win with zero gaps over both goods and the
+empty bundle can win with zero gaps over that single good, yet any positive increment to their sum
+would require both agents to prefer no goods to both (Lemma 4.2.19). -/
 theorem chain_failure (z : 0 ∈ B) :
     0 ∈ U (value (B := B)) choose univ {false} ∧
     0 ∈ U (value (B := B)) choose {false} ∅ ∧

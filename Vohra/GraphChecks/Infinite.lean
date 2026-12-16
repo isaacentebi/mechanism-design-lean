@@ -34,6 +34,8 @@ def w (i _ : Vertex) := -size i
 def route (n : ℕ) : Path source sink :=
   .cons (.cons .nil (Arc.start n)) (Arc.finish n)
 
+/-- A network with a source, a sink and one distinct intermediate vertex for every
+nonnegative integer has countably infinitely many vertices. -/
 theorem countably_infinite : Countable Vertex ∧ Infinite Vertex := by
   let enumerate : ℕ → Vertex
     | 0 => source
@@ -61,13 +63,17 @@ private theorem ordered {i j : Vertex} (p : Path i j) : stage i ≤ stage j := b
   | nil => exact le_rfl
   | cons _ e ih => exact ih.trans (forward e).le
 
+/-- In the network consisting solely of two-arc routes from a source through one
+intermediate vertex per nonnegative integer to a sink, every closed directed walk has
+length zero. -/
 theorem acyclic (i : Vertex) (p : Path i i) : p.length = 0 := by
   cases p with
   | nil => rfl
   | cons q e => exact ((forward e).not_ge (ordered q)).elim
 
-/-- On the countable network with routes costing −n via node n, every
-finite selection of the real arc upper bounds has a common potential. -/
+/-- If the only arcs go from the source to each nonnegative integer n at cost zero and from
+n to the sink at cost −n, any finite selection of the price-rise bounds given by these
+costs admits real vertex prices. -/
 theorem finite_prices (D : Finset (Vertex × Vertex)) :
     ∃ u : Vertex → ℝ, ∀ ⦃i j⦄, (i,j) ∈ D → (i ⟶ j) → u j - u i ≤ w i j := by
   let B := ∑ e ∈ D, size e.1
@@ -81,8 +87,9 @@ theorem finite_prices (D : Finset (Vertex × Vertex)) :
   cases e <;> simp [u,w,size] at le ⊢
   exact le
 
-/-- In the same acyclic network, simple two-arc routes from source to
-sink cost less than any prescribed real number. -/
+/-- If the only arcs go from the source to each nonnegative integer n at cost zero and from
+n to the sink at cost −n, then for every real bound there is a simple source-to-sink path
+costing less than that bound. -/
 theorem arbitrarily_low (b : ℝ) :
     ∃ p : Path source sink, p.vertices.Nodup ∧ cost w p < b := by
   obtain ⟨n,h⟩ := exists_nat_gt (-b)
@@ -90,10 +97,10 @@ theorem arbitrarily_low (b : ℝ) :
   simp [route, w, size]
   linarith
 
-/-- Footnotes 4 and 5 on page 35 need a qualification on infinite graphs.
-Here the source reaches every vertex and every closed walk is empty, but
-there is no real source-to-sink infimum, no feasible potential and no
-feasible reversed system after reversing the costs. -/
+/-- With only arcs from a source to each nonnegative integer n at cost zero and from n to a
+sink at cost −n, the source reaches all vertices and no cycle costs less than zero, yet
+walk costs to the sink have no real infimum, the price-rise upper bounds are infeasible and
+negating costs gives infeasible lower bounds despite no positive cycle. -/
 theorem failure :
     (∀ i, Nonempty (Path source i)) ∧ NoNegative w ∧
     (¬∃ b, IsGLB (lengths w source sink) b) ∧ (¬∃ u, Potential w u) ∧
@@ -172,8 +179,9 @@ theorem positive_routes (p : Path source sink) : 0 < cost w p := by
     rw [cost_cons]
     exact add_pos_of_nonneg_of_pos h (positive_arcs e)
 
-/-- With one intermediate vertex for every real number, the network
-offers a simple two-arc route of strictly positive cost below any ε > 0. -/
+/-- In the directed graph with a two-arc route via each real x costing x per step for
+positive x and one otherwise, plus two unit-cost return arcs, every positive tolerance
+exceeds the cost of some simple source-to-sink path of positive cost. -/
 theorem cheap (ε : ℝ) (he : 0 < ε) :
     ∃ p : Path source sink, p.vertices.Nodup ∧ 0 < cost w p ∧ cost w p < ε := by
   have pos : 0 < ε/4 := by linarith
@@ -181,10 +189,11 @@ theorem cheap (ε : ℝ) (he : 0 < ε) :
   simp [route,w,positive,pos]
   linarith
 
-/-- In this strongly connected uncountable graph all arc costs are
-positive and there is no direct return arc, yet the source-to-sink
-infimum and maximum normalized sink price are zero and no walk attains
-that infimum. -/
+/-- With only two-arc routes via each real x costing x per step for positive x and one
+otherwise and a two-arc return costing one per step, the graph is uncountable and strongly
+connected, all arc costs are positive, and the unattained infimum of source-to-sink walk
+costs is zero, the greatest sink price with the source at zero and price rises bounded by
+arc costs. -/
 theorem no_shortest :
     Uncountable Vertex ∧ Connected Vertex ∧ (∀ i j : Vertex, (i ⟶ j) → 0 < w i j) ∧
     ¬Nonempty (sink ⟶ source) ∧ NoNegative w ∧

@@ -69,22 +69,26 @@ theorem pivot_iff (p : Charges m n) :
   funext i r
   exact (Rat.cast_injective (α := ℝ)) (congrFun (congrFun hp i) r)
 
-/-- In every finite rational market, even for signed values or an inefficient
-choice, each computed pivot charge is nonnegative. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with rational private values of either sign, charging each bidder the others’
+maximum total value minus their total at the submitted choice gives a nonnegative charge even
+for an inefficient choice. -/
 theorem pivot_nonnegative (i : Fin m) (r : Profile m n) : 0 ≤ pivot M i r :=
   sub_nonneg.mpr (Welfare.pick_max (otherTotal M i r) (M.give r) _)
 
-/-- For any finite rational private-value market, a successful efficiency
-check makes the computed pivot payments dominant-strategy truthful for
-quasilinear bidders. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with rational private values of either sign, if the submitted rule maximizes total
+value at every profile, the computed Clarke pivot charges make honesty weakly dominant for
+bidders maximizing value minus charge. -/
 theorem pivot_truthful (h : inefficient M = none) :
     IC.DSIC M.realValue M.give (realCharges (pivot M)) := by
   rw [pivot_real]
   exact (vcg ((inefficient_iff M).mp h) (pivot_level M)).1
 
-/-- With finite rational private values and an efficient submitted choice,
-each truthful quasilinear payoff is the maximum total welfare minus the
-maximum welfare available to everyone else, in exact rational arithmetic. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with rational private values of either sign, if the submitted rule maximizes total
+value at every profile, each bidder’s truthful value minus the computed Clarke pivot charge
+equals maximum total value minus the maximum the others could attain alone. -/
 theorem marginal_product (h : inefficient M = none) (i : Fin m) (r : Profile m n) :
     M.value i (r i) (M.give r) - pivot M i r = total M r (M.give r) - pivotLevel M i r := by
   have eq := ((vcg ((inefficient_iff M).mp h) (pivot_level M)).2 i r).2
@@ -93,9 +97,10 @@ theorem marginal_product (h : inefficient M = none) (i : Fin m) (r : Profile m n
   rw [Rat.cast_sub, Rat.cast_sub]
   exact eq
 
-/-- For nonnegative finite rational private values, zero outside option
-and quasilinear payoffs, a successful efficiency check makes the computed
-pivot payments voluntary at every profile. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with nonnegative rational private values, if the submitted rule maximizes total
+value at every profile, each bidder’s truthful value minus the computed Clarke pivot charge is
+at least the outside option of zero. -/
 theorem pivot_participates (h : inefficient M = none) (hv : ∀ i t a, 0 ≤ M.value i t a) :
     Participates M (realCharges (pivot M)) := by
   rw [pivot_real]

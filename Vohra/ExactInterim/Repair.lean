@@ -47,9 +47,11 @@ theorem interim_ae_of_match (hx : Feasible a b x)
   rw [← trace_eq_interim F hx i hs, ← target_real F A hm hb i hs]
   exact matchAll i S hs
 
-/-- For finitely many independent bidders with densities on a compact interval,
-a feasible rule agreeing almost surely with measurable interim targets between
-zero and one there can be made to agree at every report in the interval. -/
+/-- For finitely many independent bids with densities on a common compact interval and
+measurable target winning chances in [0,1] there, a measurable lottery awarding at most one item
+that matches each target almost surely after averaging over rivals can be adjusted to remain
+feasible and measurable and match every target at every allowed report, including both
+endpoints. -/
 theorem exact_of_ae (hx : Feasible a b x) (he : ∀ i, interim F x i =ᵐ[(F i).μ] A i) :
     ∃ y, Feasible a b y ∧ ∀ i, EqOn (interim F y i) (A i) (Icc a b) := by
   classical
@@ -109,9 +111,10 @@ theorem exact_of_ae (hx : Feasible a b x) (he : ∀ i, interim F x i =ᵐ[(F i).
     simp only [ite_eq_right ht]
     exact not_ne_iff.mp ht
 
-/-- For finitely many independent bidders with densities on a compact interval
-and measurable interim targets between zero and one there, a lottery implementing
-the target measures gives a feasible allocation attaining every target exactly. -/
+/-- For finitely many independent bids with densities on a common compact interval and
+measurable target winning chances in [0,1] there, if a measurable lottery awarding at most one
+item matches each bidder’s total promise on every measurable report set, such a lottery can
+match each bidder’s interim chance at every allowed report, including both endpoints. -/
 theorem exact_of_implements (h : Implements (joint F) id (target F A)) :
     ∃ x, Feasible a b x ∧ ∀ i, EqOn (interim F x i) (A i) (Icc a b) := by
   obtain ⟨x, hx, hmatch⟩ := h

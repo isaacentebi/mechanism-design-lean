@@ -89,3 +89,6 @@ public import Vohra.Introduction.All
 public import Vohra.Overlap.All
 public import Vohra.InputTables.All
 public import Vohra.FiniteBargain.All
+public import Vohra.InterimRent.All
+public import Vohra.BargainRevelation.All
+public import Vohra.Bargain.All

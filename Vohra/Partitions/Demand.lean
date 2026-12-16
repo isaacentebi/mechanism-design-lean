@@ -42,9 +42,10 @@ theorem Dual.payoff_le (d : Dual v u r p) :
     (∀ i, surplus (v i) p ≤ u i) ∧ proceeds p ≤ r :=
   ⟨fun i => sup'_le _ _ (fun b _ => d.cover i b), sup'_le _ _ (fun σ _ => d.revenue σ)⟩
 
-/-- At every optimal CAP2 dual with finite buyers and goods and a free,
-zero-valued outside option, each surplus is the best net payoff and
-seller revenue is the highest total price over all partitions. -/
+/-- For finitely many buyers and goods with real bundle values and the empty bundle free and
+worth zero, if common nonnegative bundle prices and nonnegative bounds on buyers’ net values and
+the seller’s partition receipts minimize the sum of those bounds, each buyer’s bound equals
+their best value minus price and the seller’s equals the highest partition receipts. -/
 theorem Dual.payoffs (d : Dual v u r p) (empty : ∀ i, v i ∅ = 0) (free : p ∅ = 0)
     (best : (∑ i, u i) + r = Z₂ v) :
     (∀ i, u i = surplus (v i) p) ∧ r = proceeds p := by
@@ -56,9 +57,10 @@ theorem Dual.payoffs (d : Dual v u r p) (empty : ∀ i, v i ∅ = 0) (free : p �
     linarith
   exact ⟨fun i => ((sum_eq_sum_iff_of_le le).mp eq i (mem_univ i)).symm, by linarith⟩
 
-/-- For finite buyers and goods and zero value for nothing, the CAP2
-maximum equals the least sum of best buyer and seller payoffs over
-nonnegative anonymous prices with zero price for nothing. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing,
+maximum fractional CAP2 welfare equals the least sum of buyers’ best values minus prices and the
+highest total price over all partitions at common nonnegative bundle prices with the empty
+bundle free. -/
 theorem price_minimum (empty : ∀ i, v i ∅ = 0) :
     IsLeast {w | ∃ p, 0 ≤ p ∧ p ∅ = 0 ∧ priceTotal v p = w} (Z₂ v) := by
   constructor
@@ -128,9 +130,10 @@ theorem additive_iff (empty : ∀ i, v i ∅ = 0) {q : Prices G} (hq : 0 ≤ q)
     exact ⟨⟨hq,eq.symm⟩,eq.trans e⟩
   · exact fun h => h.1.2.trans h.2
 
-/-- With finite buyers and goods and zero value for nothing, every
-optimal CAP1 dual sets each buyer's surplus to their best net payoff
-at its item prices, even when the relaxation has a strict gap. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing, if
+nonnegative item prices and nonnegative bounds on buyers’ net values minimize their combined
+total, each buyer’s bound equals their best value less the sum of item prices even if fractional
+sales beat whole assignments. -/
 theorem item_surplus (empty : ∀ i, v i ∅ = 0) {a : I ⊕ G → ℝ}
     (d : LP.Dual useRow (worth v) a) (best : LP.dot (fun _ => 1) a = Z₁ v) :
     ∀ i, a (.inl i) = indirect (v i) (fun x => a (.inr x)) := by
@@ -145,9 +148,9 @@ theorem item_surplus (empty : ∀ i, v i ∅ = 0) {a : I ⊕ G → ℝ}
     le_antisymm (sum_le_sum each) (by linarith)
   exact fun i => ((sum_eq_sum_iff_of_le each).mp eq i (mem_univ i)).symm
 
-/-- For finite buyers and goods with zero value for nothing, maximum
-fractional CAP1 welfare equals the smallest sum of all item prices and
-buyers' best net payoffs over nonnegative item prices. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing, the
+best welfare from nonnegative bundle fractions totaling at most one per buyer and per good
+equals the least sum of all nonnegative item prices and buyers’ best values less cost. -/
 theorem item_minimum (empty : ∀ i, v i ∅ = 0) :
     IsLeast {w | ∃ q, 0 ≤ q ∧ Items.bound v univ q = w} (Z₁ v) := by
   constructor

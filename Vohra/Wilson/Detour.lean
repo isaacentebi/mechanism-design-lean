@@ -40,7 +40,11 @@ private theorem second : payment true 1 = 1 / 9 := by
   norm_num [linear, radius, lengthAt, index] at h
   exact h
 
-/-- On the optimal uniform three-ring grid with axis angles, the detour to the outer horizontal type via the first vertical ring costs one, strictly less than the ten ninths via the second ring, reversing the comparison on page 148. -/
+/-- For one buyer with private two-good values on equally likely axes independent of radii 1/3,
+2/3 and 1 of probabilities 1/6, 1/3 and 1/2, quasilinear dot-product payoffs, a zero outside
+option and cost equal to half the squared bundle length, the detours to the outer horizontal type
+at the truthful optimum cost 1 via the first vertical ring and 10/9 via the second, reversing the
+comparison on page 148. -/
 theorem reversed_detour :
     IsOpt radius mass angle (fun _ => 1 / 2) allocation payment ∧
     via 0 = 1 ∧ via 1 = 10 / 9 ∧ via 0 < via 1 := by
@@ -48,7 +52,10 @@ theorem reversed_detour :
   norm_num [via, first, second, arc, values, allocation, aligned, gross_ray, project_ray,
     angle, radius, lengthAt, index]
 
-/-- At the second ring of the same truthful optimum, the extra radius factor printed in 6.47 would give two twenty-sevenths instead of one ninth. -/
+/-- For one buyer with private two-good values on equally likely axes independent of radii 1/3,
+2/3 and 1 of probabilities 1/6, 1/3 and 1/2, quasilinear dot-product payoffs, a zero outside
+option and cost equal to half the squared bundle length, the optimal truthful price on the second
+vertical ring is 1/9 while the extra radius factor in equation 6.47 gives 2/27. -/
 theorem extra_radius :
     payment true 1 = 1 / 9 ∧
     radius (0 : Fin 3) * (radius (0 : Fin 3) * lengthAt (0 : Fin 3) - 0) +

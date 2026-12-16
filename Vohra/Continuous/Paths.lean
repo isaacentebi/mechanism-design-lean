@@ -22,7 +22,9 @@ private theorem honest_potential (h : HonestOn S q p) :
   unfold weight
   linarith [h t.val t.property s.val s.property]
 
-/-- On any real interval with truthful linear private-value payments, each price difference is the exact infimum of all finite walk costs from the first type to the second in the incentive graph. -/
+/-- On any real interval where truthful reporting maximizes type times quantity minus payment,
+the price change between two reports is the greatest lower bound on finite path costs when each
+step costs the destination type times the change in quantity. -/
 theorem payment_distance (hS : OrdConnected S) (h : HonestOn S q p) (s t : S) :
     IsGLB (lengths (weight S q) s t) (p t.val - p s.val) := by
   classical
@@ -69,7 +71,9 @@ private theorem strict_cost {s t : S} (r : Route s t) (hne : s ≠ t) :
     simp only [weight, id] at h ⊢
     nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr hu)]
 
-/-- When quantity equals type on a real interval, the infimum between distinct reports is the difference of half their squared types and every finite walk costs strictly more. -/
+/-- When quantity equals type on a real interval and each step costs the destination type times
+the change in quantity, the greatest lower bound on path costs between distinct reports is half
+the change in squared type and no finite path attains it. -/
 theorem no_shortest_walk (hS : OrdConnected S) (s t : S) (hne : s ≠ t) :
     IsGLB (lengths (weight S id) s t) (t.val ^ 2 / 2 - s.val ^ 2 / 2) ∧
     ∀ r : Route s t, t.val ^ 2 / 2 - s.val ^ 2 / 2 < cost (weight S id) r :=

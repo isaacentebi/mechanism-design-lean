@@ -53,13 +53,17 @@ private theorem decode_blockIndex (t : Fin n) (i : Fin (n ^ m)) :
   change (Fin.cons j.divNat (decode j.modNat) : Profile (m + 1) n) = _
   rw [hd, hr]
 
-/-- Every finite report profile is recovered exactly from its index, including the empty profile. -/
+/-- For any number of agents each choosing from the same n reports, reading back a profile from
+its base-n index with the first agent’s report most significant recovers the original profile,
+including the empty one. -/
 @[simp] theorem decode_encode (r : Profile m n) : decode (encode r) = r := by
   induction m with
   | zero => exact funext fun i => Fin.elim0 i
   | succ m ih => rw [encode, decode_blockIndex, ih, Fin.cons_self_tail]
 
-/-- Every valid index is recovered exactly from its decoded profile for all finite numbers of agents and reports. -/
+/-- For m agents each choosing from the same n reports, reading any index from zero through nᵐ−1
+as a profile and numbering it again with the first report most significant returns that index,
+including when there are no agents. -/
 @[simp] theorem encode_decode (i : Fin (n ^ m)) : encode (decode i) = i := by
   induction m with
   | zero => exact (Fin.eq_zero i).symm
@@ -67,7 +71,9 @@ private theorem decode_blockIndex (t : Fin n) (i : Fin (n ^ m)) :
     simp only [decode, encode, Fin.cons_zero, Fin.tail_cons, ih]
     exact Fin.ext (Nat.div_add_mod i.val (n ^ m))
 
-/-- For any finite numbers of agents and reports, decoding consecutive indices gives exactly the existing profile list in its original order. -/
+/-- For m agents sharing n possible reports, decoding the nᵐ consecutive indices in base n with
+the first report most significant gives exactly the checker’s full list of report combinations
+in order, even when m or n is zero. -/
 theorem profiles_eq_ofFn (m n : ℕ) : profiles m n = List.ofFn (@decode m n) := by
   induction m with
   | zero =>
@@ -99,7 +105,9 @@ theorem profiles_eq_ofFn (m n : ℕ) : profiles m n = List.ofFn (@decode m n) :=
     (profiles m n)[(encode r).val]'(by rw [length_profiles]; exact (encode r).isLt) = r := by
   simp only [profiles_eq_ofFn, List.getElem_ofFn, Fin.eta, decode_encode]
 
-/-- Reading a correctly sized array at the encoded indices of all profiles returns its entries in their original order. -/
+/-- For m agents sharing n possible reports and a table with exactly nᵐ entries, looking up
+every report combination in the checker’s order using the first report as the most significant
+digit returns every entry in its original position. -/
 theorem map_profiles_getElem {α : Type*} (a : Array α) (h : a.size = n ^ m) :
     (profiles m n).map (fun r => a[(encode r).val]'(by rw [h]; exact (encode r).isLt)) =
       a.toList := by

@@ -22,9 +22,9 @@ theorem lower_bound (hu : Potential w u) (s t : V) : BddBelow (lengths w s t) :=
   rintro _ ⟨p,rfl⟩
   exact hu.bound p
 
-/-- On a real-cost directed network of any size where the source reaches
-every vertex, feasibility is equivalent to real infima for all forward
-walk costs, without requiring any return walks. -/
+/-- In any directed graph with a source reaching every vertex and a real cost per allowed
+ordered pair, real vertex prices can rise by at most each arc’s cost exactly when the costs
+of finite walks from the source to each vertex have a real infimum. -/
 theorem rooted_iff (hr : ∀ t, Nonempty (Path s t)) :
     (∃ v, Potential w v) ↔ ∀ t, ∃ d, IsGLB (lengths w s t) d := by
   constructor
@@ -36,9 +36,9 @@ theorem rooted_iff (hr : ∀ t, Nonempty (Path s t)) :
   obtain ⟨d,hd⟩ := h t
   exact ⟨d,hd.1⟩
 
-/-- In a feasible real-cost directed network, forward reachability from
-one source suffices for its distance function to be the greatest potential
-normalized to zero there, in all coordinates simultaneously. -/
+/-- If a source reaches every vertex of a directed graph and some real prices rise by at
+most each arc’s real cost, infima of finite walk costs from the source give the greatest
+such prices at all vertices when the source price is zero. -/
 theorem rooted_greatest (hr : ∀ t, Nonempty (Path s t)) (hf : ∃ v, Potential w v) :
     IsGreatest {v | Potential w v ∧ v s = 0} (dist w s) := by
   obtain ⟨v,hv⟩ := hf
@@ -84,9 +84,9 @@ private theorem raise_price (hu : Potential w u) (h : u t - u s ≤ d)
     · rw [found t ht, eq, min_eq_left (le_dist ht hi)]
     exact (ite_eq_right ht).trans eq
 
-/-- On any feasible directed network with real costs and source price zero,
-a sink price is attainable exactly when its value is bounded by every forward
-walk cost and its negative is bounded by every return walk cost. -/
+/-- In any directed graph admitting real vertex prices that rise by at most each arc’s real
+cost, a sink price with source price zero is attainable exactly when every finite forward
+walk costs at least that price and every finite return walk costs at least its negative. -/
 theorem prices_iff (hf : ∃ v, Potential w v) :
     d ∈ prices w s t ↔ (∀ p : Path s t, d ≤ cost w p) ∧
                        (∀ p : Path t s, -d ≤ cost w p) := by
@@ -106,9 +106,9 @@ private theorem swap_price (hf : ∃ v, Potential w v) :
     -d ∈ prices w t s ↔ d ∈ prices w s t := by
   rw [prices_iff hf, prices_iff hf, neg_neg, and_comm]
 
-/-- On any feasible real-cost directed network, a reachable sink has maximum
-normalized price equal to the infimum of forward finite walk costs, whether
-or not a cheapest walk exists. -/
+/-- In any directed graph admitting real vertex prices that rise by at most each arc’s real
+cost, if the source reaches the sink then fixing the source price at zero gives a maximum
+sink price equal to the infimum of finite source-to-sink walk costs. -/
 theorem greatest_price (hf : ∃ v, Potential w v) (hr : Nonempty (Path s t)) :
     IsGreatest (prices w s t) (dist w s t) := by
   obtain ⟨u,hu⟩ := hf
@@ -117,8 +117,9 @@ theorem greatest_price (hf : ∃ v, Potential w v) (hr : Nonempty (Path s t)) :
   intro d hd
   exact le_dist hr ((prices_iff ⟨u,hu⟩).mp hd).1
 
-/-- On any feasible real-cost directed network with a return walk, the
-minimum normalized sink price equals minus the infimum of return walk costs. -/
+/-- In any directed graph admitting real vertex prices that rise by at most each arc’s real
+cost, if the sink reaches the source then fixing the source price at zero gives a minimum
+sink price equal to minus the infimum of finite sink-to-source walk costs. -/
 theorem least_price (hf : ∃ v, Potential w v) (hr : Nonempty (Path t s)) :
     IsLeast (prices w s t) (-dist w t s) := by
   have g := greatest_price hf hr
@@ -126,8 +127,9 @@ theorem least_price (hf : ∃ v, Potential w v) (hr : Nonempty (Path t s)) :
   intro d hd
   exact neg_le.mp (g.2 ((swap_price hf).mpr hd))
 
-/-- With real costs and some feasible potential, the sink price at source
-price zero is bounded above exactly when the source reaches the sink. -/
+/-- In any directed graph admitting real vertex prices that rise by at most each arc’s real
+cost, fixing the source price at zero bounds the sink price above exactly when a finite
+walk leads from source to sink. -/
 theorem upper_iff (hf : ∃ v, Potential w v) :
     BddAbove (prices w s t) ↔ Nonempty (Path s t) := by
   refine ⟨?_, fun hr => ⟨_, (greatest_price hf hr).2⟩⟩
@@ -138,8 +140,9 @@ theorem upper_iff (hf : ∃ v, Potential w v) :
     (fun p => (miss ⟨p⟩).elim))
   linarith [le_max_left (b+1) (u t-u s)]
 
-/-- With real costs and some feasible potential, the sink price at source
-price zero is bounded below exactly when the sink reaches the source. -/
+/-- In any directed graph admitting real vertex prices that rise by at most each arc’s real
+cost, fixing the source price at zero bounds the sink price below exactly when a finite
+walk leads from sink to source. -/
 theorem lower_iff_return (hf : ∃ v, Potential w v) :
     BddBelow (prices w s t) ↔ Nonempty (Path t s) := by
   refine ⟨?_, fun hr => ⟨_, (least_price hf hr).2⟩⟩

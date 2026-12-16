@@ -70,9 +70,10 @@ theorem Rule.raise (h : Rule v g) (hr : g r = a)
       linarith
   simpa [change] using invariant univ
 
-/-- Lemma 4.2.16. With unrestricted private value differences and finitely
-many agents, if every agent strictly raises a winner's advantage over one
-rival then that rival cannot be the new winner. -/
+/-- If each of finitely many agents can report any private value vector up to a constant, every
+outcome can win and swapping two types’ outcomes for one agent with other reports fixed never raises
+their combined value, a distinct rival cannot replace a winner whose value advantage over that rival
+strictly increases for every agent (Lemma 4.2.16). -/
 theorem Rule.no_switch (h : Rule v g) (hr : g r = a) (ab : a ≠ b)
     (up : ∀ i, gap v r a b i < gap v s a b i) : g s ≠ b := by
   classical

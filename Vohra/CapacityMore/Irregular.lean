@@ -34,7 +34,11 @@ theorem values (t : Bid 1 1) :
   obtain ⟨i,j⟩ := t
   fin_cases i <;> fin_cases j <;> norm_num [score,level,law,tailMass,column,sum_filter,two]
 
-/-- With one bidder, two units, two values and two capacities, all true scores are positive so full delivery is optimal, but no scores monotone in both coordinates can both upper-bound every monotone menu's objective and preserve this optimum. -/
+/-- For two divisible units and one bidder with (unit value, capacity) pairs (1, 1), (1, 2), (2,
+1) and (2, 2) of probabilities 3/8, 1/3, 1/8 and 1/6 and conditional virtual values 2/3, 1/2, 2
+and 2, delivering full capacity maximizes virtual surplus, yet no scores nondecreasing in both
+coordinates preserve that maximum and bound virtual surplus from above for every nonnegative
+monotone menu within reported capacity. -/
 theorem no_monotone_scores :
     (∀ t, 0 < law t) ∧ ∑ t, law t = 1 ∧ (∀ t, 0 < score law t) ∧
     Bounded full ∧ Monotone full ∧ (∀ t, 0 ≤ full t ∧ full t ≤ 2) ∧

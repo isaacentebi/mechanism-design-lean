@@ -90,10 +90,11 @@ private theorem perpendicular (hv : Normal e v) (steps : Steps δ) (h : Process 
     simp [LP.dot, shift, sub_mul, sum_sub_distrib, mul_sum, mul_assoc]
   rw [eq, zero, mul_zero, sub_zero]
 
-/-- With any nonnegative normalized real valuations and finite bidders,
-bundles and assignments, the projected CAP3 prices from zero converge to
-one optimal DP3 vector for every positive vanishing step schedule of
-divergent sum, without any restriction on ties or sum of squared steps. -/
+/-- In a finite bundle market with at least one assignment and nonnegative real values (zero for
+nothing), personalized prices converge to an optimal price list if they start at zero, keep the
+empty bundle free and otherwise add the step times excess demand with a zero floor, using any
+best bundles by value minus price, any revenue maximizer and positive steps tending to zero with
+infinite sum. -/
 theorem limit (hv : Normal e v) (steps : Steps δ) (h : Process m e v δ p a b) :
     ∃ q, Normal e (table q) ∧ Tendsto p atTop (𝓝 q) ∧
       Optimal m v (surplus v (table q)) (revenue m (table q)) (table q) := by

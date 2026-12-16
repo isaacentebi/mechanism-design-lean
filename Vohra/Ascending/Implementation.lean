@@ -31,10 +31,11 @@ theorem runs_exist (env : ∀ r, Market m e (bids v r)) : ∃ p g, Runs m e v p 
   choose p g done using fun r => result_exists (env r)
   exact ⟨p, g, done⟩
 
-/-- If every full-market contribution is smallest at every profile of
-normalized nonnegative integer values, bidding consistently with reported
-types in the ascending auction gives an efficient direct rule, exactly the
-Clarke charges of §5.1 and dominant-strategy truthfulness for that rule. -/
+/-- In a finite bundle market with at least one assignment and freedom to discard any buyer’s
+bundle, if each buyer contributes least when joining last at every profile of fixed nonnegative
+integer private reports (zero for nothing), unit raises from zero on every demanded bundle of a
+minimally undersupplied group with fixed tie choices maximize welfare, charge nonnegative Clarke
+payments and make truth weakly dominant with nonnegative net payoffs. -/
 theorem implementation (env : ∀ r, Market m e (bids v r))
     (low : ∀ r i, LastContribution m (bids v r) i) (h : Runs m e v p g) :
     Efficient (privateValue m v) g ∧ bill m p g = pivotCharge m v g ∧

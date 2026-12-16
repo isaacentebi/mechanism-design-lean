@@ -128,7 +128,9 @@ theorem Peak.after (peak : Peak f v η k) (hf : ∀ t, 0 < f t) (pos : ∀ t, 0 
   rw [corrected_step hf unit η (lt_next lt), survival_step f (lt_next lt), e] at cmp
   linarith
 
-/-- Equation 6.28 holds on a positive unit grid when two neighboring starting points have the same adjusted average value for their top pools. -/
+/-- For finitely many positive values spaced one unit apart with positive mass on each, the budget
+multiplier satisfies equation (6.28) whenever the adjusted upper-tail averages at two successive
+types tie. -/
 theorem tie_formula (hf : ∀ t, 0 < f t) (pos : ∀ t, 0 < v t) (unit : UnitSteps v)
     (h : i < nextType i) (tie : poolScore f v η i = poolScore f v η (nextType i)) :
     η = tieRate f v i := by

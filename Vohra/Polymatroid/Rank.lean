@@ -53,8 +53,9 @@ theorem rank_gain {s : Finset E} {j : E} (h : j ∉ s) (n : ℕ) (f : E → ℝ)
       (∑ k ∈ range n, outside f s ^ k * outside f (insert j s) ^ (n - 1 - k)) * f j / n := by
   rw [rank, rank, ← sub_div, sub_sub_sub_cancel_left, ← geom_sum₂_mul, outside_insert h]
 
-/-- For a finite probability law, the hit probability per bidder is a normalized nondecreasing
-submodular rank on type sets. -/
+/-- For n independent draws from a common finite probability distribution, the probability of
+drawing at least one type in a set divided by n defines a nondecreasing submodular rank that is zero
+on the empty set, taking the rank to be zero throughout when n is zero. -/
 theorem border_rank (nn : ∀ i, 0 ≤ f i) (total : ∑ i, f i = 1) (n : ℕ) :
     IsRank (rank n f) := by
   have pos (s : Finset E) : 0 ≤ outside f s := sum_nonneg fun i _ => nn i
@@ -83,8 +84,10 @@ theorem scaled_iff (hf : ∀ t, 0 < f t) (hn : 0 < n) (a : E → ℝ) :
   change ((∀ t, 0 ≤ f t * a t) ∧ ∀ s, mass f a s ≤ (1 - outside f s ^ n) / n) ↔ _
   simp only [Inequalities, le_div_iff₀' hn', mul_nonneg_iff_of_pos_left (hf _)]
 
-/-- For nonempty finite i.i.d. full-support bidders, a common interim vector is feasible precisely
-when its mass-weighted vector lies in the per-bidder polymatroid. -/
+/-- For n ≥ 1 bidders drawing independently from one finite type distribution with positive
+probabilities, a one-object lottery with optional withholding delivers common nonnegative interim
+chances exactly when their sum weighted by type probabilities over each type set is at most the
+probability that the set appears divided by n. -/
 theorem reduced_iff_poly {I : Type} [Fintype I] [Nonempty I] [DecidableEq I]
     {F : Prior I E} (law : Common F f) (a : E → ℝ) :
     Reduced F (fun _ => a) ↔ scaled f a ∈ poly (rank (Fintype.card I) f) :=

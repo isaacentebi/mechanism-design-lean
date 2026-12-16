@@ -48,7 +48,11 @@ private theorem adjusted_rent (g : (K → ℝ) → K → ℝ) (u : (K → ℝ) �
   funext t
   exact sub_sub_cancel _ _
 
-/-- On a closed convex finite-dimensional domain with interior and essentially bounded allocations, some prices induce truth on a common full-measure set exactly when a continuous convex utility has derivative equal to the allocation almost everywhere. -/
+/-- On a closed convex finite-dimensional type set with nonempty interior, if payoff is the dot
+product of private type and bundle minus price and bundles are uniformly bounded outside a
+Lebesgue null set, some real prices make honesty optimal on a common full-measure set of types and
+reports exactly when the allocation agrees almost everywhere with the gradient of a continuous
+convex utility. -/
 theorem prices_exist_iff (hS : Convex ℝ S) (hcl : IsClosed S) (hi : (interior S).Nonempty)
     {M : ℝ} (hb : ∀ᵐ s ∂volume.restrict S, ∀ k, |g s k| ≤ M) :
     (∃ p, HonestAE S g p) ↔

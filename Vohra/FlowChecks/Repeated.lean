@@ -26,7 +26,9 @@ private theorem missing_copy :
   funext i j
   fin_cases i <;> fin_cases j <;> norm_num [arcIndicator, repeated, pulse]
 
-/-- With zero demands and bounds from zero to the traversal counts on a → b → a → b → c → a, adding one copy of the arc indicator to zero stays within bounds but breaks conservation, whereas counting both trips from a to b works. -/
+/-- With zero initial flow, demands and lower bounds and capacities equal to traversal
+counts on a→b→a→b→c→a, adding one unit per distinct arc respects capacities but leaves net
+inflows of 1 at a and −1 at b, while counting both a→b traversals preserves feasibility. -/
 theorem repeated_arc_counterexample :
     let upper := incidence repeated
     let x := (0 : Flow (Fin 3)) + (1 : ℝ) • arcIndicator repeated

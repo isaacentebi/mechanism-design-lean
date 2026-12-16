@@ -63,7 +63,9 @@ theorem rent_next (v : T → A → ℝ) (q : T → A) (s : T) :
   unfold rent
   rw [hi, sum_insert (by simp), add_comm]
 
-/-- Equation 6.2. For any finite ordered type support and any private value and allocation functions, the zero-bottom-rent price rises between neighbors by exactly the higher type’s value increase for that allocation change. -/
+/-- For any allocation and private values on a finite ordered type set, the price formula that
+leaves the lowest type zero rent changes the price between consecutive reports by exactly the higher
+type’s change in value for the two allocations (Equation 6.2). -/
 theorem charge_step (v : T → A → ℝ) (q : T → A) (s : T) :
     charge v q (nextType s) - charge v q s =
       v (nextType s) (q (nextType s)) - v (nextType s) (q s) := by
@@ -117,7 +119,9 @@ theorem adjacent_monotone (h : IncreasingDifferences v) (hp : Adjacent (table v 
     unfold table at hd hu
     linarith [h (lt_next hs) hgt]
 
-/-- 6.2.2. For finite linearly ordered types, ordered allocations, strict increasing differences and quasilinear private values, checking both directions between consecutive reports is equivalent to checking all reports. -/
+/-- With finitely many ordered private types, ordered allocations and payoffs equal to value minus
+price, if higher types value every allocation increase strictly more, checking honesty in both
+directions between neighbors is equivalent to checking all reports (6.2.2). -/
 theorem adjacent_iff (h : IncreasingDifferences v) :
     Adjacent (table v q) p ↔ Honest (table v q) p := by
   refine ⟨fun hp => ?_, fun hp s => ⟨hp _ _, hp _ _⟩⟩
@@ -140,7 +144,9 @@ theorem adjacent_iff (h : IncreasingDifferences v) :
   · linarith [(bounds t s hs).2]
   · linarith [(bounds s t hs).1]
 
-/-- 6.2.3. On finite ordered types with private values, quasilinear payoffs and strict increasing differences, the zero-bottom-rent price makes every nondecreasing allocation truthful. -/
+/-- With finitely many ordered private types, ordered allocations and payoffs equal to value minus
+price, if higher types value every increase strictly more, charging the lowest type its full value
+and pricing each step at the higher type’s gain makes any nondecreasing allocation truthful (6.2.3). -/
 theorem charge_honest (h : IncreasingDifferences v) (hm : Monotone q) :
     Honest (table v q) (charge v q) := by
   apply (adjacent_iff h).mp
@@ -149,7 +155,11 @@ theorem charge_honest (h : IncreasingDifferences v) (hm : Monotone q) :
   have hh := h.weak (le_next s) (hm (le_next s))
   constructor <;> linarith [charge_step v q s]
 
-/-- 6.2.4. With finite ordered private types, positive type weights, quasilinear utility, strict increasing differences, a monotone allocation and nonnegative value increments, every revenue-maximizing truthful price with zero outside option equals the zero-bottom-rent price. -/
+/-- For a fixed nondecreasing allocation on ordered outcomes and finitely many ordered private types
+with positive weights and quasilinear payoffs, if higher types value every increase strictly more
+and each values its predecessor’s outcome at least as much as its predecessor does, the unique
+revenue-maximizing truthful prices with participation at zero leave the lowest type zero rent and
+higher types indifferent to reporting one step lower (6.2.4). -/
 theorem binding (h : IncreasingDifferences v) (hm : Monotone q)
     (hi : ∀ t, 0 ≤ increment v q t) {f : T → ℝ} (hf : ∀ t, 0 < f t)
     (hp : Honest (table v q) p) (hr : IR (table v q) p)

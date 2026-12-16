@@ -18,7 +18,10 @@ theorem charge_mono (ic : HonestOn (Icc 0 1) q p) : MonotoneOn p (Icc 0 1) := by
   intro t ht u hu le
   linarith [ic t ht u hu, mul_le_mul_of_nonneg_left (ic.monotone ht hu le) ht.1]
 
-/-- On the unit interval with nonnegative quantities and quasilinear payoffs, truthful interim-voluntary charges with zero bottom rent and a common budget exist exactly when quantities are nondecreasing and the top envelope charge fits the budget. -/
+/-- For nonnegative quantities on [0,1], charges within a common budget can make truth maximize
+value times quantity minus payment with nonnegative payoff and zero payoff at value zero exactly
+when quantities never decrease and the quantity at one minus the integral of quantities fits the
+budget. -/
 theorem budget_iff (nn : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ q t) :
     (∃ p : ℝ → ℝ, HonestOn (Icc 0 1) q p ∧ p 0 = 0 ∧
       (∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ t * q t - p t) ∧ (∀ t ∈ Icc (0 : ℝ) 1, p t ≤ b)) ↔
@@ -40,7 +43,8 @@ theorem budget_iff (nn : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ q t) :
     · apply (charge_mono ic ht u ht.2).trans
       simpa [envelope] using top
 
-/-- At a positive type on the unit interval, truthful charges hitting a common upper bound force all higher types to pay that amount and receive that same quantity. -/
+/-- If truth maximizes value times quantity minus payment on [0,1], all charges respect a common cap
+and some positive type pays that cap, every higher type pays the cap and receives the same quantity. -/
 theorem pool (ic : HonestOn (Icc 0 1) q p) (cap : ∀ t ∈ Icc (0 : ℝ) 1, p t ≤ b)
     (hs : 0 < s) (bind : p s = b) (t : ℝ) (ht : t ∈ Icc s 1) :
     p t = b ∧ q t = q s := by
@@ -51,7 +55,9 @@ theorem pool (ic : HonestOn (Icc 0 1) q p) (cap : ∀ t ∈ Icc (0 : ℝ) 1, p t
   exact ⟨eq, le_antisymm ((mul_le_mul_iff_right₀ hs).mp (by linarith))
     (ic.monotone sm tm ht.1)⟩
 
-/-- Equation 6.29 follows for truthful quasilinear charges on the unit interval with zero bottom rent, zero allocations below r and a binding budget at s between r and one. -/
+/-- If truth maximizes value times quantity minus payment on [0,1], type zero pays nothing, nobody
+below the reserve r receives anything and type s with 0 ≤ r ≤ s ≤ 1 pays the budget, then s times
+its quantity minus the integral of quantities from r to s equals the budget as in (6.29). -/
 theorem binding_equation (ic : HonestOn (Icc 0 1) q p) (bottom : p 0 = 0)
     (hr : 0 ≤ r) (le : r ≤ s) (hs : s ≤ 1) (z : ∀ t ∈ Ico (0 : ℝ) r, q t = 0)
     (bind : p s = b) : s * q s - (∫ x in r..s, q x) = b := by
@@ -71,7 +77,9 @@ theorem binding_equation (ic : HonestOn (Icc 0 1) q p) (bottom : p 0 = 0)
 
 def pooled (n : ℕ) (C : ℝ) := (1 - C^n) / ((n : ℝ) * (1 - C))
 
-/-- If a common upper pool of positive mass fills its continuous Border bound, then for a positive bidder count its constant chance equals the top branch of (6.30). -/
+/-- For n ≥ 1 bidders, if every type from s through 1 has the same winning chance, the pool has mass
+1 − C greater than zero and its total expected wins equal the supply bound 1 − Cⁿ, then its common
+chance is (1 − Cⁿ) divided by n times the pool mass as in (6.30). -/
 theorem pooled_formula (hn : 0 < n) (hs : s ≤ 1) (hc : C < 1)
     (mass : (∫ t in s..1, f t) = 1 - C) (same : ∀ t ∈ Icc s 1, q t = q s)
     (tight : (n : ℝ) * (∫ t in s..1, f t * q t) = 1 - C^n) :
@@ -102,7 +110,9 @@ theorem endpoint_gap (hn : 1 < n) (hc : 0 ≤ C) (lt : C < 1) :
   rw [← geom_sum_mul_neg C n, ← mul_assoc, mul_comm _ (n : ℝ)]
   exact mul_lt_mul_of_pos_right e (sub_pos.mpr lt)
 
-/-- For at least two bidders, ordered cutoffs and positive mass above the upper cutoff, no allocation can satisfy both printed branches of (6.30) at that cutoff. -/
+/-- For n ≥ 2 bidders, a reserve r and pooling cutoff s with r ≤ s ≤ 1 and cumulative probability 0
+≤ F(s) < 1, no rule can give both the efficient and the pooled chance at s as the two inclusive
+branches of (6.30) require. -/
 theorem overlap (hn : 1 < n) (F : ℝ → ℝ) (le : r ≤ s) (hs : s ≤ 1)
     (hc : 0 ≤ F s) (lt : F s < 1) :
     ¬∃ a : ℝ → ℝ, (∀ t ∈ Icc r s, a t = F t ^ (n-1)) ∧

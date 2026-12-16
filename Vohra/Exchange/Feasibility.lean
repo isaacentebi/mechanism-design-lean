@@ -89,7 +89,11 @@ theorem cuts_iff :
 
 end Routing
 
-/-- With one good, possible disposal and independent finite full-support laws, interim surrender and receipt probabilities are feasible exactly when they lie in the unit interval and every pair of seller and buyer subsets passes the retention and delivery bound. -/
+/-- For one seller and one buyer with independent full-support laws on finite type sets,
+randomized trade in one object with disposal can realize given interim surrender and receipt
+probabilities exactly when, for every pair of type subsets including empty sets, the chances of a
+selected seller keeping the object and a selected buyer receiving it sum to at most the chance
+that a selected type appears. -/
 theorem disposal_iff :
     DisposalReduced F G a d ↔ Bounds a d ∧ ∀ u v, Room F G a d u v := by
   have e (h : Bounds a d) : DisposalReduced F G a d ↔ ∀ u v, Room F G a d u v := by
@@ -106,7 +110,11 @@ theorem disposal_iff :
     exact ⟨bounds, (e bounds).mp h⟩
   · exact fun h => (e h.1).mpr h.2
 
-/-- With one good, no disposal and independent finite full-support seller and buyer laws, two interim trade schedules are implementable exactly when they are probabilities, expected sales equal expected purchases and every retention and delivery bound holds. -/
+/-- For one seller and one buyer with independent full-support laws on finite type sets,
+randomized trade in one object without disposal can realize given interim sale and purchase
+probabilities exactly when expected sales equal expected purchases and, for every pair of type
+subsets including empty sets, the chances of a selected seller keeping the object and a selected
+buyer receiving it sum to at most the chance that a selected type appears. -/
 theorem trade_feasibility :
     TradeReduced F G a d ↔ Bounds a d ∧ F.mean a = G.mean d ∧ ∀ u v, Room F G a d u v := by
   rw [trade_balance, disposal_iff]

@@ -38,10 +38,11 @@ theorem match_partition [IsFiniteMeasure μ] {T : Type} [Fintype T]
 
 end
 
-/-- With finitely many bidders, measurable real reports on a probability
-space and finite target measures satisfying the cuts, a single feasible
-measurable lottery matches all bidders on any finite family of measurable
-tests, even for correlated reports and overlapping tests. -/
+/-- For finitely many bidders with measurable real reports on any probability space and finite
+nonnegative target measures, if total promises on any choice of one measurable set per bidder
+never exceed the chance that some report falls in its set, one measurable lottery awarding at
+most one item matches every bidder’s promises on any given finite family of measurable sets,
+even if they overlap. -/
 theorem match_finite {Ω I : Type} [MeasurableSpace Ω] [Fintype I]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {f : Ω → I → ℝ}
     {d : I → Measure ℝ} [∀ i, IsFiniteMeasure (d i)]

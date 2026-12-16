@@ -112,8 +112,10 @@ theorem item_iff (empty : ∀ i, v i ∅ = 0) :
     exact le_antisymm ((value_le empty).trans (dominance v)) (e.symm.trans_le (h y hy))
   · exact fun e _ h => (le_Z₁ v h).trans_eq e.symm
 
-/-- With finite buyers and goods, zero value for nothing and gross
-substitutes, both relaxations attain the efficient whole-goods welfare. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing, if
+demand by value minus price satisfies gross substitutes, both fractional programs with at most
+one bundle per buyer, whether supply is limited by partitions in CAP2 or by individual goods in
+CAP1, attain the best whole-assignment welfare with unsold goods allowed. -/
 theorem substitutes (empty : ∀ i, v i ∅ = 0) (gs : ∀ i, Substitutes (v i)) :
     value held v univ = Z₂ v ∧ Z₂ v = Z₁ v := by
   obtain ⟨p,hp,e⟩ := exact_prices (s := univ) (fun i _ => gs i)

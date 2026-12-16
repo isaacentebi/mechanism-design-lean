@@ -35,25 +35,28 @@ def profitable : Option (Fin m × Profile m n × Fin n) :=
 def refusal : Option (Fin m × Profile m n) :=
   (cases m n).find? fun (i,r) => decide (payoff M p i r (r i) < 0)
 
-/-- At the returned profile, this bidder gains strictly by making exactly
-the reported change while everyone else keeps their submitted reports. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders and rational private values and charges, any lie the search reports strictly increases
+that bidder’s value minus charge at the reported profile with all other reports fixed. -/
 theorem profitable_sound {i : Fin m} {r : Profile m n} {s : Fin n}
     (h : profitable M p = some (i,r,s)) : payoff M p i r (r i) < payoff M p i r s := by
   unfold profitable at h
   have found := List.find?_some h
   exact of_decide_eq_true found
 
-/-- With rational private values and charges and a zero outside option,
-the reported bidder at the returned profile gains by opting out. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders and rational private values and charges, a bidder flagged at a profile earns strictly
+more by exiting for zero than by reporting truthfully and receiving value minus charge. -/
 theorem refusal_sound {i : Fin m} {r : Profile m n}
     (h : refusal M p = some (i,r)) : payoff M p i r (r i) < 0 := by
   unfold refusal at h
   have found := List.find?_some h
   exact of_decide_eq_true found
 
-/-- For finite private rational values and charges, checking every
-bidder, type profile and unilateral deviation finds no gain exactly when
-honesty is a weakly dominant strategy under quasilinear payoffs. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders and rational private values and charges, the search finds no profitable unilateral
+change exactly when honesty weakly maximizes value minus charge for each bidder whatever the
+others report. -/
 theorem profitable_iff :
     profitable M p = none ↔ IC.DSIC M.realValue M.give (realCharges p) := by
   rw [profitable,List.find?_eq_none]
@@ -70,9 +73,10 @@ theorem profitable_iff :
     simpa [IC.slice,IC.table,Market.realValue,realCharges,payoff] using h i r (r i) s
   exact (not_lt.mpr le) (of_decide_eq_true e)
 
-/-- For finite rational private values and charges, the participation
-check finds no exit exactly when truthful payoff is nonnegative for each
-bidder at each profile, with a zero outside option. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders and rational private values and charges, the search finds no beneficial exit exactly
+when each bidder’s truthful value minus charge is at least the outside option of zero at every
+profile. -/
 theorem refusal_iff : refusal M p = none ↔ Participates M (realCharges p) := by
   rw [refusal,List.find?_eq_none]
   constructor

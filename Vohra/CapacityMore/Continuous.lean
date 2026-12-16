@@ -82,7 +82,15 @@ structure Optimum (Q : ℝ) (x p : Rule I Report) : Prop where
   best : ∀ y z, Feasible a b C Q y → IntegrablePayments F z → BIC F y z →
     InterimIR F y z → expected F z ≤ expected F p
 
-/-- For finite independent bidders with conditionally positive value densities almost everywhere, bounded values and capacities, nonnegative divisible supply, no capacity inflation and zero outside option, any measurable monotone versions of the conditional virtual scores give a truthful, voluntary and revenue-optimal auction. -/
+/-- For finitely many independent bidders with arbitrary capacity laws on [0, C], jointly
+measurable conditional densities of private unit value positive almost everywhere on a common
+compact interval for almost every capacity, risk-neutral quasilinear payoffs up to capacity and no
+overstating capacity, if measurable versions of conditional virtual scores never fall in either
+coordinate throughout the report rectangle, allocating nonnegative divisible supply by descending
+nonnegative scores with integral envelope charges and ties settled by higher capacity then equal
+shares is dominant-strategy truthful, ex-post voluntary and revenue-maximizing among Bayesian
+truthful rules with interim participation at zero, measurable nonnegative deliveries within supply
+and reported capacity and payments integrable overall and at every fixed report. -/
 theorem optimal_version (hq : 0 ≤ Q) (hf : ∀ i, (F i).Positive)
     (hw : ∀ i, Measurable (w i)) (hr : ∀ i, MonotoneOn (w i) (domain a b C))
     (he : ∀ i, w i =ᵐ[(F i).μ] (F i).score) :
@@ -97,14 +105,25 @@ theorem optimal_version (hq : 0 ≤ Q) (hf : ∀ i, (F i).Positive)
   rw [charges_revenue F hf hx hd]
   exact (revenue_bound F hf hy hz ht hir).trans (surplus_best F hq hw he hy)
 
-/-- Page 158, continuous 6.5.11. With finite independent bidders, capacities in [0,C], jointly measurable conditional value densities positive almost everywhere on a compact interval, monotone conditional scores, no capacity inflation and nonnegative divisible supply, the descending rule with integral charges is dominant-strategy truthful, ex-post voluntary and optimal among feasible Bayesian truthful and interim-voluntary rules with integrable payments. -/
+/-- For finitely many independent bidders with arbitrary capacity laws on [0, C], jointly
+measurable conditional densities of private unit value positive almost everywhere on a common
+compact interval for almost every capacity, risk-neutral quasilinear payoffs up to capacity and no
+overstating capacity, if conditional virtual scores never fall in either coordinate throughout the
+report rectangle, allocating nonnegative divisible supply by descending nonnegative scores with
+integral envelope charges and ties settled by higher capacity then equal shares is
+dominant-strategy truthful, ex-post voluntary and revenue-maximizing among Bayesian truthful rules
+with interim participation at zero, measurable nonnegative deliveries within supply and reported
+capacity and payments integrable overall and at every fixed report. -/
 theorem optimal (hq : 0 ≤ Q) (hf : ∀ i, (F i).Positive) (hr : ∀ i, (F i).Regular) :
     let x := auction (fun i => (F i).score) Q
     Optimum F Q x (charges a x) :=
   optimal_version F hq hf (fun i => (F i).score_measurable) hr
     (fun _ => Filter.EventuallyEq.rfl)
 
-/-- With common scores, the descending allocation rule and its integral charges commute with every permutation of bidder names. -/
+/-- For finitely many bidders using the same score function of unit value and capacity, serving
+nonnegative scores from highest to lowest with ties favoring higher capacity then equal shares and
+charging integral envelope prices from a common starting value makes both deliveries and payments
+independent of bidder names. -/
 theorem anonymous (a Q : ℝ) (v : Report → ℝ) (e : Equiv.Perm I) (r : I → Report) (i : I) :
     let x := auction (I := I) (fun _ => v) Q
     x (r ∘ e) i = x r (e i) ∧ charges a x (r ∘ e) i = charges a x r (e i) := by

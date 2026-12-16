@@ -44,9 +44,11 @@ theorem target_real (i : I) {S : Set ℝ} (hs : MeasurableSet S) :
 
 variable [Fintype I]
 
-/-- For finitely many independent bidders with densities on a compact interval
-and measurable interim probabilities between zero and one there, the Border
-inequalities for all measurable report sets imply every measure cut. -/
+/-- For finitely many independent bids with densities on a common compact interval and
+measurable target chances in [0,1] there, if the total expected promises on any choice of one
+measurable set per bidder are at most one minus the product of the individual miss
+probabilities, weighting each bid law by its target gives measures whose combined mass on those
+sets never exceeds the probability of at least one match. -/
 theorem target_cuts
     (border : ∀ S : I → Set ℝ, (∀ i, MeasurableSet (S i)) →
       (∑ i, ∫ t in S i, A i t ∂(F i).μ) ≤ 1 - ∏ i, (1 - (F i).μ.real (S i))) :

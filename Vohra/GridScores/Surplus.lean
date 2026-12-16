@@ -16,7 +16,10 @@ noncomputable section
 
 variable {I : Type} [Fintype I] [DecidableEq I] (F : I → Law 0 1)
 
-/-- For finitely many independent bids with unit-interval densities and nondecreasing scores, equal sharing among the highest nonnegative lower-endpoint scores almost surely eventually agrees exactly with the continuous allocation, including ties at zero. -/
+/-- For finitely many independent bids with densities on [0,1] and nondecreasing scores, sharing
+one item equally at the highest nonnegative score sampled at the left endpoints of shrinking
+equal cells eventually gives exactly the same allocation as scoring the bids themselves at
+almost every profile, including ties at zero. -/
 theorem sampled_award_eventually (w : I → ℝ → ℝ) (hw : ∀ i, Monotone (w i)) :
     ∀ᵐ r ∂joint F, ∀ᶠ n in atTop,
       lift (award (fun i (k : Fin (n + 1)) => w i (low k))) r = award w r := by
@@ -30,7 +33,10 @@ theorem sampled_award_eventually (w : I → ℝ → ℝ) (hw : ∀ i, Monotone (
   unfold share
   rw [he]
 
-/-- For finitely many independent unit-interval bids with densities positive almost everywhere, the expected virtual surplus of equal sharing among the highest nonnegative lower-endpoint samples of nondecreasing scores converges to that of the continuous score rule. -/
+/-- For finitely many independent bids with densities positive almost everywhere on [0,1] and
+nondecreasing scores, the expected virtual surplus from sharing one item equally at the highest
+nonnegative score sampled at the left endpoints of shrinking equal cells converges to that from
+scoring the bids themselves. -/
 theorem sampled_surplus_tendsto (hf : ∀ i, (F i).Positive)
     (w : I → ℝ → ℝ) (hw : ∀ i, Monotone (w i)) :
     Tendsto (fun n => surplus F (lift (award (fun i (k : Fin (n + 1)) => w i (low k)))))
@@ -55,7 +61,10 @@ theorem sampled_surplus_tendsto (hf : ∀ i, (F i).Positive)
   filter_upwards [hr] with n hn
   rw [hn]
 
-/-- For finitely many independent unit-interval bids with densities positive almost everywhere and nondecreasing scores, expected normalized right-endpoint revenue from the lower-endpoint score auction on each exact-mass grid converges to the continuous envelope revenue. -/
+/-- For finitely many independent bids with densities positive almost everywhere on [0,1] and
+nondecreasing scores, sharing one item equally at the highest nonnegative score sampled at left
+endpoints on shrinking equal grids with exact cell probabilities gives expected revenue from
+normalized right-endpoint charges converging to the continuous auction’s envelope revenue. -/
 theorem sampled_revenue_tendsto (hf : ∀ i, (F i).Positive)
     (w : I → ℝ → ℝ) (hw : ∀ i, Monotone (w i)) :
     Tendsto (fun n => (prior F hf n).expected (Optimal.charges (fun _ => high)

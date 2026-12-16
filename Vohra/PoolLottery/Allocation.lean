@@ -19,8 +19,9 @@ def allocation (I : Type) [Fintype I] [DecidableEq I] (r c : ℝ) : Rule I ℝ :
 
 variable {I : Type} [Fintype I] [DecidableEq I] {r c t : ℝ}
 
-/-- For any finite set of bidders and real cutoffs, the lottery is measurable and anonymous
-and assigns at most one object at every allowed profile. -/
+/-- For any finite set of bidders and real cutoffs, capping bids at the pooling cutoff and sharing
+equally among the highest capped bids that meet the reserve defines a measurable anonymous lottery
+assigning at most one item at every bid profile in [0,1]. -/
 theorem allocation_feasible (I : Type) [Fintype I] [DecidableEq I] (r c : ℝ) :
     Continuous.Feasible 0 1 (allocation I r c) ∧ Border.Anonymous (allocation I r c) := by
   refine ⟨Continuous.share_feasible (s := fun z i => min (z i) c - r) ?_,

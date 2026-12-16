@@ -64,6 +64,10 @@ theorem sent_eq (F : Prior I T) (x : Rule I T) :
     simp [f, Ne.symm hj]
   · simp
 
+/-- For finitely many bidders drawing independently with positive probabilities on a common finite
+type set, a one-object lottery with optional withholding can deliver proposed interim chances
+exactly when each chance times its type probability can be supplied by splitting the probabilities
+of profiles where that bidder has that type. -/
 theorem reduced_transport :
     Reduced F q ↔ LP.Transport.Feasible pair F.prob (joint F q) := by
   constructor

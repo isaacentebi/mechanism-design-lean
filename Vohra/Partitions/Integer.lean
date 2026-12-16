@@ -158,8 +158,9 @@ theorem integer_le (empty : ∀ i, v i ∅ = 0) (h : Fractional y) (bit : Binary
   · simp [ne, worth, empty]
   · rw [eq i b ne]
 
-/-- For finite buyers and goods with zero value for nothing, the integer
-CAP1 maximum equals the best welfare over assignments of whole goods. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing, the
+best zero-one CAP1 allocation with at most one bundle per buyer and one buyer per good attains
+exactly the best whole-assignment welfare with unsold goods allowed. -/
 theorem cap1_integer (empty : ∀ i, v i ∅ = 0) :
     IsGreatest {w | ∃ y, Fractional y ∧ Binary y ∧ LP.dot (worth v) y = w}
       (value held v univ) := by
@@ -171,8 +172,9 @@ theorem cap1_integer (empty : ∀ i, v i ∅ = 0) :
   · rintro _ ⟨y, h, bit, rfl⟩
     exact integer_le empty h bit
 
-/-- For finite buyers and goods with zero value for nothing, the integer
-CAP2 maximum equals the same whole-assignment welfare as integer CAP1. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing, the
+best zero-one CAP2 sale of distinct blocks from one partition into nonempty bundles, at most one
+per buyer, attains exactly the best whole-assignment welfare with unsold goods allowed. -/
 theorem cap2_integer (empty : ∀ i, v i ∅ = 0) :
     IsGreatest {w | ∃ y z, Feasible y z ∧ Binary y ∧ Binary z ∧ LP.dot (worth v) y = w}
       (value held v univ) := by

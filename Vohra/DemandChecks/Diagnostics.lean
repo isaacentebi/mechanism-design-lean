@@ -11,9 +11,10 @@ namespace Vohra.Rationality.Diagnostics
 open Network Filter Topology
 noncomputable section
 
-/-- At budget one in the two-good example with positive prices, assigning gross values
-zero and seven eighths satisfies (7.1) although the proposed minimum of unscaled
-planes gives the second purchase strictly less than seven eighths. -/
+/-- For (1,0) at prices (1/2, 5/4) and (0,1) at prices (1/8, 1) with budget 1, values 0 and
+7/8 satisfy every affordable comparison in Equation 7.1, yet the minimum of the assigned
+values plus the cost changes at the respective starting prices gives the second purchase less
+than 7/8. -/
 theorem interpolation_failure :
     (∀ i j, spend (prices i) (goods j) ≤ 1 → levels j - levels i ≤ costGap prices goods i j) ∧
       utility prices goods levels (fun _ => 1) (goods true) < levels true := by
@@ -49,9 +50,9 @@ private theorem nonsatiated : Nonsatiated u := by
   exact ⟨f t, hmem, fun k => add_nonneg (hw k) hpos.le,
     Real.sqrt_lt_sqrt (hw ()) (lt_add_of_pos_right _ hpos)⟩
 
-/-- For one divisible good at price one and budget zero, square-root utility is concave
-and locally nonsatiated and makes zero optimal, yet no real multiplier makes zero
-maximize the Lagrangian over all nonnegative quantities. -/
+/-- For one nonnegative divisible good at price 1 and budget 0, square-root utility is concave
+and locally nonsatiated and makes zero optimal within budget, yet no real multiple of cost
+subtracted from utility makes zero optimal over all nonnegative quantities. -/
 theorem no_multiplier :
     ConcaveOn ℝ (Set.Ici (0 : Bundle Unit)) u ∧ Nonsatiated u ∧
     Demand (fun _ : Unit => fun _ : Unit => (1 : ℝ)) (fun _ => 0) (fun _ => 0) u ∧
@@ -78,9 +79,9 @@ theorem no_multiplier :
 
 end ZeroBudget
 
-/-- For one divisible good at price one half and budget two, square-root utility plus
-change is maximized at one unit although four units are affordable and give higher
-gross utility. -/
+/-- For one nonnegative divisible good at price 1/2 and budget 2 without borrowing, one unit
+maximizes square-root utility plus change and leaves money over even though four units spend
+the full budget and give higher gross utility. -/
 theorem higher_gross_utility :
     QuasiDemand (fun _ : Unit => fun _ : Unit => (1 / 2 : ℝ)) (fun _ => fun _ => 1)
       (fun _ => 2) ZeroBudget.u ∧
@@ -98,8 +99,9 @@ namespace ZeroScale
 
 def price (i k : Bool) : ℝ := if i = k ∨ i = false then 2 else 1
 
-/-- With two positive price vectors and two unit purchases each costing two, allowing
-just one zero row multiplier eliminates all negative cycles even though GARP fails. -/
+/-- Buying (1,0) at prices (2,2) and (0,1) at prices (1,2) costs 2 each time and permits a
+cycle of weakly cheaper switches with a strict saving at the starting prices, yet scaling the
+two rows of cost changes by 1 and 0 removes all negative cycles. -/
 theorem zero_scale :
     (∀ i k, 0 < price i k) ∧ (∀ i, 0 ≤ goods i ∧ spend (price i) (goods i) = 2) ∧
     (∃ s : Bool → ℝ, (∀ i, 0 ≤ s i) ∧ (∃ i, 0 < s i) ∧ (∃ i, s i = 0) ∧

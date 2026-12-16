@@ -57,8 +57,11 @@ theorem Path.forget {n : ℕ} (h : Path m e v rule p n q) : Path m e v unrestric
   | refl => exact .refl
   | step _ u _ ih => exact ih.step u trivial
 
-/-- Under (5.4) there exists a sequence of minimal shortages ending in
-the Vickrey division. Conversely any such sequence implies (5.4). -/
+/-- (Theorem 5.4.5, existence) In a finite bundle market with at least one assignment, freedom
+to discard any buyer’s bundle and nonnegative integer values (zero for nothing), some choice of
+minimally undersupplied groups using known values gives all buyers their welfare contributions
+as net payoffs at clearing after unit raises from zero on all their demanded bundles exactly
+when each group’s removal costs at least its members’ separate welfare losses combined. -/
 theorem attainable_iff (env : Market m e v) : ASC m v ↔
     ∃ p a, Finished m e v unrestricted p a ∧
       ∀ i, v i (m a i) - p i (m a i) = marginal m v i := by
@@ -90,9 +93,11 @@ theorem unchanged_others (m : A → I → B) (same : ∀ j, j ≠ i → w j = v 
   exact le_antisymm ((hz.trans (eq z)).trans_le (assignment_le m v _ _))
     ((ht.trans (eq t).symm).trans_le (assignment_le m w _ _))
 
-/-- Any completed run for an alternative report by i, with everyone
-else truthful, gives i at most their true marginal product. This bound
-does not require a substitutes assumption at either profile. -/
+/-- In a finite bundle market with at least one assignment and freedom to discard any buyer’s
+bundle, if one buyer consistently reports a false valuation, all others bid sincerely and all
+reports are nonnegative integers (zero for nothing), clearing after unit raises from zero on
+every demanded bundle of a minimally undersupplied group gives that buyer at most their true
+welfare contribution as value minus price. -/
 theorem deviation_bound (env : Market m e w) (same : ∀ j, j ≠ i → w j = v j)
     (fake : Finished m e w other q b) :
     v i (m b i) - q i (m b i) ≤ marginal m v i := by
@@ -107,9 +112,11 @@ theorem deviation_bound (env : Market m e w) (same : ∀ j, j ≠ i → w j = v 
   unfold marginal
   linarith
 
-/-- Lemma 5.4.6 with its payment hypothesis explicit. When the honest
-run gives i their marginal product, no consistent false valuation helps,
-even if it changes the choice of coalitions or destroys substitutes. -/
+/-- In a finite bundle market with at least one assignment, freedom to discard any buyer’s
+bundle and nonnegative integer values (zero for nothing), if both runs clear after unit raises
+from zero on every demanded bundle of a minimally undersupplied group and the honest rule
+selects a buyer only while their surplus exceeds their welfare contribution, that buyer cannot
+gain by one fixed false valuation of the same form while others bid sincerely. -/
 theorem sincere (env : Market m e v) (guard : Protected m e v rule i)
     (honest : Finished m e v rule p a) (env' : Market m e w)
     (same : ∀ j, j ≠ i → w j = v j) (fake : Finished m e w other q b) :
@@ -154,18 +161,22 @@ theorem substitutes_low (gs : ∀ i, Items.Substitutes (v i)) (i : I) :
   unfold marginal
   linarith
 
-/-- Theorem 5.4.5 with gross substitutes. For nonnegative normalized
-integer values on all bundles, every terminal charge is the Vickrey
-externality, for arbitrary minimal-shortage and allocation tie breaking. -/
+/-- (Theorem 5.4.5 under gross substitutes) For finitely many buyers and goods, unsold goods
+allowed and nonnegative integer gross-substitutes values for all bundles (zero for nothing),
+every run clearing after unit raises from zero on every demanded bundle of a minimally
+undersupplied group charges each buyer the welfare their presence costs the others, however ties
+are broken. -/
 theorem substitutes_vickrey (hv : Normal ∅ v) (integer : Integral v)
     (gs : ∀ i, Items.Substitutes (v i)) (done : Finished Items.held ∅ v rule p a) (i : I) :
     p i (Items.held a i) = value Items.held v (univ.erase i) -
       ∑ j ∈ univ.erase i, v j (Items.held a j) :=
   vickrey ⟨hv, integer, discard_goods⟩ (substitutes_low gs) done i
 
-/-- Lemma 5.4.6 for gross substitutes at the true profile. No bidder
-gains by following any one false nonnegative normalized integer valuation
-when all others bid sincerely. The false valuation may have complements. -/
+/-- (Lemma 5.4.6 under gross substitutes) For finitely many buyers and goods with unsold goods
+allowed and nonnegative integer private values for all bundles with nothing worth zero, if true
+values satisfy gross substitutes and others bid sincerely, no fixed false valuation of the same
+form, even with complements, improves value minus charge when both runs clear after unit
+increases from zero on every demanded bundle of a minimally undersupplied group. -/
 theorem substitutes_sincere (hv : Normal ∅ v) (integer : Integral v)
     (gs : ∀ i, Items.Substitutes (v i)) (honest : Finished Items.held ∅ v rule p a)
     (hw : Normal ∅ w) (integer' : Integral w) (same : ∀ j, j ≠ i → w j = v j)

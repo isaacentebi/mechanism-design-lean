@@ -46,7 +46,9 @@ theorem utility_monotone (h : HonestOn (Icc a b) q p) (hq : ∀ t ∈ Icc a b, 0
   exact sub_nonneg.mp ((mul_nonneg (sub_nonneg.mpr hst) (hq s hs)).trans
     (utility_bounds h hs ht).1)
 
-/-- For any truthful linear private-value menu on a nonempty closed interval, utility is absolutely continuous and has derivative equal to quantity almost everywhere, including for discontinuous quantity rules. -/
+/-- If reporting truthfully maximizes type times quantity minus payment on a nonempty compact
+interval, the resulting payoff is absolutely continuous and its slope equals quantity almost
+everywhere, even if quantity jumps. -/
 theorem utility_regular (hab : a ≤ b) (h : HonestOn (Icc a b) q p) :
     AbsolutelyContinuousOnInterval (fun t => t * q t - p t) a b ∧
     ∀ᵐ t : ℝ, t ∈ Icc a b → HasDerivAt (fun x => x * q x - p x) (q t) t := by
@@ -137,7 +139,9 @@ theorem revenue_from_envelope {gross : ℝ → ℝ} {u : ℝ}
     intervalIntegral.integral_sub hval hr, intervalIntegral.integral_mul_const, F.total, one_mul,
     F.rent_integral hg, intervalIntegral.integral_sub hval (hg.continuousOn_mul F.tail_continuous)]
 
-/-- With a normalized density and truthful linear private-value payments on a compact interval, mean revenue equals the integral of quantity times type times density less the survival term, minus bottom utility, even if the density vanishes. -/
+/-- If truthful reporting maximizes type times quantity minus payment on a compact interval with
+any probability density, mean payment equals the integral of quantity times the difference
+between type times density and the probability of a higher type, less the lowest type’s payoff. -/
 theorem density_revenue (h : HonestOn (Icc a b) q p) :
     (∫ t in a..b, F.pdf t * p t) =
       (∫ t in a..b, (t * F.pdf t - (1 - F.cdf t)) * q t) - (a * q a - p a) := by
@@ -151,7 +155,9 @@ theorem density_revenue (h : HonestOn (Icc a b) q p) :
   intro t _
   ring
 
-/-- With a normalized density positive almost everywhere on a compact interval and a truthful linear private-value menu, mean payment equals mean virtual value times quantity less the lowest type's utility. -/
+/-- If truthful reporting maximizes type times quantity minus payment on a compact interval with
+a probability density positive almost everywhere, mean payment equals the mean of virtual value
+times quantity minus the lowest type’s payoff. -/
 theorem expected_revenue (hf : F.Positive) (h : HonestOn (Icc a b) q p) :
     (∫ t in a..b, F.pdf t * p t) =
       (∫ t in a..b, F.pdf t * (F.virtual t * q t)) - (a * q a - p a) := by

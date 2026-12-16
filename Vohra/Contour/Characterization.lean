@@ -117,16 +117,19 @@ theorem independent_iff_potential (hS : Convex ℝ S) (smooth : ∀ y, ContDiff 
     intro x y hx hy hxs hys h0 h1
     rw [(hu x hx hxs).2, (hu y hy hys).2, h0, h1]
 
-/-- On a convex finite-dimensional domain with quasilinear dot-product
-values, the two-cycle test and smooth path independence suffice for
-implementation even for unbounded allocations. -/
+/-- For one quasilinear agent with private dot-product values on a convex finite-dimensional type
+set, even an unbounded allocation admits truthful real prices if no swap of two types’ allocations
+raises their combined value and its line integrals along smooth paths exist and depend only on the
+endpoints. -/
 theorem implementable_of_smooth (hS : Convex ℝ S) (pairs : Pairwise S dot g)
     (h : Independent S g (ContDiff ℝ ∞)) : Implementable (restricted S dot g) :=
   (path_iff hS (dot_affine S)).mpr ⟨pairs, h.potential hS⟩
 
-/-- With convex dot-product types and allocations bounded on compact subsets,
-the two-cycle test and path independence characterize implementation for
-any class between smooth and absolutely continuous paths. -/
+/-- For one quasilinear agent with private dot-product values on a convex finite-dimensional type
+set and allocations bounded on compact subsets, real prices make truth optimal exactly when swapping
+any two types’ allocations never raises their combined value and the allocation’s line integrals
+exist and depend only on the endpoints for the chosen class of paths, which must include all smooth
+paths and contain only absolutely continuous paths. -/
 theorem characterization (hS : Convex ℝ S) (hb : BoundedOnCompacts S g)
     (smooth : ∀ y, ContDiff ℝ ∞ y → P y)
     (ac : ∀ y, P y → AbsolutelyContinuousOnInterval y 0 1) :
@@ -141,24 +144,27 @@ theorem smooth_piecewise (x : ℝ → K → ℝ) (hx : ContDiff ℝ ∞ x) :
     PiecewiseC1 x 0 1 :=
   .smooth zero_le_one (hx.of_le (by simp)).contDiffOn
 
-/-- With convex finite-dimensional dot-product types and allocations bounded
-on compact subsets, truthful prices exist exactly when every pair passes
-and smooth paths with the same endpoints have equal integrals. -/
+/-- For one quasilinear agent with private dot-product values on a convex finite-dimensional type
+set and allocations bounded on compact subsets, real prices make truth optimal exactly when swapping
+any two types’ allocations never raises their combined value and the allocation’s line integrals
+along all smooth paths exist and depend only on the endpoints. -/
 theorem smooth_iff (hS : Convex ℝ S) (hb : BoundedOnCompacts S g) :
     Implementable (restricted S dot g) ↔ Pairwise S dot g ∧ Independent S g (ContDiff ℝ ∞) :=
   characterization hS hb (fun _ h => h) (fun y hy => (smooth_piecewise y hy).ac)
 
-/-- For convex dot-product types and allocations bounded on compact subsets,
-truthful prices exist exactly when every pair passes and integrals agree
-along continuous piecewise C¹ paths with the same endpoints. -/
+/-- For one quasilinear agent with private dot-product values on a convex finite-dimensional type
+set and allocations bounded on compact subsets, real prices make truth optimal exactly when swapping
+any two types’ allocations never raises their combined value and the allocation’s line integrals
+along all continuous piecewise C¹ paths exist and depend only on the endpoints. -/
 theorem piecewise_iff (hS : Convex ℝ S) (hb : BoundedOnCompacts S g) :
     Implementable (restricted S dot g) ↔ Pairwise S dot g ∧
       Independent S g (fun y => PiecewiseC1 y 0 1) :=
   characterization hS hb smooth_piecewise (fun _ h => h.ac)
 
-/-- On convex dot-product types with allocations bounded on compact subsets,
-truthful prices exist exactly when every pair passes and integrals agree
-along absolutely continuous paths with the same endpoints. -/
+/-- For one quasilinear agent with private dot-product values on a convex finite-dimensional type
+set and allocations bounded on compact subsets, real prices make truth optimal exactly when swapping
+any two types’ allocations never raises their combined value and the allocation’s line integrals
+along all absolutely continuous paths exist and depend only on the endpoints. -/
 theorem ac_iff (hS : Convex ℝ S) (hb : BoundedOnCompacts S g) :
     Implementable (restricted S dot g) ↔ Pairwise S dot g ∧
       Independent S g (fun y => AbsolutelyContinuousOnInterval y 0 1) :=

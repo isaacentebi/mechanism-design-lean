@@ -98,9 +98,9 @@ theorem interim_top (i : I) (hc : c ∈ unit) (le : r ≤ c) (high : c ≤ t) :
   rw [geom_sum_mul_neg, ← pool_mass F i hc le]
   ring
 
-/-- For finite i.i.d. bidders with any density on the unit interval and ordered cutoffs in
-that interval, the simultaneous lottery implements (6.30) for every bidder at every allowed
-report, with the upper cutoff in the pool. -/
+/-- For n ≥ 1 bids drawn independently from one density on [0,1] and cutoffs 0 ≤ r ≤ c ≤ 1, sharing
+the item equally among bids at least c or, if none qualify, among the highest bids meeting r and
+otherwise withholding it gives every report in [0,1] its winning chance in (6.30). -/
 theorem interim_eq (hr : 0 ≤ r) (le : r ≤ c) (hc : c ≤ 1) (i : I) :
     EqOn (interim (fun _ => F) (allocation I r c) i) (chance F (Fintype.card I) r c) unit := by
   intro t ht

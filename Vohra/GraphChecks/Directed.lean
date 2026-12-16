@@ -21,8 +21,8 @@ instance : Quiver Vertex := ⟨Arc⟩
 
 def directed123 : Path one three := .cons (.cons .nil Arc.a12) Arc.a23
 
-/-- With the four ordered pairs printed for Figure 3.3, the sequence
-1→2→3 is a simple directed path while 1→3→2 is not a directed walk. -/
+/-- With only arcs 1→2, 2→3, 3→1 and 2→1 on vertices 1 through 4, the sequence 1→2→3 is a
+simple directed path and 1→3→2 fails to be a directed walk (Figure 3.3). -/
 theorem directed_paths :
     directed123.vertices = [one,two,three] ∧ directed123.vertices.Nodup ∧
     ¬∃ p : Path one two, p.vertices = [one,three,two] := by
@@ -59,9 +59,9 @@ def fromRoot (i : Shown) : Path root i := by
   | three => exact .cons (.cons .nil (show root ⟶ middle from Arc.a12)) Arc.a23
   | four => exact (h rfl).elim
 
-/-- The three drawn vertices of Figure 3.3 form a strongly connected
-directed graph, but the stated four-vertex graph has an isolated vertex
-4 and fails strong connectivity. -/
+/-- With only arcs 1→2, 2→3, 3→1 and 2→1, the three vertices drawn in Figure 3.3 are
+strongly connected while vertex 4 in the printed list is isolated, so the full graph fails
+strong connectivity. -/
 theorem omitted_vertex :
     Connected Shown ∧ (∀ i, ¬Nonempty (i ⟶ four) ∧ ¬Nonempty (four ⟶ i)) ∧
     ¬Connected Vertex := by

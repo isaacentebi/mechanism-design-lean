@@ -16,13 +16,17 @@ def firstGain : Option (Fin 4 × List (Fin 2) × Fin 2 × ℚ × ℚ) :=
     (i, List.ofFn r, s, payoff market charges i r (r i), payoff market charges i r s)
 
 set_option maxHeartbeats 1000000 in
-/-- For four quasilinear buyers and the two-round ascending prices, the
-checker first finds buyer 3 at (0,0,0,1) gaining one by reporting zero. -/
+/-- If four buyers report zero or one and two rounds from zero give the first good to buyer 3 at
+their reported value and the second to buyer 1 for one unit with losers paying zero, the first
+profitable lie is buyer 3 bidding zero at (0,0,0,1) and raising value minus charge from zero to
+one. -/
 theorem first_lie : firstGain = some (3,[0,0,0,1],0,0,1) := by
   decide +kernel
 
-/-- At the final quotes every buyer can participate and welfare is
-maximal at all sixteen profiles, but truth fails and the rule is repairable. -/
+/-- If buyer 0 needs both goods and buyers 1 and 2 need the second for value one, buyer 3 needs
+the first for their binary value and failure pays zero, giving 3 the first good at their bid and
+1 the second for one unit is efficient and voluntary at zero across 16 profiles and 25
+placements, yet a lie pays and changing charges can fix it. -/
 theorem checks :
     (grade market charges).exit = none ∧ (grade market charges).improvement = none ∧
     (grade market charges).passes = false ∧ obstruction market = none := by
@@ -32,8 +36,10 @@ theorem checks :
 
 def repaired : Profiles.Charges 4 2 := fun i _ => if i = 1 then 1 else 0
 
-/-- The executable pivot formula charges buyer 1 one unit and everyone
-else zero at every profile of this four-buyer auction. -/
+/-- If buyer 0 needs both goods and buyers 1 and 2 need the second for value one, buyer 3 needs
+the first for their binary value and failure pays zero, for the split giving 3 the first good
+and 1 the second, the checker compares all 25 placements and charges only buyer 1 a pivot fee of
+one at every binary profile. -/
 theorem computed_pivot : Profiles.pivot market = repaired := by
   symm
   apply (pivot_iff market _).mpr
@@ -46,8 +52,10 @@ private theorem prices : ∀ i : Fin 4, ∀ t : Fin 2,
     Checker.highest (market.input i (fun _ => 0)) t = (if i = 1 then 1 else 0) := by
   decide +kernel
 
-/-- Here the highest truthful voluntary charges agree with VCG at all
-sixteen profiles and pass the three checks against all 25 placements. -/
+/-- If buyer 0 needs both goods and buyers 1 and 2 need the second for value one, buyer 3 needs
+the first for their binary value and failure pays zero, the split giving 3 the first good and 1
+the second passes all three checks across 16 profiles and 25 placements at VCG charges, which
+are also the highest truthful charges allowing participation at zero. -/
 theorem same_repair :
     highest market = Profiles.pivot market ∧ (grade market repaired).passes = true := by
   have eq : highest market = repaired := by

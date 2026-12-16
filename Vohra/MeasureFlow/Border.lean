@@ -16,10 +16,11 @@ noncomputable section
 
 variable {a b : ℝ} {I : Type} [Fintype I] [DecidableEq I]
 
-/-- For one object and finite independent bidders with arbitrary
-densities on a common compact interval, measurable target probabilities
-are feasible at every report exactly when all bidder-specific measurable
-sets pass the Border inequality. -/
+/-- For finitely many independent bids with densities on a common compact interval and
+measurable target winning chances in [0,1] there, one measurable lottery awarding at most one
+item delivers every target at every allowed report exactly when, for any choice of one
+measurable set per bidder, total expected promises on those sets never exceed the chance that at
+least one bid falls in its set. -/
 theorem border_iff (F : I → Law a b) (A : I → ℝ → ℝ)
     (hm : ∀ i, Measurable (A i)) (hb : ∀ i t, t ∈ Icc a b → A i t ∈ Icc 0 1) :
     (∃ x, Feasible a b x ∧ ∀ i, EqOn (interim F x i) (A i) (Icc a b)) ↔
@@ -35,10 +36,11 @@ theorem border_iff (F : I → Law a b) (A : I → ℝ → ℝ)
   exact MeasureFlow.exact_of_implements F A hm hb
     ((MeasureFlow.target_cuts F A hm hb tests).implements fun i => measurable_pi_apply i)
 
-/-- With one item, a nonempty finite set of i.i.d. bidders with a density
-on a compact interval and a common measurable probability schedule,
-anonymous implementation at every report is equivalent to the common-set
-inequalities on page 134. -/
+/-- For a positive finite number of independent bids drawn from one density on a compact
+interval and a common measurable target winning chance in [0,1] there, an anonymous measurable
+lottery awarding at most one item meets the target at every report in the interval exactly when
+total expected promises on each common measurable set never exceed the probability of at least
+one bid in it. -/
 theorem border_iid_iff (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
     (F : Law a b) (A : ℝ → ℝ) (hm : Measurable A) (hb : ∀ t ∈ Icc a b, A t ∈ Icc 0 1) :
     (∃ x : Rule I ℝ, Feasible a b x ∧ Border.Anonymous x ∧
@@ -48,10 +50,11 @@ theorem border_iid_iff (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
     (fun _ => hb)]
   exact ⟨fun ⟨x,hx,_,he⟩ => ⟨x,hx,he⟩,fun ⟨_,hx,he⟩ => Cuts.anonymous F hx he⟩
 
-/-- For common nondecreasing winning probabilities on a compact type
-interval and a nonempty finite set of i.i.d. bidders with any density,
-one-item feasibility at every report is equivalent to the upper-tail
-bounds alone, and the lottery can be anonymous. -/
+/-- For a positive finite number of independent bids drawn from one density on a compact
+interval and a common measurable nondecreasing target winning chance in [0,1] there, an
+anonymous measurable lottery awarding at most one item meets the target at every allowed report
+exactly when total expected promises above every cutoff in the interval never exceed the
+probability that some bid exceeds it. -/
 theorem border_tails_iff (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
     (F : Law a b) (A : ℝ → ℝ) (hm : Measurable A) (hb : ∀ t ∈ Icc a b, A t ∈ Icc 0 1)
     (mono : MonotoneOn A (Icc a b)) :

@@ -94,6 +94,8 @@ theorem binding_pool (pos : ∀ t, 0 < v t) (hv : StrictMono v)
   unfold table linear at h
   exact ⟨he, le_antisymm ((mul_le_mul_iff_right₀ (pos s)).mp (by linarith)) (mono le)⟩
 
+/-- For a nonempty finite list of strictly increasing positive values and nondecreasing quantities,
+all normalized charges fit the budget exactly when the highest type’s charge does. -/
 theorem bill_iff [Nonempty T] (pos : ∀ t, 0 < v t) (hv : StrictMono v)
     (mono : Monotone q) : bill v q ≤ b ↔ ∀ t, price v q t ≤ b := by
   obtain ⟨m, _, hm⟩ := exists_max_image (univ : Finset T) id univ_nonempty
@@ -101,7 +103,10 @@ theorem bill_iff [Nonempty T] (pos : ∀ t, 0 < v t) (hv : StrictMono v)
   rw [bill_eq v q top]
   exact ⟨fun h t => (payments_mono pos mono (price_IC hv mono) (top t)).trans h, fun h => h m⟩
 
-/-- On finite positive strictly increasing private values, any truthful interim-voluntary nonnegative quantity rule with a nonnegative budget can be reduced pointwise so that its normalized truthful charges equal the original payments clipped below at zero and still respect the budget. -/
+/-- For finitely many strictly increasing positive values and nonnegative quantities, if truth
+maximizes value times quantity minus payment with nonnegative payoff and every payment fits a
+nonnegative budget, a nonnegative nondecreasing schedule no larger at any type has normalized
+charges equal to the original payments with subsidies replaced by zero. -/
 theorem normalize (pos : ∀ t, 0 < v t) (hv : StrictMono v) (hb : 0 ≤ b)
     (nn : ∀ t, 0 ≤ q t) (ic : Honest (table (linear v) q) p)
     (ir : IR (table (linear v) q) p) (cap : ∀ t, p t ≤ b) :

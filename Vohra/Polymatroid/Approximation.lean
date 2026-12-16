@@ -37,9 +37,10 @@ private theorem fine_grid (hB : 0 < B) (ct : ∀ i, ContinuousOn (u i) (Set.Icc 
 
 variable [DecidableEq E] {g : Finset E → ℝ}
 
-/-- For finitely many coordinates with continuous concave returns on a common interval from zero to
-a positive upper bound, a sufficiently fine uniform grid and one greedy optimization of its chord
-slopes achieve any prescribed positive accuracy on the polymatroid. -/
+/-- For a nonempty finite set of nonnegative quantities with subset sums bounded by a nondecreasing
+submodular rank zero on the empty set, if each separate return is continuous and concave on [0,B]
+and B > 0 covers all feasible quantities, greedily filling positive slopes on a sufficiently fine
+uniform grid comes within any prescribed positive error of the maximum total return. -/
 theorem continuous_greedy (hg : IsRank g) (hB : 0 < B) (bound : ∀ i, g {i} ≤ B)
     (hc : ∀ i, ConcaveOn ℝ (Set.Icc 0 B) (u i))
     (ct : ∀ i, ContinuousOn (u i) (Set.Icc 0 B)) (pos : 0 < ε) :
@@ -72,9 +73,10 @@ theorem continuous_greedy (hg : IsRank g) (hB : 0 < B) (bound : ∀ i, g {i} ≤
 
 open Filter Topology
 
-/-- On a nonempty finite polymatroid with continuous concave coordinate returns on a bounded
-interval covering all feasible quantities, some sequence of greedy grid allocations converges to
-an exact optimizer. -/
+/-- For a nonempty finite set of nonnegative quantities with subset sums bounded by a nondecreasing
+submodular rank zero on the empty set, if each separate return is continuous and concave on [0,B]
+and B > 0 covers all feasible quantities, some sequence of greedy solutions on uniform grids
+converges to an exact maximizer of total return. -/
 theorem greedy_limit (hg : IsRank g) (hB : 0 < B) (bound : ∀ i, g {i} ≤ B)
     (hc : ∀ i, ConcaveOn ℝ (Set.Icc 0 B) (u i))
     (ct : ∀ i, ContinuousOn (u i) (Set.Icc 0 B)) :

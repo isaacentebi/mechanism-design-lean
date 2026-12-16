@@ -26,13 +26,17 @@ theorem obstruction_correct (h : obstruction M = some (i,r,a,moves,w)) :
   rw [obstruction_some h] at hc
   exact hc
 
-/-- Every returned obstruction for a finite rational market lists the reports of a closed walk of strictly negative cost in that bidder's fixed-opponent graph. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders and rational private values, every cycle returned by the scan is a closed sequence of
+reports with strictly negative total cost for the named bidder at the stated opposing reports. -/
 theorem obstruction_cycle (h : obstruction M = some (i,r,a,moves,w)) :
     w < 0 ∧ ∃ c : Network.Route a a, Floyd.reports c = moves ∧
       Network.cost (IC.arc (IC.slice M.realValue M.give i r)) c = (w : ℝ) :=
   ⟨(obstruction_correct h).2.1,(obstruction_correct h).1⟩
 
-/-- If the full scan returns an obstruction, no unrestricted real profile charges implement this finite private-value rule in dominant strategies. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders, rational private values and payoff equal to value minus charge, a cycle returned by the
+scan rules out any real charges or subsidies making honesty weakly dominant. -/
 theorem obstruction_impossible (h : obstruction M = some (i,r,a,moves,w)) :
     ¬ ∃ q, IC.DSIC M.realValue M.give q := by
   rw [← obstruction_none_iff_dsic,h]
@@ -45,7 +49,10 @@ theorem obstruction_gain (h : obstruction M = some (i,r,a,moves,w))
       (fun t => q i (update r i t)) b.1 b.2).sum = -(w : ℝ) :=
   (obstruction_correct h).2.2.2.1 _
 
-/-- For any real profile charges on a finite rational market, some listed deviation in a returned obstruction gives strictly higher payoff with all opponents fixed. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders, rational private values and payoff equal to value minus charge, under any real charges
+or subsidies a cycle returned by the scan contains a strictly profitable lie for the named
+bidder with the other reports fixed. -/
 theorem obstruction_lie (h : obstruction M = some (i,r,a,moves,w))
     (q : Fin m → Profile m n → ℝ) :
     ∃ b ∈ moves, M.realValue i b.1 (M.give (update r i b.1)) - q i (update r i b.1) <
@@ -59,7 +66,10 @@ theorem obstruction_lie (h : obstruction M = some (i,r,a,moves,w))
   obtain ⟨b,hb,rfl⟩ := List.mem_map.mp hx
   exact sub_nonpos.mpr (hq b hb)
 
-/-- For any rational profile charges on a finite rational market, the executable search on the returned cycle finds a listed, strictly profitable lie with all opponents fixed. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders and rational private values and charges, the checker finds a change on any returned
+cycle that strictly increases the named bidder’s value minus charge with the other reports
+fixed. -/
 theorem obstruction_findLie (h : obstruction M = some (i,r,a,moves,w)) (p : Charges m n) :
     ∃ b, Checker.findLie (M.input i r) (schedule p i r) moves = some b ∧ b ∈ moves ∧
       M.value i b.1 (M.give (update r i b.1)) - p i (update r i b.1) <

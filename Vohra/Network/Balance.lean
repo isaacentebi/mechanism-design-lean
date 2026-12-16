@@ -10,8 +10,9 @@ noncomputable section
 
 variable {V : Type} [Fintype V] {x : Flow V} {b : V → ℝ}
 
-/-- Observation 1. In a finite network satisfying the balance equations,
-total supply at the negative-balance nodes equals total positive demand. -/
+/-- In a finite directed network where real inflow minus outflow equals net demand at each
+vertex, total supply at vertices with negative net demand equals total demand at vertices
+with positive net demand. -/
 theorem supply_demand (h : balance x = b) :
     ∑ i with b i < 0, -b i = ∑ i with 0 < b i, b i := by
   have zero := sum_balance x
@@ -24,8 +25,9 @@ theorem supply_demand (h : balance x = b) :
     split_ifs <;> linarith
   exact (sub_eq_zero.mp (eq.symm.trans zero)).symm
 
-/-- Observation 2. For finite real flows with zero total net demand,
-the balance at any chosen node follows from all the other balances. -/
+/-- For real flows on a finite directed network with net demands summing to zero, if inflow
+minus outflow equals net demand at every vertex except possibly one, it does so at the
+remaining vertex as well. -/
 theorem redundant (h : ∑ i, b i = 0) (v : V)
     (rest : ∀ i, i ≠ v → balance x i = b i) : balance x v = b v := by
   classical
@@ -37,9 +39,10 @@ theorem redundant (h : ∑ i, b i = 0) (v : V)
     sum_congr rfl fun i hi => rest i (mem_erase.mp hi).1
   linarith
 
-/-- On a finite network with finite real bounds, subtracting the lower
-flows gives an equivalent nonnegative problem with residual demands
-and capacities, and shifts every objective by the same amount. -/
+/-- For real flows with finite lower and upper bounds and linear arc costs on a finite
+directed network, subtracting each lower bound from its flow and capacity and subtracting
+the lower bounds’ net inflows from demand preserves feasibility in both directions and
+reduces cost by the cost of the lower bounds. -/
 theorem lower_bounds (lo hi w : Flow V) :
     (Feasible x b lo hi ↔ Feasible (x - lo) (b - balance lo) 0 (hi - lo)) ∧
     expense w x = expense w (x - lo) + expense w lo := by

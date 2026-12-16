@@ -22,7 +22,10 @@ theorem highest_payoff (M : Market m n k) (i : Fin m) (r : Profile m n) (t s : F
 
 end PriceSearch
 
-/-- On a finite rational market passing the full scan, each highest charge is certified by a shortest walk of binding deviations from a type with zero truthful payoff at those same opponents' reports. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders, rational private values and payoff equal to value minus charge, if the scan finds no
+negative cycle, each highest voluntary truthful charge is certified with opponents’ reports
+fixed by a shortest path from a type earning zero along which each listed lie ties the truth. -/
 theorem highest_shortest (h : obstruction M = none) (i : Fin m) (r : Profile m n) :
     ∃ t, payoff M (highest M) i (update r i t) t = 0 ∧
       realCharges (highest M) i r = M.realValue i t (M.give (update r i t)) +

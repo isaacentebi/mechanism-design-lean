@@ -123,7 +123,10 @@ private theorem pieces_eq (y : ℝ → ℝ) (r : ℝ) :
   unfold weighted charge envelope surplus virtualNet remaining
   constructor <;> ring
 
-/-- The polar area weight converts the discrete virtual-surplus calculation to an integral identity for every nonnegative monotone length schedule, including discontinuous schedules. -/
+/-- On a ray of radii r in [0, 1] with private dot-product values, quasilinear payoffs,
+nonnegative nondecreasing bundle lengths x, envelope prices giving zero utility at the origin and
+cost equal to half the squared length, profit weighted by radius integrates to the same amount as
+((3r²−1)x−rx²)/2. -/
 theorem virtual_identity (hm : MonotoneOn y radii) (hy0 : ∀ r ∈ radii, 0 ≤ y r) :
     IntervalIntegrable (weighted y) volume 0 1 ∧
     IntervalIntegrable (fun r => virtualNet r (y r)) volume 0 1 ∧

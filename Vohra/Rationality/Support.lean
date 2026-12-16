@@ -58,9 +58,11 @@ theorem QuasiDemand.supports (h : QuasiDemand p x B u) (i k : I) :
     apply le_trans _ (le_sup' (slope p x u i) (mem_univ k))
     simp [slope, pos]
 
-/-- For finite observations of affordable nonnegative bundles, concave
-quasilinear utility with no borrowing exists exactly when the full difference
-inequalities hold with factors at least one, equal to one at slack budgets. -/
+/-- For a finite nonempty sample of affordable nonnegative purchases of finitely many
+divisible goods at given budgets, one concave utility plus change explains demand without
+borrowing exactly when values can be assigned so each value change, even for an unaffordable
+switch, is at most the cost change at starting prices times a factor per starting observation
+of at least 1, fixed at 1 where money remains. -/
 theorem quasi_iff (hx : ∀ i, 0 ≤ x i ∧ spend (p i) (x i) ≤ B i) :
     (∃ u, QuasiDemand p x B u) ↔
       ∃ (y s : I → ℝ), Marginal p x B s ∧ ∀ i j, y j - y i ≤ s i * costGap p x i j := by
@@ -80,9 +82,11 @@ theorem quasi_iff (hx : ∀ i, 0 ≤ x i ∧ spend (p i) (x i) ≤ B i) :
     · rw [hs.2 i slack] at bound
       linarith
 
-/-- For finite affordable nonnegative purchases with no borrowing, a concave
-quasilinear explanation exists exactly when scaling each row by a factor at
-least one, fixed to one for purchases with change, removes all negative cycles. -/
+/-- For a finite nonempty sample of affordable nonnegative purchases of finitely many
+divisible goods at given budgets, one concave utility plus change explains demand without
+borrowing exactly when all cycles, including unaffordable switches, have nonnegative total
+cost change after scaling each switch at its starting prices by a factor per starting
+observation of at least 1, fixed at 1 where money remains. -/
 theorem quasi_cycles_iff (hx : ∀ i, 0 ≤ x i ∧ spend (p i) (x i) ≤ B i) :
     (∃ u, QuasiDemand p x B u) ↔ ∃ s, Marginal p x B s ∧
       @NoNegative I (complete I) (fun i j => s i * costGap p x i j) := by
@@ -95,8 +99,10 @@ theorem quasi_cycles_iff (hx : ∀ i, 0 ≤ x i ∧ spend (p i) (x i) ≤ B i) :
     obtain ⟨y, hy⟩ := (feasible_iff (connected_complete I)).mpr h
     exact ⟨y, s, hs, fun i j => @hy i j ()⟩
 
-/-- If every observed bundle is affordable at every observation, the book's
-unscaled cycle test is equivalent to concave quasilinear rationalizability. -/
+/-- For a finite nonempty sample of nonnegative purchases of finitely many divisible goods
+with every observed bundle affordable at every observation, one concave utility plus change
+explains demand without borrowing exactly when each cycle of switches has nonnegative total
+cost change at the successive starting prices. -/
 theorem affordable_iff (hx : ∀ i, 0 ≤ x i) (all : ∀ i j, spend (p i) (x j) ≤ B i) :
     (∃ u, QuasiDemand p x B u) ↔ AffordableTest p x B := by
   refine ⟨fun ⟨_, h⟩ => h.test, ?_⟩

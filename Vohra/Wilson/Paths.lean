@@ -39,7 +39,9 @@ private theorem price_rise (r R : T → ℝ) {k i : T} (hn : nextType k = i) :
     price r R i - price r R k = r i * (R i - R k) := by
   simpa only [price, linear, hn, mul_sub] using charge_step (linear r) R k
 
-/-- Equations 6.39 and 6.42. For any finite ordered radii and lengths, the discrete envelope charge is the sum of each radius times the increase from the preceding length, starting at zero. -/
+/-- For any finite ordered list of radii and lengths, the discrete envelope price at a ring sums
+each radius up to that ring times the change from the previous length, starting with length zero
+(6.39 and 6.42). -/
 theorem price_sum (r R : T → ℝ) (i : T) :
     price r R i = ∑ j with j ≤ i, r j * (R j - priorLength R j) := by
   induction i using WellFoundedLT.induction with
@@ -129,7 +131,11 @@ theorem Radial.cost_eq (r R : T → ℝ) (angle : A → ℝ)
     simp only [arc, rootedValues, values, aligned, gross_ray, project_self]
     linarith [price_rise r R hn]
 
-/-- Lemma 6.5.3. On a finite polar grid with positive product weights and strictly increasing nonnegative radii, each optimal truthful voluntary payment equals a radial path cost and is no larger than the cost of any walk from the outside option. -/
+/-- For one buyer with private two-good values on a finite polar grid of strictly increasing
+nonnegative radii with positive product weights, quasilinear dot-product payoffs and cost equal to
+half the squared bundle length, in every profit-maximizing truthful menu of signed bundles with
+the zero bundle free as an outside option, a shortest path from that option visits consecutive
+radii at the destination angle and costs exactly the destination price (6.5.3). -/
 theorem radial_shortest [Fintype A] (hr : StrictMono r) (hr0 : ∀ i, 0 ≤ r i)
     (hf : ∀ i, 0 < f i) (hg : ∀ a, 0 < g a) (ho : IsOpt r f angle g q p)
     (a : A) (i : T) :

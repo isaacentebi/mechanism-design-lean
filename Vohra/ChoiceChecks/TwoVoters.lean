@@ -9,8 +9,10 @@ open Vohra.Arrow
 
 variable {I A R : Type} {b : R → Ranking A} {x y z : A} {p : R}
 
-/-- If a common strict domain permits x above y above z, completing any feasible table with the
-printed defaults gives (2.6) and (2.7) for every coalition. -/
+/-- For all combinations of strict ballots from one set permitting x above y above z, if
+decisions by pair and supporters respect unanimity, pick one side per pair and avoid three-way
+cycles, giving 0 for empty support, 1 for full support and using any forced order for
+remaining groups gives both transitivity bounds (2.6) and (2.7) for every group. -/
 theorem printed_triangle {d : Decisions I A} (h : IP b d)
     (a : (b p).pref x y) (c : (b p).pref y z) (S : Set I) :
     printed b d x y S + printed b d y z S ≤ 1 + printed b d x z S ∧
@@ -31,8 +33,11 @@ structure Reduced (b : R → Ranking A) (d : Decisions I A) : Prop extends Defau
   triple : ∀ {x y z p}, (b p).pref x y → (b p).pref y z → ∀ S,
     d x y S + d y z S ≤ 1 + d x z S ∧ d z x S ≤ d z y S + d y x S
 
-/-- On a nonempty common strict domain and for any electorate, the printed defaults and
-(2.1)–(2.3) imply all four decisiveness inequalities for the same table. -/
+/-- When voters freely combine strict ballots from a nonempty common set, if a 0–1 table by
+pair and exact supporters awards 1 for full support and for nonempty groups backing a forced
+order, makes opposite entries for complementary groups add to 1 and rules out cycles of three
+on all allowed profiles, it satisfies the four decisiveness inequalities (2.4)–(2.7) whenever
+the required rankings are allowed. -/
 theorem Printed.reduced [Nonempty R] {d : Decisions I A} (h : Printed b d) : Reduced b d := by
   refine ⟨h.toDefaults, fun a c w v => decisiveness h.toIP a c w v, ?_⟩
   intro x y z p a c S
@@ -97,8 +102,10 @@ private theorem no_three (h : Reduced b d) (e : x ≠ z)
   have := h.opposite P e
   omega
 
-/-- For two voters choosing independently from a nonempty common strict domain, (2.1)–(2.3) with
-the printed defaults are equivalent to (2.1), (2.2), and (2.4)–(2.7) with the same defaults. -/
+/-- For two voters freely choosing from a nonempty common set of strict ballots, a 0–1 table
+by pair and supporters that awards 1 for full support and for nonempty groups backing a forced
+order and makes opposite scores for complementary groups add to 1 avoids three-way cycles
+exactly when it passes the four decisiveness tests (2.4)–(2.7). -/
 theorem reduction : Printed b d ↔ Reduced b d := by
   refine ⟨Printed.reduced, fun h => ⟨h.toDefaults, ?_⟩⟩
   intro x y z e f g
@@ -122,8 +129,11 @@ theorem reduction : Printed b d ↔ Reduced b d := by
     · exact no_three h f.symm m k l true u a
   exact no_three h g k l m true a c
 
-/-- For two voters on a nonempty common strict domain, a strict welfare rule satisfies unanimity
-and pairwise independence exactly when the shorter system with printed defaults represents it. -/
+/-- For two voters freely choosing from a nonempty common set of strict rankings, a strict
+social ranking respects unanimity and uses only each pair’s votes exactly when a 0–1 table by
+pair and supporters represents it, awards 1 for full support and for nonempty groups backing a
+forced order, makes opposite scores for complementary groups add to 1 and satisfies
+(2.4)–(2.7). -/
 theorem two_voter_iff {F : (Bool → R) → Ranking A} :
     Arrovian b F ↔ ∃ d, Reduced b d ∧ Represents b d F := by
   simp only [paper_iff, reduction]

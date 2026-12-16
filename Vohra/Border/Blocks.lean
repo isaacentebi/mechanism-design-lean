@@ -14,9 +14,10 @@ variable {I T : Type} [Fintype I] [DecidableEq I] [Fintype T] [DecidableEq T]
 def atLeast (w : T → ℝ) (r : ℝ) := univ.filter (fun t => r ≤ w t)
 def block (w : T → ℝ) (t : T) := univ.filter (fun z => w z = w t)
 
-/-- For i.i.d. full-support bidders, each type with a nonnegative score
-wins with the probability that the highest score lies in its tied group
-divided by the expected number of bidders in that group. -/
+/-- When n ≥ 1 bidders draw independently from one finite type distribution with positive
+probabilities and share one object equally at the highest nonnegative common score, a type with
+nonnegative score wins with probability equal to the unconditional chance that its score is the
+maximum divided by the expected number of bidders with that score. -/
 theorem block_chance (law : Common F f) (i : I) (t : T) (pos : 0 ≤ w t) :
     chances F w i t =
       ((outside f (above w (w t))) ^ Fintype.card I -
@@ -72,9 +73,11 @@ theorem chances_relaxed (law : Common F f) (mono : Monotone w) (i : I) :
 
 def payoff (f w x : T → ℝ) := ∑ t, f t * w t * x t
 
-/-- With i.i.d. bidders and nondecreasing scores the actual highest-score
-lottery maximizes weighted score even over all nonnegative vectors that
-pass just the upper-tail inequalities, without a monotonicity constraint. -/
+/-- For n ≥ 1 bidders drawing independently from one finite ordered type distribution with positive
+probabilities and common nondecreasing scores, sharing one object equally at the highest nonnegative
+score and withholding if all scores are negative maximizes expected score even among nonnegative
+interim chances required only to keep each upper tail’s total probability-weighted promises within
+its chance of appearing. -/
 theorem best_relaxed (law : Common F f) (mono : Monotone w) (i : I) {x : T → ℝ}
     (hx : Relaxed (Fintype.card I) f x) :
     payoff f w x ≤ payoff f w (chances F w i) := by

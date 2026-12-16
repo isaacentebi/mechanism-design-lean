@@ -67,11 +67,11 @@ theorem common_sets (h : Common F f) :
 
 variable [DecidableEq I]
 
-/-- Border's theorem. For one object and a nonempty finite set of i.i.d.
-bidders with positive probabilities on a finite type space, a common
-interim allocation is feasible exactly when it is nonnegative and for
-each type set its total promised chance of winning is at most the
-probability of at least one bidder in the set. -/
+/-- For n ≥ 1 bidders drawing independently from one finite type distribution with positive
+probabilities, a one-object lottery with optional withholding can deliver common interim chances
+exactly when they are nonnegative and, for every type set, the total promised across bidders
+weighted by type probabilities never exceeds the probability that someone draws a type in that set
+(Border’s theorem, 6.2.5). -/
 theorem border (h : Common F f) :
     Reduced F (fun _ => a) ↔ (∀ t, 0 ≤ a t) ∧ Inequalities (Fintype.card I) f a := by
   rw [independent_iff, common_sets h]

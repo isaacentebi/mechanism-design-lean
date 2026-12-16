@@ -43,7 +43,11 @@ private theorem buyer_score : virtual coin.mass value = w := by
   simp only [virtual, tailMass, sum_filter, Fin.sum_univ_two]
   fin_cases t <;> norm_num [w, value, coin, next_zero, next_one]
 
-/-- With independent uniform costs and values in {1,2}, trading only at cost one and value two, paying the seller one and charging the buyer two is truthful, voluntary and optimal with expected revenue one quarter, yet the printed inequality rules it out. -/
+/-- For one object, a seller’s private cost and a buyer’s private value independently uniform on
+{1, 2} and risk-neutral quasilinear payoffs, trading only at cost 1 and value 2 for those
+respective prices earns the maximum 1/4 under Bayesian truthfulness, unrestricted transfers and
+interim participation relative to no trade, yet violates the printed requirement that surrender
+and receipt chances sum to at most one. -/
 theorem real_optimum :
     OptimalBroker coin coin cost value sale payment charge ∧
     revenue coin coin payment charge = 1/4 ∧ ¬Printed sale sale := by
@@ -81,7 +85,10 @@ theorem real_optimum :
   · have impossible := h.2.2 1 1
     norm_num [sale] at impossible
 
-/-- With independent uniform costs and values in {1,2}, giving the buyer the good for one while the seller keeps it passes the printed test and both incentive and participation tests, earns one, and is impossible even with disposal. -/
+/-- With one object, a seller’s private cost and a buyer’s private value independently uniform on
+{1, 2} and risk-neutral quasilinear payoffs, letting the seller keep the object for free while
+giving it to the buyer for 1 is truthful and voluntary at every profile and passes the printed
+test that surrender and receipt chances sum to at most one, yet is impossible even with disposal. -/
 theorem creation :
     Printed (0 : Sheet (Fin 2) (Fin 2)) 1 ∧
     Truthful cost value 0 1 0 1 ∧ Voluntary cost value 0 1 0 1 ∧
@@ -98,7 +105,11 @@ theorem creation :
   · have impossible := (h 0 0).2.1
     norm_num at impossible
 
-/-- For the independent uniform two-type example, the printed feasible set has exact maximum Bayesian truthful interim-voluntary revenue one, four times the achievable physical optimum. -/
+/-- With one object, a seller’s private cost and a buyer’s private value independently uniform on
+{1, 2}, risk-neutral quasilinear payoffs, unrestricted transfers, Bayesian truthfulness and
+interim participation relative to no trade, limiting the sum of surrender and receipt chances to
+one allows a maximum revenue of 1, four times the feasible 1/4, by charging the buyer 1 for an
+object the seller keeps. -/
 theorem printed_maximum :
     Printed (0 : Sheet (Fin 2) (Fin 2)) 1 ∧
     Bayesian coin coin cost value 0 1 0 1 ∧ Participation coin coin cost value 0 1 0 1 ∧

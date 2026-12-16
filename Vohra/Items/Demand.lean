@@ -92,9 +92,10 @@ theorem switching {s : Finset G} (hs : Demand v p s) (ha : a ∈ s) (d : ℝ) :
     unfold l
     linarith
 
-/-- Under gross substitutes, a fixed increase in one price costs the
-buyer at least as much indirect utility when every other price starts
-weakly higher. -/
+/-- For a buyer with real values for all bundles of finitely many goods satisfying gross
+substitutes at arbitrary real item prices with all ties included, the same nonnegative increase
+from the same price on one good causes at least as great a loss in best value minus cost when
+all other prices start weakly higher. -/
 theorem loss_mono (h : Substitutes v) (le : p ≤ q) (e : p a = q a) (hd : 0 ≤ d) :
     indirect v p - indirect v (bump p a d) ≤
       indirect v q - indirect v (bump q a d) := by

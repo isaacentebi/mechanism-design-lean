@@ -64,9 +64,11 @@ theorem premium_conflict (w : Trio I) (u : Premium)
     · have stay : profile w u 0 i = profile w u (u.y / 4) i := by simp [profile,hi]
       rw [stay]
 
-/-- For any valid two-good bidder failing gross substitutes and any finite population of at
-least three, two profiles of substitutes opponents defeat every path obeying 5.6 and
-monotonicity if one initial empty-bundle price is nonnegative. -/
+/-- (Theorem 5.6.1) For two goods and a finite group of at least three buyers with nonnegative
+monotone private values and zero value for nothing, any fixed valuation of buyer 1 violating
+gross substitutes admits two profiles of gross-substitutes opponents that rule out VCG if
+personalized prices never fall, buyer 3’s opening quote for nothing is nonnegative on the first
+profile and matching all demands by value minus price along one path forces identical paths. -/
 theorem initial_empty_impossible (w : Trio I) {bad : Bundle → ℝ} (hv : Valid bad)
     (fail : ¬ Substitutes bad) :
     ∃ f g : Profile I, f w.one = bad ∧ g w.one = bad ∧
@@ -90,9 +92,11 @@ theorem initial_empty_impossible (w : Trio I) {bad : Bundle → ℝ} (hv : Valid
   · intro D hf hg P hP
     exact premium_conflict w u hP hf hg
 
-/-- For any normalized monotone two-good bidder failing substitutes and any finite population
-of at least three, either page 91's price convention or page 103's zero initialization repairs
-Theorem 5.6.1 on just two profiles with substitutes opponents. -/
+/-- (Theorem 5.6.1) With two goods and a finite group of at least three buyers maximizing value
+minus price, nonnegative monotone private values and zero value for nothing, any fixed buyer
+violating gross substitutes admits two profiles of gross-substitutes opponents that rule out VCG
+if personalized prices never fall, matching full demands along one path force identical paths
+and either all quotes start at zero or they stay nonnegative with the empty bundle free. -/
 theorem book_impossible (w : Trio I) {bad : Bundle → ℝ} (hv : Valid bad)
     (fail : ¬ Substitutes bad) :
     ∃ f g : Profile I, f w.one = bad ∧ g w.one = bad ∧

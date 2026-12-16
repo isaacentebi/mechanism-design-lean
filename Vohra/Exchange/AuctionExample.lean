@@ -25,7 +25,9 @@ def first (i : Fin 3) (_ : Fin 2) : ℝ := if i = 0 then 1 else 0
 def promise (i : Fin 3) (t : Fin 2) : ℝ :=
   if i = 2 then 0 else if t = 0 then 0 else 7/8
 
-/-- For three independent two-type bidders, always serving the first is feasible and monotone, yet the printed inclusive cumulative distribution at the top cutoff would bound a promised half by zero. -/
+/-- With one object and three independent bidders whose high types have probabilities 1/2, 1/2 and
+3/4 and whose other types are low, always serving the first bidder is feasible and monotone but
+the printed test counts types at the high cutoff as missing it and bounds a promised 1/2 by zero. -/
 theorem inclusive_cdf_fails :
     Reduced law first ∧ (∀ i, Monotone (first i)) ∧
     (∑ i, mass (law.mass i) (first i) (tail 1)) = 1/2 ∧
@@ -56,7 +58,10 @@ private theorem misses (i : Fin 3) (r : Fin 2) :
   rw [outside_tail, sum_filter, Fin.sum_univ_two]
   by_cases e : i = 2 <;> fin_cases r <;> norm_num [e, law]
 
-/-- With three independent bidders drawing two types, nonnegative nondecreasing chances at most one pass every corrected nonempty-tail test yet can demand seven eighths from the first two bidders' high types, present with probability only three quarters. -/
+/-- With one object and three independent bidders whose high types have probabilities 1/2, 1/2 and
+3/4 and whose other types are low, promising a 7/8 chance only to each of the first two bidders
+when high passes every nonempty inclusive upper-tail test yet requires 7/8 expected wins on an
+event of probability 3/4. -/
 theorem empty_tail_needed :
     (∀ i t, 0 ≤ promise i t ∧ promise i t ≤ 1) ∧ (∀ i, Monotone (promise i)) ∧
     (∀ r : Fin 3 → Fin 2, ∑ i, mass (law.mass i) (promise i) (tail (r i)) ≤

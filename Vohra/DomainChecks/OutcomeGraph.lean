@@ -35,8 +35,9 @@ private theorem exact_distance (i j : Bool) (x : interval) (hx : award x = j)
   rw [cost_edge]
   exact csInf_le ⟨_,(menu hc).bounds i j⟩ ⟨x,hx,he⟩
 
-/-- Under the page 62 values the two shortest outcome distances are one
-and zero, so the exact test in Theorem 4.3.1 correctly rejects revenue equivalence. -/
+/-- For one quasilinear buyer with private type in [0,1], only type 1 valuing the object at 1, all
+other values zero and only report 1 winning, the shortest outcome distances are 1 from losing to
+winning and 0 back, so truthful charges need not differ by a constant. -/
 theorem round_trip :
     dist (outcomeArc gross award) false true = 1 ∧
     dist (outcomeArc gross award) true false = 0 ∧

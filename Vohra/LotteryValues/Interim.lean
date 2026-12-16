@@ -52,7 +52,10 @@ theorem Indexed.implementable_iff (h : Indexed U a) : Implementable U ↔ Monoto
     rw [he, he]
     linarith
 
-/-- With ordered types, a common finite state law and quasilinear utility, strict increasing differences in a lottery index make Bayesian implementation equivalent to monotonicity of that index (6.2.1). -/
+/-- When ordered types maximize expected value minus payment under common finite state probabilities
+and their expected gross values have strict increasing differences in type and an ordered lottery
+index after removing a report term common to all types, unrestricted contingent charges can make
+honesty optimal exactly when the index never falls with type (6.2.1). -/
 theorem Indexed.bayesian_iff (h : Indexed (interim μ V) a)
     (nn : ∀ s, 0 ≤ μ s) (one : ∑ s, μ s = 1) :
     (∃ P, Bayesian μ V P) ↔ Monotone a := by
@@ -60,7 +63,10 @@ theorem Indexed.bayesian_iff (h : Indexed (interim μ V) a)
 
 variable [Fintype T] {p : T → ℝ}
 
-/-- For finite ordered types with quasilinear payoffs and strict increasing differences in a lottery index, checking both directions between neighbors is equivalent to checking every report (6.2.2). -/
+/-- For finitely many ordered types with payoffs equal to expected gross value minus expected price,
+if removing a report term common to all types leaves strict increasing differences in type and an
+ordered lottery index, checking honesty in both directions between neighbors is equivalent to
+checking all reports (6.2.2). -/
 theorem Indexed.adjacent_iff (h : Indexed U a) (p : T → ℝ) :
     Adjacent U p ↔ Honest U p := by
   obtain ⟨w, b, hw, he⟩ := h
@@ -71,12 +77,15 @@ theorem Indexed.adjacent_iff (h : Indexed U a) (p : T → ℝ) :
 /-- The book's Eq. 6.2 applied to the whole table of expected gross values. -/
 abbrev prices (U : Table T ℝ) : T → ℝ := charge U id
 
-/-- For any finite ordered type support and any interim table, each price step equals the higher type's expected gain from changing reports. -/
+/-- For any table of expected gross values on finitely many ordered types, the price change between
+neighboring reports in Equation 6.2 equals the higher type’s expected gain in gross value from
+reporting honestly instead of one step lower. -/
 theorem prices_step (U : Table T ℝ) (s : T) :
     prices U (nextType s) - prices U s = U (nextType s) (nextType s) - U (nextType s) s :=
   charge_step U id s
 
-/-- For any finite ordered interim table the lowest type earns zero at the prices of Eq. 6.2. -/
+/-- For any table of expected gross values on finitely many ordered types, Equation 6.2 charges the
+lowest type its full expected value for reporting honestly. -/
 theorem prices_bottom (U : Table T ℝ) {t : T} (ht : ∀ s, t ≤ s) :
     prices U t = U t t := by
   have hz : rent U id t = 0 := by
@@ -128,7 +137,11 @@ theorem downward_upper
   rw [prices_bottom U least] at gap
   linarith [hr b least]
 
-/-- For a fixed finite ordered interim table with nonnegative type increments and nonnegative weights positive at the top, every revenue optimum under neighbor checks and participation at zero uses Eq. 6.2 (Lemma 6.2.4). -/
+/-- For finitely many ordered types with fixed expected values and nonnegative weights positive at
+the top, if each values its predecessor’s report at least as much as its predecessor does,
+unrestricted prices maximizing revenue under both neighbor checks and participation at zero for
+expected value minus price leave the lowest type zero rent and higher types indifferent to reporting
+one step lower (6.2.4). -/
 theorem adjacent_binding (hi : ∀ s, U s s ≤ U (nextType s) s)
     {f : T → ℝ} (hf : ∀ t, 0 ≤ f t) (top : ∀ m, (∀ t, t ≤ m) → 0 < f m)
     (hp : Adjacent U p) (hr : IR U p)
@@ -146,12 +159,18 @@ theorem adjacent_binding (hi : ∀ s, U s s ≤ U (nextType s) s)
   exact sum_lt_sum (fun i _ => mul_le_mul_of_nonneg_left (upper i) (hf i))
     ⟨m, mem_univ _, mul_lt_mul_of_pos_left strict (top m last)⟩
 
-/-- For finite ordered types with quasilinear payoffs and strict increasing differences in a lottery index, Eq. 6.2 implements every nondecreasing index (6.2.3). -/
+/-- For finitely many ordered types maximizing expected value minus price, if removing a report term
+common to all types leaves strict increasing differences in type and an ordered lottery index that
+never falls with type, the prices from Equation 6.2 applied to expected values make honesty optimal
+(6.2.3). -/
 theorem Indexed.prices_honest (h : Indexed U a) (ha : Monotone a) : Honest U (prices U) := by
   obtain ⟨p, hp⟩ := h.implementable_iff.mpr ha
   exact (h.adjacent_iff _).mp (prices_adjacent ((h.adjacent_iff p).mpr hp))
 
-/-- With finite ordered types, a common finite law, nonnegative type increments and strict increasing differences in a monotone lottery index, charging Eq. 6.2 in every state gives Bayesian truth and interim participation at zero. -/
+/-- With finitely many ordered types and common weights totaling 1 over finite states, if expected
+values have strict increasing differences in a nondecreasing lottery index after subtracting a
+type-independent report term and never fall between neighbors at the lower report, charging Equation
+6.2 in every state makes honesty and participation at zero optimal for expected value minus payment. -/
 theorem Indexed.prices_bayesian (h : Indexed (interim μ V) a) (one : ∑ s, μ s = 1)
     (ha : Monotone a) (hi : ∀ s, interim μ V s s ≤ interim μ V (nextType s) s) :
     let P := fun r (_ : S) => prices (interim μ V) r
@@ -160,7 +179,12 @@ theorem Indexed.prices_bayesian (h : Indexed (interim μ V) a) (one : ∑ s, μ 
   rw [bayesian_interim, expected_fixed one]
   exact ⟨h.prices_honest ha, prices_IR hi⟩
 
-/-- For a fixed rule with strict increasing differences in a lottery index, a common finite law, nonnegative type increments and nonnegative weights positive at the top of a finite type order, every Bayesian truthful revenue optimum with interim participation at zero has the expected charges of Eq. 6.2 (6.2.4). -/
+/-- With finitely many ordered types, nonnegative type weights positive at the top and common
+weights totaling 1 over finite states, if fixed expected values never fall between neighbors at the
+lower report and have strict increasing differences in a lottery index after removing a
+type-independent report term, revenue-maximizing unrestricted Bayesian truthful charges with interim
+participation at zero leave the lowest type zero expected net payoff and higher types indifferent to
+reporting one step lower (6.2.4). -/
 theorem Indexed.binding (h : Indexed (interim μ V) a) (one : ∑ s, μ s = 1)
     (hi : ∀ s, interim μ V s s ≤ interim μ V (nextType s) s)
     {f : T → ℝ} (hf : ∀ t, 0 ≤ f t) (top : ∀ m, (∀ t, t ≤ m) → 0 < f m)

@@ -23,7 +23,9 @@ private theorem correction (i : Fin n) :
   field_simp
   ring
 
-/-- At every ring of Wilson's uniform n-ring grid the discrete optimal length is at most the continuous one, and their difference is at most half a grid step. -/
+/-- For rings numbered 1 through n at radii i/n with probabilities 2i/[n(n+1)], Wilson’s discrete
+length in equation 6.57 never exceeds the continuous length in equation 6.38 and falls short by at
+most 1/(2n) at every ring. -/
 theorem error_bound (i : Fin n) :
     0 ≤ Disk.quantity (radius i) - lengthAt i ∧
     Disk.quantity (radius i) - lengthAt i ≤ 1 / (2 * n) := by
@@ -50,7 +52,9 @@ theorem error_bound (i : Fin n) :
   rw [sub_le_iff_le_add]
   exact max_le (add_nonneg hd (le_max_left _ _)) (by linarith [le_max_right 0 (v-d)])
 
-/-- For any sequence of ever finer uniform grids whose selected radii approach r, the optimal discrete lengths converge to Wilson's continuous length at r. -/
+/-- On grids with rings numbered 1 through n at radii i/n and probabilities 2i/[n(n+1)], if n
+tends to infinity and the selected radii approach r, Wilson’s discrete lengths at those rings
+converge to the continuous length at r (6.57 and 6.38). -/
 theorem tends_to_quantity {N : ℕ → ℕ} (i : ∀ m, Fin (N m))
     (hn : Tendsto N atTop atTop) {r : ℝ} (hr : Tendsto (fun m => radius (i m)) atTop (𝓝 r)) :
     Tendsto (fun m => lengthAt (i m)) atTop (𝓝 (Disk.quantity r)) := by

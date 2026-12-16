@@ -108,7 +108,8 @@ theorem balance_smul (c : ℝ) (x : Flow V) : balance (c • x) = c • balance 
   funext i
   simp [balance, mul_sub, mul_sum]
 
-/-- §3.2. In a finite network the sum of incoming flow minus outgoing flow over all nodes is zero for every real arc table. -/
+/-- For any real flow on a finite directed network, summing inflow minus outflow over all
+vertices gives zero. -/
 theorem sum_balance (x : Flow V) : ∑ i, balance x i = 0 := by
   simp only [balance, sum_sub_distrib]
   exact sub_eq_zero.mpr sum_comm
@@ -118,7 +119,9 @@ theorem balance_pulse (s t : V) : balance (pulse s t) = demand s t := by
   funext i
   simp [balance, demand, pulse, ite_and, sum_ite_irrel]
 
-/-- A unit sent along any finite directed walk contributes one unit at its end and removes one at its start, counting every traversal. -/
+/-- In a finite directed network, sending one unit on every traversal of a finite walk
+subtracts one unit of net inflow at its start and adds one at its end, so the two effects
+cancel if it is closed. -/
 theorem balance_inc (p : Route s t) : balance (incidence p) = demand s t := by
   induction p with
   | nil => ext; simp [demand]
@@ -131,7 +134,9 @@ theorem balance_inc (p : Route s t) : balance (incidence p) = demand s t := by
   ext
   simp [balance_inc, demand]
 
-/-- §3.2. Adding any real multiple of a directed cycle to a feasible flow preserves feasibility if the updated flow still respects every lower and upper bound. -/
+/-- For a real flow satisfying all vertex balances and finite arc bounds on a finite
+directed network, adding the same real amount per traversal of a closed walk preserves
+feasibility whenever the updated flows stay within those bounds. -/
 theorem add_cycle {b : V → ℝ} {lo hi : Flow V} (hx : Feasible x b lo hi)
     (p : Route s s) (c : ℝ) (hl : lo ≤ x + c • incidence p) (hu : x + c • incidence p ≤ hi) :
     Feasible (x + c • incidence p) b lo hi := by
@@ -155,7 +160,9 @@ theorem expense_inc (w : Flow V) (p : Route s t) : expense w (incidence p) = cos
     simp [expense, pulse, ite_and, ite_mul]
 
 omit [DecidableEq V] in
-/-- Weak duality. In a finite directed network, a nonnegative flow's cost covers the sum of node potentials times net demands if every used arc costs at least its potential rise. -/
+/-- For any nonnegative real flow on a finite directed network, if the rise in real prices
+on each used arc is at most its real cost per unit, the sum of each vertex’s price times
+its net inflow cannot exceed total flow cost. -/
 theorem weak_duality (w : Flow V) (u : V → ℝ) (hx : 0 ≤ x)
     (hu : ∀ i j, 0 < x i j → u j - u i ≤ w i j) :
     ∑ i, balance x i * u i ≤ expense w x := by

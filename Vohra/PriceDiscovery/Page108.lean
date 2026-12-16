@@ -43,8 +43,10 @@ theorem substitutes (h : Parameters x y ε) :
   norm_num [bids,menu]
   repeat' constructor <;> linarith
 
-/-- In the page 108 family with x nonnegative, y positive, x+y at least one and the stated
-perturbation range, the printed split is uniquely efficient whenever y+ε is positive. -/
+/-- If three buyers value the empty bundle at zero and (a, b, both) at (1, x, 1+x+y), (1, x+y,
+x+y) and (1+y+ε, 1+ε, 1+y+ε) respectively, with x ≥ 0, y > 0, x+y ≥ 1 and −1/2 ≤ ε ≤ 1/2 and y+ε
+> 0, giving a to buyer 3 and b to buyer 2 uniquely maximizes welfare even if goods may be left
+unsold. -/
 theorem unique (h : Parameters x y ε) (hgap : 0 < y + ε) :
     ∀ r, EfficientAt (bids x y ε) r ↔ r = sale := by
   apply unique_sale (valid h)
@@ -64,8 +66,10 @@ theorem split_total (h : Parameters x y ε) :
   norm_num [bids,menu]
   ring
 
-/-- With valid parameters the split is efficient exactly when y+ε is nonnegative, with a tie
-against the pair for bidder one at equality. -/
+/-- If three buyers value the empty bundle at zero and (a, b, both) at (1, x, 1+x+y), (1, x+y,
+x+y) and (1+y+ε, 1+ε, 1+y+ε) respectively, with x ≥ 0, y > 0, x+y ≥ 1 and −1/2 ≤ ε ≤ 1/2, giving
+a to buyer 3 and b to buyer 2 maximizes welfare with unsold goods allowed exactly when y+ε ≥ 0
+and ties giving both to buyer 1 exactly when y+ε = 0. -/
 theorem split_iff (h : Parameters x y ε) :
     (EfficientAt (bids x y ε) sale ↔ 0 ≤ y + ε) ∧
     (total (bids x y ε) sale = total (bids x y ε) (together w) ↔ y + ε = 0) := by
@@ -105,8 +109,10 @@ theorem leave_one_out (h : Parameters x y ε) :
     · rintro ⟨_|_,_|_⟩ <;> norm_num [bids,menu,other] <;> linarith
     · exact ⟨both,by norm_num [bids,menu,other]⟩
 
-/-- In the valid page 108 family with y+ε nonnegative, the three VCG charges at the split are
-zero, x plus the positive part of minus ε, and one. -/
+/-- If three buyers value the empty bundle at zero and (a, b, both) at (1, x, 1+x+y), (1, x+y,
+x+y) and (1+y+ε, 1+ε, 1+y+ε) respectively, with x ≥ 0, y > 0, x+y ≥ 1 and −1/2 ≤ ε ≤ 1/2 and y+ε
+≥ 0, giving a to buyer 3 and b to buyer 2 yields VCG charges of 0, x+max(0,−ε) and 1 in buyer
+order with unsold goods allowed. -/
 theorem payments (h : Parameters x y ε) (hgap : 0 ≤ y + ε) :
     charge (bids x y ε) sale 0 = 0 ∧
     charge (bids x y ε) sale 1 = x + max 0 (-ε) ∧
@@ -127,8 +133,10 @@ abbrev exampleBids := bids 1 1 (1 / 2)
 
 private theorem parameters : Parameters 1 1 (1 / 2) := by norm_num [Parameters]
 
-/-- At x=y=1 and ε=1/2 the printed split uniquely maximizes welfare at 9/2, but welfare without
-bidder two is 7/2 and the VCG charge is one instead of the printed one half. -/
+/-- At x=y=1 and ε=1/2, when three buyers value nothing at zero and (a, b, both) at (1, 1, 3),
+(1, 2, 2) and (5/2, 3/2, 5/2), the unique efficient split gives a to buyer 3 and b to buyer 2,
+whose VCG charge is 1 instead of the printed 1/2 because welfare falls from 9/2 to 7/2 without
+them. -/
 theorem wrong_payment :
     (∀ i, Valid (exampleBids i)) ∧
     (¬ Substitutes (exampleBids 0) ∧ Substitutes (exampleBids 1) ∧ Substitutes (exampleBids 2)) ∧
@@ -165,8 +173,9 @@ theorem negative_quote :
   refine ⟨h,fun t => ⟨?_,?_,?_,?_,all_demanded _ _ _ _ _⟩⟩ <;>
     simp only [ties,marginal,hv,hv',hv''] <;> norm_num [exampleBids,bids,menu]
 
-/-- With x=1, y=1/10 and ε=−1/2 all three menus are valid, but the pair for bidder one yields
-21/10 versus the claimed split's 17/10. -/
+/-- At x=1, y=1/10 and ε=−1/2, when three buyers value nothing at zero and (a, b, both) at (1,
+1, 21/10), (1, 11/10, 11/10) and (3/5, 1/2, 3/5), giving a to buyer 3 and b to buyer 2 yields
+total value 17/10, below the 21/10 from giving both to buyer 1. -/
 theorem wrong_allocation :
     let v := bids 1 (1 / 10) (-1 / 2)
     (∀ i, Valid (v i)) ∧ total v sale = 17 / 10 ∧ total v (together w) = 21 / 10 ∧

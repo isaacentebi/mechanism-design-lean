@@ -87,9 +87,10 @@ theorem scales (A : I → I → ℝ) :
   · intro i j
     exact (hb (Set.mem_range_self (i, j))).trans (le_max_right _ _)
 
-/-- Theorem 7.2.1. A finite real matrix has utility levels and strictly positive
-row multipliers satisfying all Afriat inequalities exactly when every negative
-cycle contains a positive edge. -/
+/-- For a finite square real matrix, levels and strictly positive row factors can make every
+destination level minus its starting level at most the corresponding entry times its row
+factor, including on the diagonal, exactly when every cycle of negative total weight has a
+positive entry (Theorem 7.2.1). -/
 theorem afriat_iff : (∃ y s, Afriat A y s) ↔ GARP A := by
   refine ⟨fun ⟨_, _, h⟩ => h.garp, ?_⟩
   intro h
@@ -113,8 +114,9 @@ theorem afriat_iff : (∃ y s, Afriat A y s) ↔ GARP A := by
   · have key := mul_le_mul_of_nonneg_left (pos i j k) (dp i).le
     linarith [dp j]
 
-/-- Theorem 7.2.2. For a finite real matrix, strictly positive row scaling can
-eliminate every negative cycle exactly when GARP holds. -/
+/-- For a finite square real matrix with all directed edges including loops, strictly positive
+row factors can make all cycle sums nonnegative exactly when each cycle with a negative
+original sum includes a positive entry (Theorem 7.2.2). -/
 theorem scaled_iff :
     (∃ s : I → ℝ, (∀ i, 0 < s i) ∧ @NoNegative I (complete I) (fun i j => s i * A i j)) ↔
       GARP A := by

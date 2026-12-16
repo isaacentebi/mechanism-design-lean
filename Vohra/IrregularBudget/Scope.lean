@@ -42,7 +42,9 @@ private theorem top_lower (hr : r ∈ unit) (hlt : r < 1) (hm : MonotoneOn A uni
   rw [top,hi]
   linarith
 
-/-- With one bidder under this law, any feasible interim allocation agreeing with (6.30) almost everywhere earns at most 357/4096 net of nonnegative bottom utility, allowing that utility to relax the 7/32 budget constraint. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0), any feasible
+schedule with a cap of 7/32 plus nonnegative utility at zero that agrees almost everywhere with
+(6.30) for a reserve in [0,1] earns at most 357/4096 after subtracting that utility. -/
 theorem allocation_bound (hr : r ∈ unit) (hu : 0 ≤ u)
     (hf : Feasible law 1 (budget + u) A) (ha : A =ᵐ[law.μ] chance law 1 r c) :
     revenue law A - u ≤ 357/4096 := by
@@ -58,7 +60,10 @@ theorem allocation_bound (hr : r ∈ unit) (hu : 0 ≤ u)
     linarith
   exact (posted_bound hr hu ((top_lower hr hlt hf.mono h).trans hf.budget)).1
 
-/-- The example lottery strictly beats every feasible one-bidder LR entry whose allocation agrees almost everywhere with the conjectured form at any unit-interval reserve, even if its own declared cutoffs differ. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and budget
+7/32, the fair lottery over thresholds 3/16 and 1/4 earns more in LR than every feasible schedule
+agreeing almost everywhere with (6.30) for any reserve in [0,1], even if the declared cutoffs
+differ. -/
 theorem LR_strict {a d : ℝ} (hr : r ∈ unit) (hf : LR law 1 budget a d A)
     (ha : A =ᵐ[law.μ] chance law 1 r c) :
     objective law a d A < objective law (3/16) (1/4) lottery := by
@@ -68,7 +73,11 @@ theorem LR_strict {a d : ℝ} (hr : r ∈ unit) (hf : LR law 1 budget a d A)
 
 variable {x p : Rule Unit ℝ}
 
-/-- For one bidder drawn from this law, every feasible Bayesian truthful interim-voluntary auction with integrable charges capped at 7/32 and interim allocation (6.30) almost everywhere earns at most 357/4096, even allowing subsidies, and is strictly beaten by the feasible lottery. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0), any truthful
+measurable one-item auction with nonnegative interim payoffs and charges integrable overall and at
+each report under a hard budget of 7/32 earns at most 357/4096 if winning chances match (6.30)
+almost everywhere for some reserve in [0,1], below the 360/4096 from a fair lottery over thresholds
+3/16 and 1/4. -/
 theorem auction_bound (hr : r ∈ unit) (h : Rival law budget x p)
     (ha : interim (fun _ => law) x () =ᵐ[law.μ] chance law 1 r c) :
     expected (fun _ => law) p ≤ 357/4096 ∧
@@ -84,7 +93,9 @@ theorem auction_bound (hr : r ∈ unit) (h : Rival law budget x p)
   rw [he,Fintype.card_unit,Nat.cast_one,one_mul,lottery_auction.2.2]
   exact ⟨hb,hb.trans_lt (by norm_num)⟩
 
-/-- Under the example law no Bayesian truthful, interim-voluntary, hard-budget implementation of the one-bidder (6.30) lottery at any ordered cutoffs can be revenue-maximizing, regardless of the charge rule. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and hard budget
+7/32, no choice of ordered cutoffs in [0,1] or integrable charges makes the one-item lottery in
+(6.30) revenue maximizing under truthfulness and nonnegative interim payoffs. -/
 theorem no_best (hr : 0 ≤ r) (hrc : r ≤ c) (hc : c ≤ 1) (p : Rule Unit ℝ) :
     ¬Best law budget (PoolLottery.allocation Unit r c) p := by
   intro h

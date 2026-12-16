@@ -34,9 +34,10 @@ theorem formula_iff_ac (h : Subgradients S g u) (hs : MapsTo x (uIcc a b) S)
     have sub := uIcc_subset_uIcc_left ht
     exact (formula_of_ac h (hs.mono_left sub) (hx.mono sub) (hu.mono sub)).2
 
-/-- For truthful prices on a convex dot-product domain, smooth path
-independence is equivalent to absolute continuity of truthful utility
-along every smooth path, with no bound assumed on allocations. -/
+/-- For one quasilinear agent with private dot-product values on a convex finite-dimensional type
+set, given truthful prices and possibly unbounded allocations, the allocation’s line integrals along
+all smooth paths exist and depend only on the endpoints exactly when truthful utility is absolutely
+continuous along every smooth path. -/
 theorem smooth_independent_iff_utility_ac (hS : Convex ℝ S) (hp : Obeys S dot g p) :
     Independent S g (ContDiff ℝ ∞) ↔
       ∀ x, ContDiff ℝ ∞ x → MapsTo x (Icc (0 : ℝ) 1) S →
@@ -55,9 +56,10 @@ theorem smooth_independent_iff_utility_ac (hS : Convex ℝ S) (hp : Obeys S dot 
     exact ⟨rent dot g p, fun y hy hs =>
       formula_of_ac h (by rwa [uIcc_of_le zero_le_one]) (smooth_piecewise y hy).ac (hu y hy hs)⟩
 
-/-- With convex dot-product types and truthful prices, every absolutely
-continuous path staying in the relative interior satisfies the utility
-formula without any allocation bound. -/
+/-- For one quasilinear agent with private dot-product values on a convex finite-dimensional type
+set, given truthful prices and possibly unbounded allocations, the allocation’s line integral along
+any absolutely continuous path staying in the relative interior exists and equals the change in
+truthful utility. -/
 theorem interior_envelope (hS : Convex ℝ S) (hp : Obeys S dot g p)
     (hs : MapsTo x (uIcc a b) (intrinsicInterior ℝ S))
     (hx : AbsolutelyContinuousOnInterval x a b) :
@@ -70,9 +72,10 @@ theorem interior_envelope (hS : Convex ℝ S) (hp : Obeys S dot g p)
   exact formula_of_ac h (hs.mono_right intrinsicInterior_subset) hx
     (hL.comp_absolutelyContinuousOnInterval (mapsTo_image _ _) hx)
 
-/-- On a relatively open convex set of finite-dimensional dot-product types
-the two-cycle test and absolutely continuous path independence characterize
-implementation for arbitrary allocations. -/
+/-- For one quasilinear agent with private dot-product values on a relatively open convex
+finite-dimensional type set, even an unbounded allocation admits truthful real prices exactly when
+swapping any two types’ allocations never raises their combined value and its line integrals along
+all absolutely continuous paths exist and depend only on the endpoints. -/
 theorem relatively_open_iff (hS : Convex ℝ S) (ho : intrinsicInterior ℝ S = S) :
     Implementable (restricted S dot g) ↔ Pairwise S dot g ∧
       Independent S g (fun y => AbsolutelyContinuousOnInterval y 0 1) := by

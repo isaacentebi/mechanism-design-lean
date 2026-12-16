@@ -32,6 +32,9 @@ theorem mem (i : Fin 3) : vertex i ∈ domain := by
     split <;> norm_num
   · fin_cases i <;> norm_num [vertex]
 
+/-- When the report itself determines the lottery and private values interpolate linearly from
+(2,3,0), (0,2,3) and (3,0,2) at the vertices of the three-outcome probability simplex, expected
+values for all pairs of vertex types and reports match the checker’s rational table (Example 11). -/
 theorem agrees (t r : Fin 3) : v (vertex t) (vertex r) = (ex11 t r : ℝ) := by
   fin_cases t <;> fin_cases r <;> norm_num [v, vertex, ex11, table, ex11Value]
 
@@ -47,8 +50,9 @@ theorem affine : AffineValues domain v := by
   simp only [v, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-/-- Example 11 satisfies every pairwise inequality on the entire simplex
-when reports are implemented as lotteries and agents value them linearly. -/
+/-- On the full three-outcome probability simplex, if each report gives its own lottery and
+private values interpolate linearly from (2,3,0), (0,2,3) and (3,0,2) at the vertices, no two
+types can raise their combined expected value by swapping lotteries (Example 11). -/
 theorem pairs : Pairwise domain v id := by
   intro s _ t _
   simp only [v, id_eq]
@@ -62,8 +66,9 @@ private theorem linear_integral (c : ℝ) :
     (intervalIntegrable_const (c := c)), integral_id, intervalIntegral.integral_const]
   norm_num
 
-/-- For the book's lottery rule the straight integral from x to y is −3/2
-whereas the two legs via z sum to 3, with the printed column valuations. -/
+/-- On the three-outcome probability simplex with each report used as its lottery and private
+values interpolated linearly from (2,3,0), (0,2,3) and (3,0,2) at x, y and z respectively, the
+integral of directional expected value from x to y is −3/2 directly and 3 via z (Example 11). -/
 theorem path_values :
     integral v id (vertex 0) (vertex 1) = -3/2 ∧
     integral v id (vertex 0) (vertex 2) + integral v id (vertex 2) (vertex 1) = 3 := by
@@ -83,9 +88,10 @@ theorem path_values :
   rw [a, b, c, linear_integral, linear_integral]
   norm_num
 
-/-- Example 11 on the full simplex contradicts Theorem 4.2.13 as printed.
-The affine lottery values are convex, splitting any arc never raises its
-cost and each segment has truthful prices, yet no global prices work. -/
+/-- On the three-outcome probability simplex with each report used as its lottery and private
+values interpolated linearly from (2,3,0), (0,2,3) and (3,0,2) at the vertices, splitting a step
+along its segment never increases cost and real charges can make honesty maximize expected value
+minus charge on each segment but never on the full simplex (Example 11, 4.2.13). -/
 theorem segment_counterexample :
     Decomposes domain v id ∧
     (∀ a ∈ domain, ∀ b ∈ domain, Implementable (restricted (segment ℝ a b) v id)) ∧
@@ -97,8 +103,10 @@ theorem segment_counterexample :
   obtain ⟨p, q⟩ := path_values
   linarith [hu _ (mem 0) _ (mem 1), hu _ (mem 0) _ (mem 2), hu _ (mem 2) _ (mem 1)]
 
-/-- Every collinear subset of the simplex has truthful lottery prices,
-including complete line intersections, but the full domain has none. -/
+/-- When every three-outcome probability vector gives its own lottery and private values
+interpolate linearly from (2,3,0), (0,2,3) and (3,0,2) at the vertices, splitting a step along its
+segment never raises cost and each collinear subset admits charges making honesty maximize
+expected value minus charge, yet no charges work on the whole simplex (Example 11, 4.2.13). -/
 theorem line_counterexample :
     Decomposes domain v id ∧
     (∀ D ⊆ domain, CollinearTypes D → Implementable (restricted D v id)) ∧

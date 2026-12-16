@@ -37,8 +37,9 @@ theorem feasible : MapsTo allocation square square := by
   simp only [allocation, square, mem_prod, mem_Icc] at *
   exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
 
-/-- For every report in the square, a lottery over nothing, the first good
-and both goods gives the stated marginals and the additive risk-neutral value. -/
+/-- For any report (x,y) in [0,1]², a lottery over nothing, the first good and both goods gives
+probabilities (x + 2y)/3 and y/3 for the two goods and the corresponding expected value for any
+risk-neutral buyer with additive item values and zero value for nothing. -/
 theorem lottery {r : Point} (hr : r ∈ square) :
     ∃ p₀ p₁ p₁₂ : ℝ, 0 ≤ p₀ ∧ 0 ≤ p₁ ∧ 0 ≤ p₁₂ ∧ p₀ + p₁ + p₁₂ = 1 ∧
       p₁ + p₁₂ = (allocation r).1 ∧ p₁₂ = (allocation r).2 ∧
@@ -98,7 +99,9 @@ theorem arc_costs :
     arc (table value allocation) (0, 1) (1, 0) = -1/3 := by
   norm_num [arc, table, value, allocation]
 
-/-- The three printed reports under the additive two-good lottery form a cycle of cost −1/12. -/
+/-- With additive private values and report (x,y) giving probabilities (x + 2y)/3 and y/3 of the
+two goods, the report-to-truth cycle (1,0) → (0,1/2) → (0,1) → (1,0) costs −1/12 in expected gross
+losses (Example 5). -/
 theorem cycle :
     arc (table value allocation) (1, 0) (0, 1/2) +
       arc (table value allocation) (0, 1/2) (0, 1) +
@@ -106,8 +109,10 @@ theorem cycle :
   rw [arc_costs.1, arc_costs.2.1, arc_costs.2.2]
   norm_num
 
-/-- In Example 5 on the full unit square, the two-good lottery with additive
-risk-neutral values passes all pairs but no quasilinear charges make it truthful. -/
+/-- For a buyer with additive private values in [0,1]² and zero for nothing, giving the two goods
+with probabilities (x + 2y)/3 and y/3 at report (x,y), allowing joint awards, prevents any pair
+from gaining in total by swapping lotteries, yet a cycle costing −1/12 rules out all charges
+making honesty maximize expected value minus charge (Example 5). -/
 theorem example5 :
     MapsTo allocation square square ∧ Pairwise square value allocation ∧
       ¬Implementable (restricted square value allocation) := by
@@ -167,8 +172,9 @@ theorem pairs : Pairwise (Icc 0 1) value allocation := by
   unfold allocation
   split_ifs <;> simp only [value] <;> (try split_ifs) <;> linarith
 
-/-- With the printed three valuations and cutoffs, the cycle from zero
-through one half and one back to zero has cost minus one half. -/
+/-- For types t in [0,1] with values max(0,3t − 2), 3t and max(2 − 3t,3t) assigned the first
+outcome through 1/3, the second through 2/3 and the third thereafter, the report-to-truth cycle 0
+→ 1/2 → 1 → 0 costs −1/2 (Example 6). -/
 theorem cycle :
     arc (table value allocation) 0 (1/2) + arc (table value allocation) (1/2) 1 +
       arc (table value allocation) 1 0 = -1/2 := by
@@ -181,8 +187,10 @@ theorem split_cost :
     arc (table value allocation) 1 (1/2) + arc (table value allocation) (1/2) 0 = 0 := by
   norm_num [arc, table, value, allocation]
 
-/-- On the whole unit interval the convex values and deterministic rule of
-Example 6 pass every pair but fail both quasilinear implementation and decomposition monotonicity. -/
+/-- For private types t in [0,1] with convex values max(0,3t − 2), 3t and max(2 − 3t,3t),
+assigning the first outcome through 1/3, the second through 2/3 and the third thereafter prevents
+gains from pairwise swaps, yet splitting a step can raise its cost and no charges make truth
+maximize value minus charge (Example 6). -/
 theorem example6 :
     (∀ o, ConvexOn ℝ (Icc 0 1) (fun t => value t o)) ∧
     Pairwise (Icc 0 1) value allocation ∧

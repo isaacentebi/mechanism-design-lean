@@ -71,7 +71,10 @@ theorem interim_high (i : Bool) :
   cases i <;> norm_num [Prior.interim, four, offers, profile, payment, allocation, law,
     Prior.prob, Fintype.prod_bool, update]
 
-/-- P. 121 diagnostic. With two independent values 1 or 2, high probability three quarters, equal high ties and no allocation to low reports, using the high type’s interim charge 5/4 as the winner's reserve earns 51/32, strictly below the 15/8 from a truthful and ex-post voluntary reserve of 2. -/
+/-- When two bidders independently value one object at 1 or 2 with probability 3/4 of 2 and maximize
+expected value minus price, a second-price auction with fair ties and reserve 2 is truthful and
+voluntary at zero at every profile and earns 15/8, but replacing the reserve with the high type’s
+expected charge of 5/4 earns only 51/32 (page 121). -/
 theorem interim_is_not_reserve :
     Feasible allocation ∧ Dominant value allocation (payment 2) ∧
     ExPostIR value allocation (payment 2) ∧

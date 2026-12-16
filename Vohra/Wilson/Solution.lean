@@ -33,7 +33,8 @@ theorem compact_domain : IsCompact domain := by
   exact ⟨⟨ht.1,ht.2.1⟩, ⟨by change t.1 ≤ 1; nlinarith [sq_nonneg t.2,ht.2.2],
     by change t.2 ≤ 1; nlinarith [sq_nonneg t.1,ht.2.2]⟩⟩
 
-/-- The area of the type region equals π/4, so the uniform probability objective differs from the book's integral by one fixed positive factor. -/
+/-- The closed unit quarter disk in the first quadrant has area π/4, so multiplying its area
+integral by 4/π gives the expectation under the uniform law. -/
 theorem area : volume.real domain = π / 4 := by
   have hi : (∫ r in Ioc (0 : ℝ) 1, r) = 1 / 2 := by
     have hd (r : ℝ) : HasDerivAt (fun x => x ^ 2 / 2) r r := by
@@ -51,7 +52,10 @@ theorem area : volume.real domain = π / 4 := by
   rw [he] at h
   linarith
 
-/-- Continuous OPT-W with truth alone has unbounded profit because a constant charge for the zero bundle can beat any real target. -/
+/-- For one buyer with private values uniform on the closed unit quarter disk, two goods, payoff
+equal to the dot product of type and bundle minus price and cost equal to half the squared bundle
+length, unrestricted prices without a participation constraint let a constant charge for the zero
+bundle keep honesty optimal and raise the area integral of profit above any target. -/
 theorem unbounded (b : ℝ) :
     ∃ q p, Obeys domain gross q p ∧ IntegrableOn (net q p) domain ∧ b < profit q p := by
   let c := (b + 1) * 4 / π
@@ -64,7 +68,9 @@ theorem unbounded (b : ℝ) :
     field_simp
     linarith
 
-/-- Equation 6.38 gives the exact two coordinates at every nonzero type and the zero bundle at the origin. -/
+/-- For any two-dimensional type, Wilson’s allocation gives zero at the origin and elsewhere
+multiplies the type by half the positive part of (3 − 1/r²), where r is its distance from the
+origin (6.38). -/
 theorem formula (t : ℝ × ℝ) :
     allocation t = (1 / 2 * max 0 (3 - 1 / (t.1 ^ 2 + t.2 ^ 2))) • t := by
   by_cases ht : t = 0
@@ -83,7 +89,9 @@ theorem allocation_ray (a : ℝ) {r : ℝ} (hr : 0 ≤ r) :
 theorem payment_ray (a : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     payment (ray a r) = charge quantity r := by rw [payment, radius_ray hr]
 
-/-- On the full closed quarter disk Wilson's allocation with its radial envelope price is truthful against every change of radius or angle and permits voluntary participation, including at the origin. -/
+/-- For one buyer with private values anywhere on the closed unit quarter disk and payoff equal to
+the dot product of type and two-good bundle minus price, Wilson’s radial allocation and envelope
+price make honesty optimal against every report and give at least zero payoff even at the origin. -/
 theorem feasible :
     Obeys domain gross allocation payment ∧ voluntary allocation payment := by
   have h : HonestOn radii quantity (charge quantity) :=
@@ -125,7 +133,11 @@ theorem ray_net (a : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     r * net allocation payment (ray a r) = weighted quantity r := by
   rw [net, payment_ray a hr, allocation_ray a hr, expense_ray, weighted]
 
-/-- Equation 6.38 with its envelope payment maximizes the area integral in continuous OPT-W among all truthful, voluntary two-good schedules with integrable net profit, even if competing bundles are signed. -/
+/-- For one buyer with private values uniform on the closed unit quarter disk, two goods, payoff
+equal to the dot product of type and bundle minus price and cost equal to half the squared bundle
+length, Wilson’s radial allocation and envelope price maximize the area integral of profit among
+all menus with signed bundles, unrestricted prices, integrable net profit, honesty against every
+report and voluntary participation at zero (6.38). -/
 theorem optimal :
     Obeys domain gross allocation payment ∧ voluntary allocation payment ∧
     IntegrableOn (net allocation payment) domain ∧

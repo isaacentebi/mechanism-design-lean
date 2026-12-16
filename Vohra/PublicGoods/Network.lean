@@ -40,9 +40,10 @@ private theorem heavier (pos : 0 < ∑ i, w i) :
   · exact ⟨true, by linarith, by linarith⟩
   · exact ⟨false, by linarith, by linarith⟩
 
-/-- For any weights with positive sum and any allowed baselines including zero,
-the profiles with gains (1,1) and either (3,0) or (0,3) give a strictly
-negative weighted round trip between no provision and both goods. -/
+/-- For two agents with all nonnegative private values that never fall as either public good is
+added and zero allowed for neither, giving both when only the pair has value (1,1) and neither when
+only the pair has value (3,0) or (0,3) yields a negative round trip for every pair of real weights
+with positive sum. -/
 theorem negative_round_trip (z : 0 ∈ B) (pos : 0 < ∑ i, w i) :
     ∃ x ∈ differences (aggregate (value (B := B)) w) choose ∅ univ,
     ∃ y ∈ differences (aggregate (value (B := B)) w) choose univ ∅, x + y < 0 := by
@@ -51,9 +52,10 @@ theorem negative_round_trip (z : 0 ∈ B) (pos : 0 < ∑ i, w i) :
   rw [add_neg_lt_iff_lt_add, zero_add]
   exact_mod_cast high
 
-/-- For any weights with positive sum on the two-agent monotone domain
-allowing zero baselines, the book's extended-real arc infima from empty
-to full and back have strictly negative sum. -/
+/-- For two agents with all nonnegative private values that never fall as either public good is
+added and zero allowed for neither, choosing both when only the pair has value (1,1) and neither
+when only the pair has value (3,0) or (0,3) makes the infima of the weighted value gaps in the two
+directions sum to less than zero for any real weights with positive sum. -/
 theorem negative_cycle (z : 0 ∈ B) (pos : 0 < ∑ i, w i) :
     arcInf (value (B := B)) choose w ∅ univ +
       arcInf (value (B := B)) choose w univ ∅ < 0 := by
@@ -82,9 +84,10 @@ theorem no_aggregate_charges (z : 0 ∈ B) (pos : 0 < ∑ i, w i) :
   obtain ⟨D, _, best⟩ := menu_of_honest (onto z) honest
   exact no_menu z pos D best
 
-/-- For two agents with all nonnegative weakly monotone values and any
-allowed baselines including zero, even signed real weights supporting a
-fixed price menu for this rule must both vanish. -/
+/-- For two agents with all nonnegative private values that never fall as either public good is
+added and zero allowed for neither, choosing both when only the pair has value (1,1) and neither for
+(3,0), (0,3) or (0,0) forces both real weights to be zero if every choice maximizes weighted value
+minus a fixed bundle price, even with arbitrary tie breaking. -/
 theorem weights_zero (z : 0 ∈ B) {D : Bundle → ℝ}
     (best : Menu (aggregate (value (B := B)) w) choose D) : w = 0 := by
   have f := best.bounds ∅ univ _ (forward z w)
@@ -102,9 +105,10 @@ theorem not_affine (z : 0 ∈ B) : ¬ AffineMaximizer (value (B := B)) choose :=
   rintro ⟨w, D, _, one, best⟩
   exact no_menu z (one ▸ zero_lt_one : 0 < ∑ i, w i) D best
 
-/-- With two agents, all nonnegative weakly monotone bundle values and any
-allowed baselines including zero, every positive-sum weighting leaves the
-full-to-empty arc without a real lower bound. -/
+/-- For two agents with all nonnegative private values that never fall as either public good is
+added and zero allowed for neither, supplying nothing whenever one agent values both goods and
+neither equally leaves the weighted value of neither minus that of both unbounded below at profiles
+choosing neither for any real weights with positive sum. -/
 theorem unbounded_return (z : 0 ∈ B) (pos : 0 < ∑ i, w i) :
     ¬ BddBelow (differences (aggregate (value (B := B)) w) choose univ ∅) := by
   rintro ⟨L, lower⟩
@@ -113,9 +117,10 @@ theorem unbounded_return (z : 0 ∈ B) (pos : 0 < ∑ i, w i) :
   have lt := (div_lt_iff₀ hi).mp hn
   linarith [lower (back z w i n)]
 
-/-- With two agents, nonnegative weakly monotone values and any allowed
-baselines including zero, the weighted network conclusion of Theorem 4.2.15
-fails for the public goods rule. -/
+/-- For two agents with all nonnegative private values that never fall as either public good is
+added and zero allowed for neither, a rule that supplies nothing whenever one agent values both and
+neither equally admits no nonnegative agent weights summing to one that give finite arc costs and no
+negative finite cycle as in Theorem 4.2.15. -/
 theorem no_weighted_network (z : 0 ∈ B) :
     ¬ ∃ w : Bool → ℝ, (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧
       (∀ a b, BddBelow (differences (aggregate (value (B := B)) w) choose a b)) ∧

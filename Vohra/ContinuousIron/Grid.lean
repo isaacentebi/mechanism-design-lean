@@ -19,10 +19,11 @@ noncomputable section
 variable {I : Type} [Fintype I] [DecidableEq I] (F : I → Law 0 1)
     (hf : ∀ i, (F i).Positive) {n : ℕ} {R : ℝ} {x p : Rule I ℝ}
 
-/-- On any equal grid with exact bin probabilities, the best revenue
-with right-endpoint bids exceeds the continuous optimum by at most
-one cell width, for independent unit-interval densities positive almost
-everywhere, with no regularity or uniqueness assumption. -/
+/-- For finitely many bidders earning private value times winning chance minus payment, with
+independent values having densities positive almost everywhere on [0,1], optimal revenue on any
+equal grid with exact cell probabilities and right-endpoint values is at most one cell width
+above the continuous optimum for Bayesian truthful sales of at most one item with nonnegative
+interim payoffs, measurable allocations and payments integrable jointly and at each own report. -/
 theorem mesh_upper (opt : OptimalAuction F x p) (hR : Optimum F hf n R) :
     R ≤ expected F p + mesh n := by
   obtain ⟨y,z,⟨hy,_,_,hybic,hyir,_⟩,rfl⟩ := hR
@@ -54,11 +55,12 @@ theorem grid_lower (w : I → ℝ → ℝ) (hw : ∀ i, Monotone (w i))
   have hr := Optimal.charges_IR (v := fun _ => high) hv hz
   exact best _ _ hz (hd.bic _) (hr.interim _)
 
-/-- For finitely many independent risk-neutral linear private values
-on the unit interval with densities positive almost everywhere, optimal
-revenues on equal right-endpoint grids using the actual bin probabilities
-converge to the revenue of every optimal continuous one-item auction,
-whether or not virtual values are monotone. -/
+/-- For finitely many bidders earning private value times winning chance minus payment, with
+independent values having densities positive almost everywhere on [0,1], optimal revenues on
+shrinking equal grids with exact cell probabilities and right-endpoint values converge to the
+continuous optimum for Bayesian truthful sales of at most one item with nonnegative interim
+payoffs, measurable allocations and payments integrable jointly and at each own report, even for
+irregular distributions. -/
 theorem optimal_revenue_tendsto_any (opt : OptimalAuction F x p)
     {R : ℕ → ℝ} (hR : ∀ n, Optimum F hf n (R n)) :
     Tendsto R atTop (𝓝 (expected F p)) := by

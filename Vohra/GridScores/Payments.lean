@@ -63,7 +63,10 @@ theorem grid_payment_ae_of_allocation (i : I) (hf : (F i).Positive)
   rw [zero_mul, add_zero] at hp
   exact hp.congr fun n => (high_price_eq (hm n) hr i).symm
 
-/-- Under independent unit-interval densities positive almost everywhere and nondecreasing scores, normalized right-endpoint payments for the lower-endpoint score auction converge almost surely to the continuous envelope payment for each bidder. -/
+/-- For finitely many independent bids with densities positive almost everywhere on [0,1] and
+nondecreasing scores, sharing one item equally at the highest nonnegative score sampled at the
+left endpoints of shrinking equal cells makes each bidder’s normalized right-endpoint payment
+converge almost surely to the continuous envelope payment. -/
 theorem sampled_payments_tendsto (hf : ∀ i, (F i).Positive)
     (w : I → ℝ → ℝ) (hw : ∀ i, Monotone (w i)) (i : I) :
     ∀ᵐ r ∂joint F, Tendsto (fun n => lift (Optimal.charges (fun _ => high)
@@ -89,7 +92,11 @@ theorem grid_interim_ae_of_lift (hf : ∀ i, (F i).Positive) (i : I) (B : ℝ)
   intro n
   exact (ae_box F).mono fun _ hr => hb n _ (hr.update i ht)
 
-/-- For independent unit-interval bids with densities positive almost everywhere and nondecreasing scores, the lower-endpoint score auction on exact-mass grids converges in both interim winning probability and normalized interim payment at almost every own type. -/
+/-- For finitely many independent bids with densities positive almost everywhere on [0,1] and
+nondecreasing scores, sharing one item equally at the highest nonnegative score sampled at left
+endpoints on shrinking equal grids with exact cell probabilities makes each bidder’s winning
+chance and normalized right-endpoint payment, averaged over rivals, converge to their continuous
+counterparts at almost every own type. -/
 theorem sampled_interim_tendsto (hf : ∀ i, (F i).Positive)
     (w : I → ℝ → ℝ) (hw : ∀ i, Monotone (w i)) (i : I) :
     ∀ᵐ t ∂(F i).μ,

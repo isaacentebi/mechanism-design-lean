@@ -46,7 +46,9 @@ variable {u : V → ℝ}
 @[simp] theorem cost_edge (w : V → V → ℝ) {a b : V} (e : a ⟶ b) :
     cost w e.toPath = w a b := by simp [Hom.toPath]
 
-/-- With real arc costs, any feasible potential rises along a finite directed walk by at most its cost. -/
+/-- In any directed network with real costs per allowed ordered pair, if real vertex prices
+rise by at most each arc’s cost, their rise along any finite walk is at most the total cost
+of that walk. -/
 theorem Potential.bound (h : Potential w u) (p : Path s t) : u t - u s ≤ cost w p := by
   induction p with
   | nil => simp
@@ -91,7 +93,9 @@ theorem NoNegative.dist_potential (h : NoNegative w) (hc : Connected V) (s : V) 
     Potential w (dist w s) :=
   dist_potential_of_bdd (hc s) fun t => (hc t s).elim fun p => h.bdd p
 
-/-- 3.4.4. In a strongly connected directed network of any size with real arc costs, all finite walk costs from a fixed source to each destination have real infima exactly when no finite closed walk is negative. -/
+/-- In a strongly connected directed network of any size with one real cost per allowed
+ordered pair, finite walk costs from a fixed source to each destination have real infima
+exactly when no finite closed walk has negative cost (Theorem 3.4.4). -/
 theorem infima_iff (hc : Connected V) (s : V) :
     (∀ t, ∃ d, IsGLB (lengths w s t) d) ↔ NoNegative w := by
   constructor
@@ -109,7 +113,11 @@ theorem dist_self (h : NoNegative w) (s : V) : dist w s s = 0 := by
   exact le_antisymm (by simpa using dist_le (h.bdd (Path.nil : Path s s)) Path.nil)
     (le_dist ⟨Path.nil⟩ (h s))
 
-/-- 3.4.3. On a strongly connected directed network with real costs and no negative closed walk, source distances give a feasible potential zero at the source, and every feasible potential difference lies between negative reverse and forward distance. -/
+/-- In a strongly connected directed network with real costs per allowed ordered pair and
+no negative finite closed walk, infima of finite walk costs from the source give prices
+starting at zero and rising by at most each arc’s cost, and every price system obeying
+those limits has source-to-destination rises between minus the reverse infimum and the
+forward infimum (Theorem 3.4.3). -/
 theorem potential_bounds (hc : Connected V) (h : NoNegative w) (s : V) :
     Potential w (dist w s) ∧ dist w s s = 0 ∧
     ∀ u, Potential w u → ∀ t, -dist w t s ≤ u t - u s ∧ u t - u s ≤ dist w s t := by
@@ -118,7 +126,9 @@ theorem potential_bounds (hc : Connected V) (h : NoNegative w) (s : V) :
   have hr := le_dist (hc t s) (w := w) (fun p => hu.bound p)
   exact ⟨by linarith, le_dist (hc s t) fun p => hu.bound p⟩
 
-/-- On a strongly connected real-cost network the difference inequalities have a solution exactly when no finite directed cycle has negative total cost. -/
+/-- In a strongly connected directed network of any size with real costs per allowed
+ordered pair, real vertex prices can rise by at most each arc’s cost exactly when every
+finite closed walk has nonnegative total cost. -/
 theorem feasible_iff (hc : Connected V) : (∃ u, Potential w u) ↔ NoNegative w := by
   constructor
   · rintro ⟨u, hu⟩
@@ -128,6 +138,9 @@ theorem feasible_iff (hc : Connected V) : (∃ u, Potential w u) ↔ NoNegative 
     · exact ⟨fun _ => 0, fun i => isEmptyElim i⟩
     exact ⟨_, h.dist_potential hc (Classical.choice hne)⟩
 
+/-- In any directed network, if two systems of real vertex prices each limit the rise on
+every allowed ordered pair to its prescribed real cost, choosing the higher price at each
+vertex preserves all those limits. -/
 theorem Potential.max {v : V → ℝ} (h : Potential w u) (g : Potential w v) :
     Potential w (fun i => max (u i) (v i)) := by
   intro i j e
@@ -135,6 +148,9 @@ theorem Potential.max {v : V → ℝ} (h : Potential w u) (g : Potential w v) :
     (by linarith [h e, le_max_left (u i) (v i)])
     (by linarith [g e, le_max_right (u i) (v i)]))
 
+/-- In any directed network, if two systems of real vertex prices each limit the rise on
+every allowed ordered pair to its prescribed real cost, choosing the lower price at each
+vertex preserves all those limits. -/
 theorem Potential.min {v : V → ℝ} (h : Potential w u) (g : Potential w v) :
     Potential w (fun i => min (u i) (v i)) := by
   intro i j e

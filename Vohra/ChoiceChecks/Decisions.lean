@@ -17,14 +17,16 @@ section Restriction
 variable {I A R U : Type} {b : R → I → Ranking A} {F : R → Ranking A}
   {d : Decisions I A}
 
-/-- Restricting any joint domain of strict rankings preserves unanimity and pairwise independence
-of a social welfare rule. -/
+/-- If a strict social ranking on any set of strict voter profiles respects unanimity and uses
+only each pair’s own votes, it retains both properties under any restriction of the profiles.
+-/
 theorem restrict_rule (h : Domain.Arrovian b F) (e : U → R) :
     Domain.Arrovian (b ∘ e) (F ∘ e) :=
   ⟨fun P => h.unanimous (e P), fun P Q => h.independent (e P) (e Q)⟩
 
-/-- On any joint domain, restricting admissible profiles preserves every integer constraint
-imposed only on attainable votes. -/
+/-- If a table of nonnegative integers by pair and exact supporters respects unanimity, picks
+one side per pair and avoids three-way cycles on a set of strict voter profiles, it still does
+so after any restriction of that set. -/
 theorem restrict_IP (h : Domain.IP b d) (e : U → R) : Domain.IP (b ∘ e) d :=
   ⟨fun P => h.unanimous (e P), fun P => h.complement (e P), fun P => h.triangle (e P)⟩
 end Restriction
@@ -43,8 +45,10 @@ structure Printed (b : R → Ranking A) (d : Decisions I A) : Prop extends Defau
   triangle : ∀ x y z, x ≠ y → y ≠ z → x ≠ z → ∀ c : I → Cells.Cell,
     Cells.Allowed b x y z c → d x y (Cells.H c) + d y z (Cells.J c) + d z x (Cells.K c) ≤ 2
 
-/-- On a nonempty common strict domain, (2.2) for nontrivial ordered pairs gives the complement
-equation for every distinct pair and coalition. -/
+/-- If a table of nonnegative integers for a nonempty common set of strict ballots makes
+opposite scores for complementary groups add to 1 on each comparison some ballot reverses and
+awards 1 for full support and for nonempty groups backing a forced order, opposite scores for
+complementary groups add to 1 for every distinct pair. -/
 theorem Defaults.complement [Nonempty R] (h : Defaults b d) (e : x ≠ y) (S : Set I) :
     d x y S + d y x Sᶜ = 1 := by
   obtain ⟨r⟩ := ‹Nonempty R›
@@ -52,42 +56,56 @@ theorem Defaults.complement [Nonempty R] (h : Defaults b d) (e : x ≠ y) (S : S
   · simpa only [compl_compl, Nat.add_comm] using h.nontrivial y x e.symm ⟨r, a⟩ Sᶜ
   exact h.nontrivial x y e ⟨r, a⟩ S
 
-/-- On a nonempty common strict domain the page 9 defaults and (2.1)–(2.2) give the empty
-coalition zero on every distinct pair. -/
+/-- If a table of nonnegative integers for a nonempty common set of strict ballots makes
+opposite scores for complementary groups add to 1 on each comparison some ballot reverses and
+awards 1 for full support and for nonempty groups backing a forced order, empty support scores
+0 for every distinct pair. -/
 theorem Defaults.empty [Nonempty R] (h : Defaults b d) (e : x ≠ y) :
     d x y ∅ = 0 := by
   simpa [h.full y x e.symm] using h.complement e ∅
 
-/-- For distinct alternatives on a nonempty common strict domain, every natural-number entry
-satisfying the page 9 conditions is zero or one. -/
+/-- If a table of nonnegative integers for a nonempty common set of strict ballots makes
+opposite scores for complementary groups add to 1 on each comparison some ballot reverses and
+awards 1 for full support and for nonempty groups backing a forced order, every group scores 0
+or 1 on every distinct pair. -/
 theorem Defaults.binary [Nonempty R] (h : Defaults b d) (e : x ≠ y) (S : Set I) :
     d x y S = 0 ∨ d x y S = 1 := by
   have := h.complement e S
   omega
 
-/-- Under the page 9 conditions on a common strict domain, unanimous support for one member of a
-distinct pair gives that member a win. -/
+/-- If a table of nonnegative integers for a common set of strict ballots makes opposite
+scores for complementary groups add to 1 on each comparison some ballot reverses and awards 1
+for full support and for nonempty groups backing a forced order, unanimous support for x over
+distinct y scores 1. -/
 theorem Defaults.unanimous (h : Defaults b d) (P : I → R) (e : x ≠ y)
     (all : ∀ i, (b (P i)).pref x y) : d x y (votes b P x y) = 1 := by
   have eq : votes b P x y = Set.univ := Set.eq_univ_of_forall (fun i => all i)
   rw [eq, h.full x y e]
 
-/-- Under the page 9 conditions on a nonempty common strict domain, at each profile exactly one
-orientation of each distinct pair wins. -/
+/-- If a table of nonnegative integers for a nonempty common set of strict ballots makes
+opposite scores for complementary groups add to 1 on each comparison some ballot reverses and
+awards 1 for full support and for nonempty groups backing a forced order, exactly one side of
+each distinct pair wins on every combination of those ballots. -/
 theorem Defaults.opposite [Nonempty R] (h : Defaults b d) (P : I → R) (e : x ≠ y) :
     d x y (votes b P x y) + d y x (votes b P y x) = 1 := by
   rw [votes_reverse b P e]
   exact h.complement e _
 
-/-- For a nonempty common strict domain the printed constraints imply all profile constraints on
-the same table. -/
+/-- When voters freely combine strict ballots from a nonempty common set, if a 0–1 table by
+pair and exact supporters awards 1 for full support and for nonempty groups backing a forced
+order, makes opposite entries for complementary groups add to 1 and caps each cyclic sum at 2
+on every six-way split with an allowed ballot for each occupied group, the table respects
+unanimity, picks one side per pair and avoids cycles of three on every profile. -/
 theorem Printed.toIP [Nonempty R] (h : Printed b d) : IP b d := by
   refine ⟨fun P _ _ e => h.unanimous P e, fun P _ _ e => h.opposite P e, ?_⟩
   intro P x y z e f g
   exact (Cells.common_iff b d e f g).mpr (h.triangle x y z e f g) P
 
-/-- On a nonempty common strict domain, each table satisfying the literal printed program induces
-a unanimous and pairwise-independent strict ranking represented by that same table. -/
+/-- When voters freely combine strict ballots from a nonempty common set, if a 0–1 table by
+pair and exact supporters awards 1 for full support and for nonempty groups backing a forced
+order, makes opposite entries for complementary groups add to 1 and rules out cycles of three
+on all allowed profiles, it defines a strict social ranking respecting unanimity and using
+only each pair’s own votes. -/
 theorem Printed.toArrovian [Nonempty R] (h : Printed b d) :
     Arrovian b h.toIP.rule ∧ Represents b d h.toIP.rule :=
   h.toIP.toArrovian
@@ -96,8 +114,10 @@ open Classical in
 noncomputable def printed (b : R → Ranking A) (d : Decisions I A) : Decisions I A :=
   fun x y S => if S = ∅ then 0 else if S = Set.univ then 1 else fill b d x y S
 
-/-- On any common strict domain, imposing the printed defaults on a feasible table preserves every
-attainable decision between distinct alternatives. -/
+/-- If decisions by pair and exact supporters respect unanimity, pick one side per pair and
+avoid three-way cycles on all combinations of strict ballots from a common set, giving 0 for
+empty support, 1 for full support and using any forced order for other groups preserves every
+attainable comparison of distinct options. -/
 theorem printed_votes (h : IP b d) (P : I → R) (e : x ≠ y) :
     printed b d x y (votes b P x y) = d x y (votes b P x y) := by
   classical
@@ -119,8 +139,11 @@ theorem printed_votes (h : IP b d) (P : I → R) (e : x ≠ y) :
         trivial)).symm
   exact fill_votes h P e
 
-/-- For a nonempty common strict domain the printed completion leaves a table satisfying the page
-9 conditions unchanged on every distinct pair and coalition. -/
+/-- If a table of nonnegative integers for a nonempty common set of strict ballots makes
+opposite scores for complementary groups add to 1 on each comparison some ballot reverses and
+awards 1 for full support and for nonempty groups backing a forced order, resetting empty
+support to zero, full support to one and remaining groups to any forced order changes no entry
+for distinct options. -/
 theorem Defaults.fixed [Nonempty R] (h : Defaults b d) (e : x ≠ y) (S : Set I) :
     printed b d x y S = d x y S := by
   classical
@@ -141,8 +164,10 @@ theorem Defaults.fixed [Nonempty R] (h : Defaults b d) (e : x ≠ y) (S : Set I)
     have := h.complement e S
     omega
 
-/-- With voters and a common strict ballot domain both nonempty, every feasible table on
-attainable votes extends to the printed constraints including (2.3). -/
+/-- For a nonempty electorate freely combining strict ballots from a nonempty common set, a
+table by pair and exact supporters respecting unanimity, one winner per pair and no three-way
+cycles on attainable votes meets the printed constraints after assigning 0 to empty support, 1
+to full support and any forced order to remaining groups. -/
 theorem printed_valid [Nonempty I] [Nonempty R] (h : IP b d) : Printed b (printed b d) := by
   classical
   refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
@@ -167,9 +192,11 @@ theorem printed_valid [Nonempty I] [Nonempty R] (h : IP b d) : Printed b (printe
     rw [printed_votes h P e, printed_votes h P f, printed_votes h P g.symm]
     exact h.triangle P x y z e f g
 
-/-- For nonempty electorates and nonempty common strict domains, a strict welfare rule is
-unanimous and pairwise independent exactly when a table obeying the printed defaults and
-(2.1)–(2.3) represents it. -/
+/-- For a nonempty electorate freely combining strict ballots from a nonempty common set, a
+strict social ranking respects unanimity and uses only each pair’s votes exactly when a 0–1
+table by pair and supporters represents it, awards 1 for full support and for nonempty groups
+backing a forced order, makes opposite entries for complementary groups add to 1 and forbids
+three-way cycles on allowed profiles (2.1.3). -/
 theorem paper_iff [Nonempty I] [Nonempty R] :
     Arrovian b F ↔ ∃ d, Printed b d ∧ Represents b d F := by
   constructor
@@ -183,9 +210,11 @@ theorem paper_iff [Nonempty I] [Nonempty R] :
   rintro ⟨d, k, w⟩
   exact program_iff.mpr ⟨d, k.toIP, w⟩
 
-/-- For nonempty electorates and a nonempty restriction of a common strict ballot domain,
-refilling unused entries of any feasible representation gives a printed representation of the
-restricted rule. -/
+/-- With at least one voter, if a table by pair and supporters represents a strict social
+ranking, respects unanimity, picks one side per pair and avoids three-way cycles on all
+combinations of strict ballots from one set, restricting to any nonempty ballot subset and
+assigning 0 for empty support, 1 for full support and any forced order to other groups gives a
+valid table for the restricted rule. -/
 theorem restrict_printed [Nonempty I] [Nonempty U] (h : IP b d) (w : Represents b d F)
     (e : U → R) :
     Printed (b ∘ e) (printed (b ∘ e) d) ∧
@@ -197,9 +226,10 @@ theorem restrict_printed [Nonempty I] [Nonempty U] (h : IP b d) (w : Represents 
   rw [printed_votes k P ne]
   exact w (e ∘ P) x y ne
 
-/-- When a nonempty restriction forces x above distinct y, a nonempty coalition missing the
-dictator changes from zero in any feasible unrestricted dictatorial table to one under the printed
-defaults. -/
+/-- If a table respecting unanimity, one winner per pair and no three-way cycles copies one
+voter on all strict profiles, restricting to a nonempty set of ballots forcing x above
+distinct y changes the score for x over y from zero to one for every nonempty group missing
+that voter under the printed defaults. -/
 theorem forced_change [Nonempty R] (e : x ≠ y) (all : ∀ r, (b r).pref x y)
     {i : I} {S : Set I} (ne : S ≠ ∅) (absent : i ∉ S)
     (h : IP id d) (w : Represents id d (fun P => P i)) :

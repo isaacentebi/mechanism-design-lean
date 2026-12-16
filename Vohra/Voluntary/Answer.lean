@@ -23,7 +23,9 @@ def solveWithHighest (U : Input n) : VoluntaryAnswer n :=
   | some i => .cycle i (M i i).moves (M i i).weight
   | none => .payments (price M) (highestFrom U M)
 
-/-- For every finite rational table, the combined checker preserves the original result and supplies the minimum source bounds exactly on success. -/
+/-- For every finite table of rational private values, the combined checker returns the original
+negative cycle on failure or the original charges plus the highest charges keeping honesty optimal
+and value minus charge at least zero on success. -/
 theorem solveWithHighest_eq (U : Input n) :
     solveWithHighest U =
       match solve U with

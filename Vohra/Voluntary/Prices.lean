@@ -34,12 +34,16 @@ theorem highest_attained (U : Input n) (i : Fin n) :
 theorem diagonal_le (U : Input n) (i : Fin n) : (paths (arc U) i i).weight ≤ 0 := by
   simpa [paths,start,arc] using visit_le (start (arc U)) (List.finRange n) i i
 
-/-- The minimum over source bounds never charges any type more than its assigned value, so truthful participation gives at least the outside option of zero. -/
+/-- For every finite table of rational private values, taking the smallest sum of a starting
+type’s assigned value and its recorded walk cost to each report gives every truthful type at least
+zero value minus charge. -/
 theorem highest_ir (U : Input n) : IR U (highest U) := by
   intro i
   exact sub_nonneg.mpr ((highest_le U i i).trans (add_le_of_nonpos_right (diagonal_le U i)))
 
-/-- For any finite rational value table with nonnegative final Floyd diagonal, the minimum source bounds are truthful quasilinear charges. -/
+/-- For a finite table of rational private values with no negative entry on the final diagonal of
+Floyd’s matrix, charging each type the smallest sum of a starting type’s assigned value and the
+recorded walk cost from there makes honesty maximize value minus charge. -/
 theorem highest_honest (U : Input n) (h : Regular (paths (arc U))) :
     Honest U (highest U) := by
   intro t s

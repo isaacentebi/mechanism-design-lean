@@ -43,9 +43,10 @@ private theorem demand_shift {p v v' : Bundle → ℝ} {d : ℝ}
     exact b.le.trans (nonempty _ (by decide))
   exact nonempty _ e
 
-/-- While the third bidder can buy the first object for at most a,
-a common nonnegative shift in all nonempty bundle values leaves the
-entire demand set unchanged, including ties. -/
+/-- If a buyer values the first good and the pair equally above a nonnegative amount a and
+values the second good and nothing at zero, then at a first-good price at most a and a
+nonnegative price for nothing, adding the same nonnegative amount to all nonempty bundle values
+preserves every best choice by value minus price. -/
 theorem same_demand (u : Premium) {d : ℝ} (hd : 0 ≤ d) {p : Bundle → ℝ}
     (empty : 0 ≤ p noneB) (cheap : p left ≤ u.a) (x : Bundle) :
     Demand (u.third 0) p x ↔ Demand (u.third d) p x := by
@@ -87,11 +88,12 @@ theorem incompatible (w : Trio I) (u : Premium) {P : Auction I} (h : Ascending P
   rw [eq, m] at n
   linarith
 
-/-- Theorem 5.6.1. For any normalized monotone two-good bidder who fails
-gross substitutes and any finite set of at least three bidders, two valid
-profiles with substitutes for all other bidders defeat every demand-only
-ascending path that never subsidizes the empty bundle and must charge the
-terminal prices for the efficient VCG allocation. -/
+/-- (Theorem 5.6.1) With two goods and a finite group of at least three buyers maximizing value
+minus price, nonnegative monotone private values and zero value for nothing, one fixed buyer who
+values the pair above the sum of its parts admits two profiles of gross-substitutes opponents
+that rule out efficient sales at final VCG quotes whenever personalized prices never fall,
+receiving nothing is never subsidized and matching full demands along one path force identical
+paths. -/
 theorem ascending_impossible (w : Trio I) {v : Bundle → ℝ} (hv : Valid v)
     (fail : ¬Substitutes v) :
     ∃ f g : Profile I, f w.one = v ∧ g w.one = v ∧

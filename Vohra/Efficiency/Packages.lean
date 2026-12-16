@@ -84,8 +84,10 @@ theorem optimal_iff (hv : ∀ i b, 0 ≤ v i b) :
   · rintro ⟨d, e⟩
     exact ⟨d, fun _ _ _ d' => e.trans_le (d'.coalition _)⟩
 
-/-- Every efficient assignment at optimal personalized bundle prices
-maximizes each buyer's net payoff and achieves the seller's maximum revenue. -/
+/-- For finitely many buyers with nonnegative real bundle values and a finite nonempty set of
+assignments, if nonnegative personalized prices and bounds minimize the sum of bounds covering
+each buyer’s value minus price and the seller’s receipts on every assignment, every welfare
+maximizer gives each buyer a best bundle and the seller maximum receipts. -/
 theorem support (hv : ∀ i b, 0 ≤ v i b) (op : Optimal m v u r p) {a : A}
     (best : value m v univ = ∑ i, v i (m a i)) :
     (∀ i, v i (m a i) - p i (m a i) = u i ∧
@@ -119,8 +121,10 @@ structure Relaxation (m : A → I → B) (y : I → B → ℝ) (δ : A → ℝ) 
 
 def objective (v y : I → B → ℝ) := ∑ i, ∑ b, v i b * y i b
 
-/-- No fractional solution exceeds the best assignment, even if the
-weights on assignments sum to less than one. -/
+/-- With finitely many buyers and bundles, a finite nonempty assignment set and nonnegative real
+values, fractional welfare cannot exceed the best whole assignment if nonnegative assignment
+weights total at most one and each buyer’s nonnegative quantities total at most one and are
+covered bundle by bundle by those weights. -/
 theorem relaxation_le {y : I → B → ℝ} {δ : A → ℝ} (hv : ∀ i b, 0 ≤ v i b)
     (h : Relaxation m y δ) : objective v y ≤ value m v univ := by
   have row (i : I) : ∑ b, v i b * y i b ≤ ∑ a, v i (m a i) * δ a := by
@@ -140,9 +144,11 @@ theorem relaxation_le {y : I → B → ℝ} {δ : A → ℝ} (hv : ∀ i b, 0 �
       rw [← mul_sum]
       exact mul_le_of_le_one_right (value_nonneg m v hv _) h.total
 
-/-- Theorem 5.2.1. With finite bidders, bundles and a nonempty finite
-set of assignments and nonnegative real values, CAP3 has a zero-one
-optimal solution attaining the best total value and the DP3 optimum. -/
+/-- (Theorem 5.2.1) For finitely many buyers and bundles, a finite nonempty set of assignments
+and nonnegative real values, a whole assignment attains both the minimum personalized price
+bound and the maximum fractional welfare when nonnegative assignment weights total at most one
+and each buyer’s nonnegative quantities total at most one and cannot exceed the weight assigning
+them each bundle. -/
 theorem cap3 (m : A → I → B) (hv : ∀ i b, 0 ≤ v i b) :
     ∃ (y : I → B → ℝ) (δ : A → ℝ), Relaxation m y δ ∧
       (∀ i b, y i b = 0 ∨ y i b = 1) ∧ (∀ a, δ a = 0 ∨ δ a = 1) ∧

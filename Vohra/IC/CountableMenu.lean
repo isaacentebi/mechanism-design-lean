@@ -18,9 +18,10 @@ def PointwiseSplit (v : T → A → ℝ) :=
     (∀ t, ∃ δ, 0 < δ ∧ (Wins v r δ L R t ∨ Wins v r δ R L t)) ∧
     (∃ t δ, 0 < δ ∧ Wins v r δ L R t) ∧ (∃ t δ, 0 < δ ∧ Wins v r δ R L t)
 
-/-- With countably many possible outcomes, arbitrary private values
-and quasilinear payoffs, absence of even a type-dependent split
-implies uniqueness of truthful charges up to a constant for every rule. -/
+/-- With at most countably many outcomes and payoffs equal to private value minus price, truthful
+prices for each rule differ only by a constant if no menu has two disjoint groups that both
+attract types and let each type prefer one offer to all opposing offers by a positive margin
+specific to that type. -/
 theorem countable_revenue [Countable A] (no : ¬PointwiseSplit v) :
     RevenueEquivalent (table v g) := by
   classical

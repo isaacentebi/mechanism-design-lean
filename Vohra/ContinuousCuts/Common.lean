@@ -54,9 +54,10 @@ private theorem product_bound (x : I → ℝ) (nn : ∀ i, 0 ≤ x i) :
   simp only [root, ← Finset.mul_sum] at h
   exact (le_inv_mul_iff₀ pos).mp h
 
-/-- For one object and a nonempty finite set of independent bidders with the same
-density on a compact interval and the same interim function, common measurable
-sets give exactly the same Border inequalities as bidder-specific measurable sets. -/
+/-- For n ≥ 1 independent bids from one density on a compact interval with common interim
+winning chances for one item, checking that total promises never exceed the probability of a
+matching bid for every common measurable set is equivalent to checking every choice of one
+measurable set per bidder. -/
 theorem common_sets (F : Law a b) (A : ℝ → ℝ) :
     Inequalities F (Fintype.card I) A ↔
       ∀ S : I → Set ℝ, (∀ i, MeasurableSet (S i)) →

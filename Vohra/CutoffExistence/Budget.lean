@@ -32,7 +32,9 @@ theorem price_continuous (F : Law) (hn : 0 < n) :
   intro p
   exact congrArg (p.2.val * pool F n p.2 - ·) (integral_interval_sub_left (hi p.2) (hi p.1))
 
-/-- For a regular law and a positive bidder count, the top charge at the unique reserve varies continuously with the pooling cutoff. -/
+/-- For n ≥ 1 independent draws from a common continuous strictly positive density on [0,1] with
+strictly increasing virtual values, the top charge in (6.29) varies continuously with the pooling
+cutoff when the reserve makes the adjusted score zero and the pooled chance at cutoff one is one. -/
 theorem budget_continuous (h : Regular F) (hn : 0 < n) :
     Continuous (fun c : unit => price F n (reserve h c) c) :=
   (price_continuous F hn).comp ((reserve_continuous h).prodMk continuous_id)
@@ -41,7 +43,9 @@ theorem price_zero (h : Regular F) (n : ℕ) : price F n (reserve h 0) 0 = 0 := 
   have hr : (reserve h 0 : ℝ) = 0 := le_antisymm (reserve_le h 0) (reserve h 0).property.1
   simp [price, hr]
 
-/-- For a regular law and a positive bidder count, every nonnegative budget up to the charge at cutoff one can be met exactly. -/
+/-- For n ≥ 1 independent draws from a common continuous strictly positive density on [0,1] with
+strictly increasing virtual values, every budget from zero through the top charge at pooling cutoff
+one can be met exactly by ordered cutoffs in [0,1] with zero adjusted score at the reserve. -/
 theorem binding_cutoffs (h : Regular F) (hn : 0 < n) (hb : 0 ≤ b)
     (hu : b ≤ price F n (reserve h 1) 1) :
     ∃ r c, Cutoffs F n b r c ∧ price F n r c = b := by
@@ -51,9 +55,10 @@ theorem binding_cutoffs (h : Regular F) (hn : 0 < n) (hb : 0 ≤ b)
   exact ⟨reserve h c, c, ⟨(reserve h c).property.1, reserve_le h c, c.property.2,
     score_reserve h c, he.le, Or.inr he⟩, he⟩
 
-/-- For a regular law, at least one bidder and a nonnegative budget, ordered cutoffs exist
-with zero adjusted score at the reserve and a top charge that respects the budget and exhausts it
-whenever the upper cutoff is below one. -/
+/-- For n ≥ 1 independent draws from a common continuous strictly positive density on [0,1] with
+strictly increasing virtual values and any nonnegative budget, there are ordered cutoffs in [0,1]
+with zero adjusted score at the reserve and a top charge within budget that can fall short only when
+pooling starts at one. -/
 theorem exists_cutoffs {F : Law} {n : ℕ} {b : ℝ} (h : Regular F) (hn : 0 < n) (hb : 0 ≤ b) :
     ∃ r c, Cutoffs F n b r c := by
   rcases le_total (price F n (reserve h 1) 1) b with ha | hu

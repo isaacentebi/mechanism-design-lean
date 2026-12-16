@@ -34,8 +34,9 @@ theorem lattice (gs : ∀ i, Substitutes (v i)) (st : s ⊆ t)
   have hi := weak_dual v t large
   exact ⟨⟨small, by linarith⟩, ⟨large, by linarith⟩⟩
 
-/-- With finite buyers, finite goods and gross substitutes, every set of
-buyers has a coordinatewise least nonnegative clearing price vector. -/
+/-- For finitely many buyers with real gross-substitutes values for all bundles of finitely many
+goods, any group has one lowest nonnegative price list for all items at once among prices giving
+everyone a best bundle by value minus cost and leaving unsold goods free. -/
 theorem least_exists (gs : ∀ i, Substitutes (v i)) (s : Finset I) :
     ∃ p, Least v s p := by
   obtain ⟨b, hb, e⟩ := exact_prices (s := s) (fun i _ => gs i)
@@ -57,15 +58,16 @@ theorem least_exists (gs : ∀ i, Substitutes (v i)) (s : Finset I) :
   exact (((sum_eq_sum_iff_of_le cmp).mp eq x (mem_univ x)).symm.trans_le
     (inf_le_right (a := p) (b := q) x))
 
-/-- Adding buyers cannot lower any good's least clearing price when
-everyone has gross-substitutes preferences. -/
+/-- For finitely many buyers with real gross-substitutes values for all bundles of finitely many
+goods, adding buyers while keeping existing values fixed cannot lower any item’s least
+nonnegative clearing price when buyers maximize value minus cost and unsold goods are free. -/
 theorem least_mono (gs : ∀ i, Substitutes (v i)) (st : s ⊆ t)
     (a : Least v s p) (b : Least v t q) : p ≤ q :=
   (a.2 (lattice gs st a.1 b.1).1).trans inf_le_right
 
-/-- Gross substitutes imply diminishing contributions by buyers. For any
-two sets of buyers the sum of maximal welfare in the two markets is at
-least the sum for their union and intersection. -/
+/-- For finitely many buyers with real gross-substitutes values for all bundles of finitely many
+goods assignable at most once each, the maximum total values for two buyer groups sum to at
+least the sum of the maxima for their union and intersection. -/
 theorem welfare_submodular (gs : ∀ i, Substitutes (v i)) (s t : Finset I) :
     value held v (s ∩ t) + value held v (s ∪ t) ≤ value held v s + value held v t := by
   obtain ⟨p, hp, ep⟩ := exact_prices (s := s) (fun i _ => gs i)
@@ -74,9 +76,10 @@ theorem welfare_submodular (gs : ∀ i, Substitutes (v i)) (s t : Finset I) :
   exact (add_le_add (weak_dual v _ (le_inf hp hq))
     (weak_dual v _ (hp.trans le_sup_left))).trans (joint_submodular gs s t p q)
 
-/-- Theorem 5.5.1. For finitely many buyers with gross-substitutes values
-on finitely many goods, removing a group costs at least the sum of the
-buyers' individual marginal contributions. Unassigned items are allowed. -/
+/-- (Theorem 5.5.1) For finitely many buyers with real values for all bundles of finitely many
+goods, if demand by value minus cost satisfies gross substitutes and each good can be sold once
+or left unsold, removing any group reduces maximum welfare by at least the sum of the losses
+from removing each member alone. -/
 theorem substitutes_asc (gs : ∀ i, Substitutes (v i)) : ASC held v := by
   have drop (r : Finset I) :
       ∑ i ∈ r, marginal held v i ≤ value held v univ - value held v (univ \ r) := by
@@ -96,8 +99,10 @@ theorem substitutes_asc (gs : ∀ i, Substitutes (v i)) : ASC held v := by
   intro s
   simpa using drop (univ \ s)
 
-/-- With nonnegative gross-substitutes values, giving each buyer the
-VCG marginal product is the unique seller-minimizing core division. -/
+/-- For finitely many buyers with nonnegative gross-substitutes values for all bundles of
+finitely many goods assignable at most once each, if groups can share their best total value
+with the seller and earn zero alone, giving each buyer the welfare lost by removing them
+uniquely minimizes the seller’s share in the core. -/
 theorem substitutes_core (gs : ∀ i, Substitutes (v i)) (nn : ∀ i b, 0 ≤ v i b) :
     Core held v (marginal held v) (balance held v (marginal held v)) ∧
     ∀ u r, Core held v u r → balance held v (marginal held v) ≤ r ∧

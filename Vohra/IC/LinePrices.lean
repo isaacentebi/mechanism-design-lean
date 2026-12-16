@@ -34,8 +34,9 @@ theorem OnSegments.pairwise (h : OnSegments S v g) : Pairwise S v g := by
   obtain ⟨_, hp⟩ := implements_iff.mp (h s hs t ht)
   exact hp.pairwise s (left_mem_segment _ _ _) t (right_mem_segment _ _ _)
 
-/-- Pairwise monotonicity and nonincreasing arc costs on subdivision give
-truthful prices separately on every segment of a convex private-type space. -/
+/-- On a convex set of types in a real vector space, if no pair gains in total by swapping
+outcomes and splitting any report-to-truth step along its segment never raises its cost, each
+segment admits its own real charges making honesty maximize private value minus charge. -/
 theorem Decomposes.segment_prices (dm : Decomposes S v g) (hS : Convex ℝ S)
     (h : Pairwise S v g) : OnSegments S v g := by
   classical
@@ -63,9 +64,10 @@ theorem triangle_subset (hS : Convex ℝ S) {a b c : E} (ha : a ∈ S) (hb : b �
     (hc : c ∈ S) : convexHull ℝ ({a, b, c} : Set E) ⊆ S :=
   convexHull_min (by simp [Set.insert_subset_iff, ha, hb, hc]) hS
 
-/-- For convex types and affine private values, unrestricted truthful
-quasilinear prices exist exactly when every triangular region can be
-priced truthfully, even with arbitrarily many lottery outcomes. -/
+/-- For any number of outcomes with private values affine on a convex type set in a real vector
+space, using expected values for lotteries, real prices can make truth maximize value minus price
+globally exactly when each triangular region admits its own such prices, even if it collapses to a
+segment or point (4.2.11). -/
 theorem affine_triangles (hS : Convex ℝ S) (hv : AffineValues S v) :
     Implementable (restricted S v g) ↔ OnTriangles S v g := by
   constructor

@@ -13,7 +13,9 @@ open Function
 attribute [local instance] Network.complete
 variable {m n k : ℕ} {M : Market m n k} {q : Fin m → Profile m n → ℝ}
 
-/-- Theorem 4.2.1 for finite rational private values and fixed allocation, where the full scan succeeds exactly when every bidder's type graph at every opponent report has no negative cycle. -/
+/-- (Theorem 4.2.1) For a fixed allocation on all combinations of a shared finite report set,
+with finitely many bidders and rational private values, the scan succeeds exactly when each
+bidder’s graph of reports has no negative cycle for every fixed combination of opposing reports. -/
 theorem obstruction_none_iff_cycles :
     obstruction M = none ↔
       ∀ i r, Network.NoNegative (IC.arc (IC.slice M.realValue M.give i r)) := by
@@ -70,18 +72,28 @@ theorem highest_dominates (hq : IC.DSIC M.realValue M.give q) (hv : Participates
   rw [update_eq_self] at he
   exact he
 
-/-- On a finite rational market passing the full scan, the computed rational charges form the greatest truthful voluntary schedule among all unrestricted real profile charges. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders, rational private values and payoff equal to value minus charge, if the scan finds no
+negative cycle, the computed charges are the greatest for every bidder at every profile among
+all real charges and subsidies that make honesty weakly dominant and every truthful payoff
+nonnegative. -/
 theorem highest_greatest (h : obstruction M = none) :
     IsGreatest {q | IC.DSIC M.realValue M.give q ∧ Participates M q}
       (realCharges (highest M)) :=
   ⟨⟨highest_dsic h,highest_participates M⟩,fun _ hq => highest_dominates hq.1 hq.2⟩
 
-/-- A finite private-value market with rational values passes the full scan exactly when some unrestricted real profile charges implement its rule in dominant strategies. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders, rational private values and payoff equal to value minus charge, the scan finds no
+negative cycle exactly when some unrestricted real charges or subsidies make honesty weakly
+dominant. -/
 theorem obstruction_none_iff_dsic :
     obstruction M = none ↔ ∃ q, IC.DSIC M.realValue M.give q :=
   ⟨fun h => ⟨_,highest_dsic h⟩,fun ⟨_,hq⟩ => obstruction_none_of_dsic hq⟩
 
-/-- For finite rational private values the full scan succeeds exactly when real charges give dominant-strategy truthfulness and ex-post participation with a zero outside option. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders, rational private values and payoff equal to value minus charge, the scan finds no
+negative cycle exactly when some real charges or subsidies make honesty weakly dominant and
+every truthful payoff nonnegative. -/
 theorem obstruction_none_iff_voluntary :
     obstruction M = none ↔ ∃ q, IC.DSIC M.realValue M.give q ∧ Participates M q :=
   ⟨fun h => ⟨_,(highest_greatest h).1⟩,fun ⟨_,hq,_⟩ => obstruction_none_of_dsic hq⟩

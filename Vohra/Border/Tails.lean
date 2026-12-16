@@ -75,8 +75,9 @@ theorem threshold (nn : ∀ t, 0 ≤ f t) (total : ∑ t, f t = 1)
     rw [pow_succ z] at h ⊢
     linarith
 
-/-- Testing sets strictly above each possible allocation cutoff suffices
-even without a type order. -/
+/-- For any finite type distribution and any bidder count, the subset bounds on total
+probability-weighted promises hold exactly when they hold for every set of types whose proposed
+common winning chances strictly exceed a cutoff, even without ordering the types. -/
 theorem threshold_iff (nn : ∀ t, 0 ≤ f t) (total : ∑ t, f t = 1) (n : ℕ) :
     Inequalities n f a ↔
       ∀ p : ℝ, (n : ℝ) * mass f a (above a p) ≤ 1 - (outside f (above a p))^n := by
@@ -90,6 +91,9 @@ def tail (r : T) := univ.filter (fun i => r ≤ i)
 def TailBounds (n : ℕ) (f a : T → ℝ) :=
   ∀ r : T, (n : ℝ) * mass f a (tail r) ≤ 1 - (outside f (tail r))^n
 
+/-- For any finite ordered type distribution and any bidder count, if the proposed common chances
+never fall with type, the bounds on total probability-weighted promises for every type set are
+equivalent to those for types at or above each cutoff. -/
 theorem tails_iff (nn : ∀ t, 0 ≤ f t) (total : ∑ t, f t = 1)
     (mono : Monotone a) (n : ℕ) :
     Inequalities n f a ↔ TailBounds n f a := by
@@ -109,9 +113,10 @@ theorem tails_iff (nn : ∀ t, 0 ≤ f t) (total : ∑ t, f t = 1)
   · rw [not_nonempty_iff_eq_empty.mp ne]
     simp [outside, mass, total]
 
-/-- Corollary 6.2.6. With finite ordered types of positive identical
-independent probability, a nonnegative nondecreasing interim allocation
-for one object is feasible exactly when each upper tail passes Border's bound. -/
+/-- For n ≥ 1 bidders drawing independently from one finite ordered distribution with positive type
+probabilities, a lottery with one object and optional withholding can deliver common nonnegative
+nondecreasing interim chances exactly when, at every cutoff, the total probability-weighted promises
+to types at or above it across all bidders do not exceed the chance that anyone reaches it (6.2.6). -/
 theorem border_tails {I : Type} [Fintype I] [Nonempty I] [DecidableEq I] {F : Prior I T}
     (law : Common F f) (mono : Monotone a) :
     Reduced F (fun _ => a) ↔ (∀ t, 0 ≤ a t) ∧ TailBounds (Fintype.card I) f a := by

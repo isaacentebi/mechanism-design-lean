@@ -134,9 +134,10 @@ theorem rounds (n : ℕ) : Round (prices n) (choice n) (increment n) (prices (n+
     · rw [ite_eq_right even, ite_eq_right even, ite_eq_left (by omega : (n+1)%2 = 0)]
       exact back (harmonic_pos _)
 
-/-- In the book's two-item market, even with vanishing increments of
-divergent sum, both buyers can choose the same best good in every round
-from zero. Every chosen solution violates the original supply constraint. -/
+/-- When two buyers each want at most one item, value the two items at 2 and 1 and maximize
+value minus price against a zero outside option, starting prices at zero and adding the step
+times excess demand with a zero floor can make both choose the same single item forever even
+with positive steps tending to zero with infinite sum. -/
 theorem always_conflicted :
     prices 0 = 0 ∧ Steps increment ∧
     ∀ n, Round (prices n) (choice n) (increment n) (prices (n+1)) ∧

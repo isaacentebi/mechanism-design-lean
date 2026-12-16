@@ -13,9 +13,9 @@ abbrev Punctured := {x : ℝ // x ≠ 0}
 
 def value (t : Punctured) (a : Bool) := if a then t.val else (0 : ℝ)
 
-/-- Without a uniform margin, the sign of a nonzero real value splits a menu
-into two strict preference regions even though every implementable allocation
-on these types has unique quasilinear payments up to a constant. -/
+/-- For two outcomes worth t and zero at each nonzero real private type t, offering both free
+splits preferences by the sign of t, yet every rule admitting prices that make truth maximize
+value minus price has unique price differences. -/
 theorem pointwise_gap :
     PointwiseSplit value ∧
     ∀ g : Punctured → Bool, Implementable (table value g) → RevenueEquivalent (table value g) := by
@@ -60,9 +60,9 @@ private theorem flat (p : Fin 3 → ℝ) (hp : Honest (table three assigned) p)
     linarith
   · exact taxation hp (s := 2) (t := 0) rfl
 
-/-- With the three private value rows (0,0), (1,1), (2,1) and quasilinear
-utility, the assignment a,b,a offers both outcomes and has unique truthful
-payments up to a constant even though the type set can be uniformly split. -/
+/-- For private values (0,0), (1,1) and (2,1) for outcomes a and b, assigning a, b and a
+respectively makes equal prices the only truthful prices under value minus price, even though a
+separate menu priced at (1/2,0) splits the types by a uniform positive margin. -/
 theorem fixed_rule :
     Function.Surjective assigned ∧ Split three (1/4) ∧ Implementable (table three assigned) ∧
       RevenueEquivalent (table three assigned) := by

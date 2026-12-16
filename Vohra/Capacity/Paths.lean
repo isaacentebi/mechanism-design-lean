@@ -69,7 +69,11 @@ private theorem across (ha : Bounded A) (i : Fin (r + 1)) (j : Fin (k + 1)) :
     unfold length arc table
     linarith [tariff_bind ha i j]
 
-/-- 6.5.10, Figure 6.3. When quantities respect capacity and are nondecreasing in capacity, going up the first column and then across the target row is shortest, with cost equal to the difference of the two normalized charges. -/
+/-- On finite grids of integer unit values and capacities starting at 1, when units count only up
+to true capacity and quantities stay within reported capacity and never fall as capacity rises, a
+shortest path through the one-step downward incentive constraints starts at (1, 1), raises
+capacity first and then raises value, at a cost equal to the difference in envelope charges
+(6.5.10, Figure 6.3). -/
 theorem shortest (ha : Bounded A) (hc : ∀ i, Monotone (fun j => A (i,j)))
     (i : Fin (r + 1)) (j : Fin (k + 1)) :
     ∃ p : Path ((0,0) : Bid r k) (0,j), ∃ q : Path ((0,j) : Bid r k) (i,j),
@@ -84,7 +88,11 @@ theorem shortest (ha : Bounded A) (hc : ∀ i, Monotone (fun j => A (i,j)))
   rw [he]
   exact (tariff_potential ha hc).bound z
 
-/-- 6.5.10. Adding any initial charge to the shortest distance gives the weighted quantity changes less the first quantity plus that initial charge, for capacity-bounded quantities nondecreasing in capacity. -/
+/-- On finite grids of integer unit values and capacities starting at 1, with units valued only up
+to true capacity and quantities within reported capacity that never fall as capacity rises, the
+shortest path cost from (1, 1) equals the sum of each value times the change in quantity at the
+destination capacity, starting from zero quantity at value 0, minus the quantity at (1, 1)
+(6.5.10). -/
 theorem distance_formula (ha : Bounded A) (hc : ∀ i, Monotone (fun j => A (i,j)))
     (p₁ : ℝ) (i : Fin (r + 1)) (j : Fin (k + 1)) :
     Network.dist (length A) (0,0) (i,j) + p₁ =
@@ -96,7 +104,10 @@ theorem distance_formula (ha : Bounded A) (hc : ∀ i, Monotone (fun j => A (i,j
     exact hb z
   exact congrArg (· + p₁) (le_antisymm (dist_le ⟨_,low⟩ _) (le_dist ⟨p.comp q⟩ hb))
 
-/-- With the bottom outside option at zero, even a price list satisfying only the two families of adjacent downward constraints cannot exceed these charges at any type, provided quantities respect capacity and increase weakly with it. -/
+/-- On finite grids of integer unit values and capacities starting at 1, with quasilinear payoffs
+up to true capacity and quantities within reported capacity that never fall as capacity rises,
+deterring one-step understatements of value or capacity and giving type (1, 1) at least zero
+payoff bounds every charge by its discrete envelope price. -/
 theorem downward_bound (ha : Bounded A) (hc : ∀ i, Monotone (fun j => A (i,j)))
     (h : HDown A P ∧ VDown A P) (h0 : P (0,0) ≤ A (0,0)) (t : Bid r k) :
     P t ≤ tariff A t := by

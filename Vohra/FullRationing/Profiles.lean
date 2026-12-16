@@ -116,8 +116,10 @@ theorem normalized_at_one (hp : DSIC values g (normalized g)) (i : I) (r : Profi
     simp only [slice, update_idem]
   rw [normalized, fromReport, eq, update_self, Network.dist_self hn, zero_add, update_idem]
 
-/-- A feasible unit-supply rule with truthful normalized prices reimburses
-at least the shortfall and at most one minus the assigned quantity. -/
+/-- For finitely many retailers with private demands in (0,1] sharing at most one unit in
+nonnegative quantities, truthful refunds that exactly cover unmet demand at demand one reimburse
+at least the shortfall and at most one minus the assigned quantity when retailers maximize refund
+minus shortfall. -/
 theorem normalized_bounds [Fintype I] (hf : Feasible g) (hp : DSIC values g (normalized g))
     (i : I) (r : Profile I) :
     g r i - 1 ≤ normalized g i r ∧ normalized g i r ≤ values i (r i) (g r) := by
@@ -130,9 +132,11 @@ theorem normalized_bounds [Fintype I] (hf : Feasible g) (hp : DSIC values g (nor
     le_min (sub_nonpos.mpr (hf.legal _ _).2) (sub_le_sub_left (r i).property.2 _)
   constructor <;> linarith
 
-/-- Theorem 4.3.5. With feasible unit supply and linear shortfall losses,
-continuous quantities below demand, above until one, or nondecreasing across
-one crossing allow truthful refunds unique up to terms set by other reports. -/
+/-- For finitely many retailers with private demands in (0,1] sharing at most one unit in
+nonnegative quantities, refunds making truth maximize refund minus shortfall exist and are unique
+up to other reports if each quantity at fixed other reports varies continuously and stays strictly
+below demand, stays strictly above until equality at 1, or is nondecreasing with one crossing from
+above to below (4.3.5). -/
 theorem three_cases [Fintype I] (hf : Feasible g)
     (h : ∀ i r, Continuous (own g i r) ∧ Rationing.Regime (own g i r)) :
     DSIC values g (normalized g) ∧ UniquePrices g ∧

@@ -68,8 +68,9 @@ theorem discontinuity :
   have k := near close
   norm_num [Real.dist_eq, value, left, half] at k
 
-/-- With the efficient allocation and the jump at one half, quasilinear
-truthfulness holds exactly when the two outcome prices differ by at most one half. -/
+/-- For private types in [0,1] assigned the better outcome, with a worth 1 below 1/2 and zero
+otherwise and b worth 1/2, honesty maximizes value minus outcome price exactly when the two prices
+differ by at most 1/2 (Example 9). -/
 theorem price_iff (p : Outcome → ℝ) :
     Honest (table value allocation) (p ∘ allocation) ↔ |p .a - p .b| ≤ 1/2 := by
   rw [abs_le]
@@ -83,8 +84,9 @@ theorem price_iff (p : Outcome → ℝ) :
     simp only [table, Function.comp_apply, allocation]
     split_ifs <;> simp only [value] <;> (try split_ifs) <;> linarith
 
-/-- For arbitrary report charges on the full interval, honesty is equivalent
-to charging by outcome with an absolute price difference at most one half. -/
+/-- For private types in [0,1], with a worth 1 below 1/2 and zero otherwise, b worth 1/2 and the
+higher value assigned, honesty maximizes value minus charge exactly when each outcome has one
+price and the two prices differ by at most 1/2 (Example 9). -/
 theorem charges_iff (q : Bid → ℝ) :
     Honest (table value allocation) q ↔
       ∃ p : Outcome → ℝ, q = p ∘ allocation ∧ |p .a - p .b| ≤ 1/2 := by
@@ -99,9 +101,9 @@ def premium : Outcome → ℝ
   | .a => 1/2
   | .b => 0
 
-/-- With the jump at one half in Example 9, the efficient quasilinear rule
-is truthful on the whole interval for free and with a half charge for a alone,
-so revenue equivalence fails. -/
+/-- For private types in [0,1], with a worth 1 below 1/2 and zero otherwise and b worth 1/2,
+assigning the better outcome makes honesty maximize value minus charge both for free and with a
+charge of 1/2 for a alone, so truthful price differences are not unique (Example 9). -/
 theorem example9 :
     Honest (table value allocation) (fun _ => 0) ∧
     Honest (table value allocation) (premium ∘ allocation) ∧

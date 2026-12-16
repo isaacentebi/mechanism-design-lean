@@ -120,7 +120,12 @@ theorem charges_distance_le {x y : Rule I ℝ} (hx : Feasible 0 1 x) (hy : Feasi
 
 namespace Grid
 
-/-- For independent unit-interval bidders with densities positive almost everywhere and strictly increasing virtual values, normalized payments in any sequence of monotone optimal right-endpoint auctions converge in mean absolute error to the continuous envelope charges when each bid is mapped to its cell. -/
+/-- For finitely many bidders earning private value times winning chance minus payment, with
+independent values having densities positive almost everywhere and strictly increasing virtual
+values on [0,1], each bidder’s normalized right-endpoint charges converge in mean absolute error
+to Myerson’s envelope charges on shrinking equal grids with exact cell probabilities when the
+one-item auctions maximize revenue under Bayesian truthfulness and nonnegative interim payoffs
+and winning chances never decrease with own report. -/
 theorem optimal_payments_tendsto (hf : ∀ i, (F i).Positive)
     (hreg : ∀ i, StrictMonoOn (F i).virtual (Icc 0 1))
     {x : ∀ n, Rule I (Fin (n + 1))} (hm : ∀ n, Optimal.MonotoneRule (x n))
@@ -155,7 +160,12 @@ theorem optimal_payments_tendsto (hf : ∀ i, (F i).Positive)
   rw [abs_mul, abs_of_pos (mesh_pos n), ← Real.norm_eq_abs]
   exact mul_le_of_le_one_right (mesh_pos n).le (hx.norm_le hr i)
 
-/-- For independent unit-interval densities positive almost everywhere with strictly increasing virtual values, normalized interim payments of monotone optimal right-endpoint auctions converge in mean absolute error to the continuous interim payments. -/
+/-- For finitely many bidders earning private value times winning chance minus payment, with
+independent values having densities positive almost everywhere and strictly increasing virtual
+values on [0,1], each bidder’s normalized right-endpoint charges averaged over rivals converge
+in mean absolute error to Myerson’s interim charges on shrinking equal grids with exact cell
+probabilities when the one-item auctions maximize revenue under Bayesian truthfulness and
+nonnegative interim payoffs and winning chances never decrease with own report. -/
 theorem optimal_interim_payments_tendsto (hf : ∀ i, (F i).Positive)
     (hreg : ∀ i, StrictMonoOn (F i).virtual (Icc 0 1))
     {x : ∀ n, Rule I (Fin (n + 1))} (hm : ∀ n, Optimal.MonotoneRule (x n))

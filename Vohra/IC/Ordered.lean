@@ -99,7 +99,9 @@ theorem ordered_bounds_implement {U : Table T ℝ} (pair : ∀ a b, U a b + U b 
     (fun a ha b hb => hp a (List.mem_toFinset.mpr ha) b (List.mem_toFinset.mpr hb))
   simpa using hb
 
-/-- 4.2.5. With linearly ordered private types and allocations, strict increasing differences in real value, unrestricted charges and quasilinear utility, an allocation can make truth optimal exactly when it is nondecreasing. -/
+/-- With other reports fixed, linearly ordered private types and outcomes, and higher types
+valuing each strict increase in allocation strictly more, real charges can make honesty maximize
+value minus charge exactly when higher types never receive less (4.2.5). -/
 theorem ordered_iff (h : IncreasingDifferences v) :
     Implementable (table v g) ↔ Monotone g := by
   constructor

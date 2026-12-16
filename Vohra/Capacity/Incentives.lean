@@ -90,7 +90,10 @@ theorem tariff_horizontal (ha : Bounded A) (hm : ∀ j, Monotone (column A j)) :
     Horizontal A (tariff A) :=
   (horizontal_iff ha).mpr fun j => price_IC level_strict (hm j)
 
-/-- 6.5.5. For interim quantities bounded by reported capacity, some charges deter all value misreports exactly when quantity is nondecreasing in value at each capacity. -/
+/-- On finite grids of private integer unit values and capacities starting at 1, with risk-neutral
+quasilinear payoffs up to true capacity and interim quantities at most reported capacity, some
+real charges deter all value lies at fixed capacity exactly when quantity never falls as value
+rises at each capacity (6.5.5). -/
 theorem horizontal_implementable (ha : Bounded A) :
     (∃ P, Horizontal A P) ↔ ∀ j, Monotone (column A j) := by
   constructor
@@ -98,7 +101,11 @@ theorem horizontal_implementable (ha : Bounded A) :
     exact ((horizontal_iff ha).mp hP j).monotone (linear_dd level_strict)
   exact fun hm => ⟨_, tariff_horizontal ha hm⟩
 
-/-- 6.5.6–7. With quantities bounded by reported capacity, the vertical underreport followed by the horizontal comparison at that smaller capacity deters either diagonal lie, for either ordering of values. -/
+/-- On finite grids of private integer unit values and capacities starting at 1, with quasilinear
+payoffs up to true capacity and quantities at most reported capacity, understating capacity and
+changing value in either direction cannot pay if understating capacity alone cannot pay and a type
+with that smaller capacity and the original value cannot gain by the proposed value lie (6.5.6 and
+6.5.7). -/
 theorem diagonal (ha : Bounded A) {i i' : Fin (r + 1)} {j j' : Fin (k + 1)}
     (hj : j ≤ j') (hv : Prefers A P (i,j') (i,j)) (hh : Prefers A P (i,j) (i',j)) :
     Prefers A P (i,j') (i',j) := by
@@ -106,7 +113,10 @@ theorem diagonal (ha : Bounded A) {i i' : Fin (r + 1)} {j j' : Fin (k + 1)}
   rw [prefers_iff ha hj] at hv ⊢
   exact hh.trans hv
 
-/-- Without capacity inflation, both horizontal directions and downward capacity comparisons suffice for full truthfulness for any capacity-bounded allocation. -/
+/-- On finite grids of private integer unit values and capacities starting at 1, with quasilinear
+payoffs up to true capacity, quantities at most reported capacity and no overstating capacity,
+honesty is optimal exactly when neither lying about value alone nor understating capacity alone
+can improve the payoff. -/
 theorem truthful_iff (ha : Bounded A) :
     Truthful A P ↔ Horizontal A P ∧ VerticalDown A P := by
   constructor
@@ -114,7 +124,10 @@ theorem truthful_iff (ha : Bounded A) :
   rintro ⟨hh,hv⟩ ⟨i,j'⟩ ⟨i',j⟩ hj
   exact diagonal ha hj (hv _ _ _ hj) (hh _ _ _)
 
-/-- 6.5.8. Along either ordered axis, if quantities are nondecreasing, adjacent downward comparisons imply all downward comparisons and adjacent upward comparisons imply all upward ones. -/
+/-- In a deterministic table with quasilinear payoffs from units valued only up to capacity, along
+any finite sequence of positive integer types where unit value, capacity and assigned quantity
+never fall, checking neighboring reports in either direction suffices for all comparisons in that
+direction, including upward capacity comparisons in the table (6.5.8). -/
 theorem adjacent_axis {f : Fin (n + 1) → Bid r k} (ht : Monotone f)
     (ha : Monotone (A ∘ f)) :
     ((∀ i : Fin n, Prefers A P (f i.succ) (f i.castSucc)) ↔
@@ -153,7 +166,10 @@ theorem adjacent_axis {f : Fin (n + 1) → Bid r k} (ht : Monotone f)
       unfold Prefers at *
       linarith
 
-/-- 6.5.9. For ordered types receiving ordered quantities, indifference of the upper type to the lower report implies the reverse incentive inequality, including both kinds of neighboring pair. -/
+/-- For two types on a finite grid of positive integer unit values and capacities with quasilinear
+payoffs from units valued only up to capacity, if one has at least as high a value, capacity and
+assigned quantity as the other and is indifferent to claiming the other’s report, the reverse lie
+cannot pay (6.5.9). -/
 theorem binding_reverse (h : s ≤ t) (ha : A s ≤ A t)
     (hb : value t (A t) - P t = value t (A s) - P s) :
     Prefers A P s t := by
@@ -169,7 +185,10 @@ def HUp (A P : Menu r k) :=
 def VDown (A P : Menu r k) :=
   ∀ i (j : Fin k), Prefers A P (i,j.succ) (i,j.castSucc)
 
-/-- With no capacity inflation, a monotone capacity-bounded allocation is truthful exactly when both adjacent horizontal constraints and the adjacent vertical downward constraint hold. -/
+/-- On finite grids of private integer unit values and capacities starting at 1, with quasilinear
+payoffs up to true capacity, no overstating capacity and quantities at most reported capacity that
+never fall in either coordinate, truthfulness is equivalent to deterring each one-step value lie
+in either direction and each one-step capacity understatement. -/
 theorem adjacent_iff (ha : Bounded A) (hm : Monotone A) :
     Truthful A P ↔ HDown A P ∧ HUp A P ∧ VDown A P := by
   constructor

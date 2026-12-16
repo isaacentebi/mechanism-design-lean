@@ -37,8 +37,9 @@ theorem pair_profile (h : x ≠ y) (S : Set I) :
   · simp [votes, k, firstTwo_pref h]
   · simp [votes, k, (firstTwo y x).asymm (firstTwo_pref h.symm)]
 
-/-- On the unrestricted domain the only restrictions on the three support sets
-are the two inclusions forced by transitivity of individual rankings. -/
+/-- With all strict rankings allowed and distinct x, y and z, prescribed voter sets for x over
+y, y over z and x over z can occur together if the third contains the intersection of the
+first two and lies inside their union. -/
 theorem triple_profile (e : x ≠ y) (f : y ≠ z) (g : x ≠ z)
     {S T U : Set I} (lower : S ∩ T ⊆ U) (upper : U ⊆ S ∪ T) :
     ∃ P : I → Ranking A, votes id P x y = S ∧ votes id P y z = T ∧ votes id P x z = U := by

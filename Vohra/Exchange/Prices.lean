@@ -66,7 +66,11 @@ end Single
 variable [Fintype S] [Fintype B] [LinearOrder S] [LinearOrder B]
   {c u : S → ℝ} {v w : B → ℝ}
 
-/-- On finite supports with strictly decreasing costs, strictly increasing values and nondecreasing scores, each trade pays the seller the highest cost that would still trade and charges the buyer the lowest value that would still trade, holding the other report fixed. -/
+/-- For one seller and one buyer with finite private types ordered by strictly decreasing cost and
+strictly increasing value and nondecreasing signed scores, if one object trades exactly when the
+scores sum to at least zero, the discrete envelope prices on each trade pay the seller the highest
+cost and charge the buyer the lowest value that would still lead to trade with the other report
+fixed. -/
 theorem critical_prices (hc : StrictAnti c) (hv : StrictMono v) (hu : Monotone u) (hw : Monotone w)
     {s : S} {b : B} (h : trade u w s b = 1) :
     (∃ i, (∀ t, trade u w t b = 1 ↔ i ≤ t) ∧ -sellerCharge c (trade u w) s b = c i) ∧

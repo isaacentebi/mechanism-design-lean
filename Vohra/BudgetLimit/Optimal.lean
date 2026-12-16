@@ -16,11 +16,11 @@ noncomputable section
 
 variable {F : Law} {r c b u : ℝ} {n : ℕ} {A : ℝ → ℝ}
 
-/-- For at least one bidder and a positive continuous
-density with strictly increasing virtual values on the unit interval,
-any cutoffs meeting the reserve and budget equations give a feasible
-allocation maximizing virtual revenue less bottom utility among all
-nonnegative monotone schedules satisfying the tail and net budget bounds. -/
+/-- For n ≥ 1 independent draws from one positive continuous density on [0,1] with strictly
+increasing virtual values, cutoffs 0 ≤ r ≤ c ≤ 1 giving zero adjusted score at r and meeting the
+budget with equality unless c = 1 make (6.30) feasible and optimal against any nonnegative
+nondecreasing schedule satisfying all upper-tail bounds, even if a nonnegative subsidy at zero
+raises the rival’s cap and reduces its revenue equally. -/
 theorem optimal (h : Regular F) (hn : 0 < n) (cut : Cutoffs F n b r c) :
     Feasible F n b (chance F n r c) ∧
     ∀ B u, 0 ≤ u → Feasible F n (b + u) B →
@@ -28,9 +28,11 @@ theorem optimal (h : Regular F) (hn : 0 < n) (cut : Cutoffs F n b r c) :
   obtain ⟨feas,price_eq,tight⟩ := PoolFeasible.candidate h hn cut
   exact ⟨feas, fun _ _ hu alt => bound h hn cut feas.mono price_eq tight hu alt⟩
 
-/-- Under the regular density assumptions with positive bidder count,
-any cutoffs meeting the reserve and binding budget equations solve the
-printed LR program, including comparisons with every other cutoff pair. -/
+/-- For n ≥ 1 independent draws from one positive continuous density on [0,1] with strictly
+increasing virtual values, cutoffs 0 ≤ r ≤ c ≤ 1 giving zero adjusted score at r and a binding top
+charge make (6.30) optimal among nonnegative nondecreasing schedules with ordered cutoffs that give
+nothing below their reserve, pool from their upper cutoff, exhaust the budget and meet all
+upper-tail bounds from their reserve onward. -/
 theorem solves_LR (h : Regular F) (hn : 0 < n) (cut : Cutoffs F n b r c)
     (bind : price F n r c = b) :
     LR F n b r c (chance F n r c) ∧
@@ -56,10 +58,11 @@ theorem solves_LR (h : Regular F) (hn : 0 < n) (cut : Cutoffs F n b r c)
   rw [← rival.revenue_eq h, ← candidate.revenue_eq h]
   simpa only [sub_zero] using compare B 0 le_rfl (by rw [add_zero]; exact rival.feasible)
 
-/-- The corrected rule (6.30) solves LR for every positive bidder count
-and every budget from zero to the unbudgeted top charge when the density
-on [0,1] is continuous and positive and virtual values
-strictly increase. -/
+/-- For n ≥ 1 independent draws from one positive continuous density on [0,1] with strictly
+increasing virtual values and a budget from zero through the uncapped top charge, some cutoffs 0 ≤ r
+≤ c ≤ 1 make (6.30) optimal among all feasible one-item LR schedules, even those with different
+cutoffs, by giving nothing below r, efficient chances for r ≤ t < c and a common chance from c
+onward. -/
 theorem conjecture (h : Regular F) (hn : 0 < n) (hb : 0 ≤ b)
     (hu : b ≤ price F n (CutoffExistence.reserve h 1) 1) :
     ∃ r c, Cutoffs F n b r c ∧ LR F n b r c (chance F n r c) ∧
@@ -70,11 +73,11 @@ theorem conjecture (h : Regular F) (hn : 0 < n) (hb : 0 ≤ b)
 
 open Vohra.Optimal Vohra.Continuous
 
-/-- For nonempty finite i.i.d. risk-neutral bidders with linear private
-values, regular density on [0,1], one item and quasilinear payoffs, no
-feasible Bayesian truthful interim-voluntary auction with integrable
-charges under the same hard budget earns more than the proposed revenue,
-including asymmetric rivals and subsidies. -/
+/-- For n ≥ 1 independent private values from one positive continuous density on [0,1] with strictly
+increasing virtual values, if cutoffs 0 ≤ r ≤ c ≤ 1 give zero adjusted score at r and meet the cap
+with equality unless c = 1, no measurable one-item auction with Bayesian truthfulness, nonnegative
+interim payoffs and payments integrable jointly and at each own report under that hard cap earns
+more than n times the virtual surplus of (6.30). -/
 theorem auction_bound {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
     (h : Regular F) (cut : Cutoffs F (Fintype.card I) b r c)
     {x p : Rule I ℝ} (hx : Continuous.Feasible 0 1 x)

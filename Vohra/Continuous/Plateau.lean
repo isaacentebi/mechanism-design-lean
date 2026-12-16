@@ -75,7 +75,8 @@ def law : Law 0 1 where
 
 theorem positive : law.Positive := Filter.Eventually.of_forall fun t _ => density_pos t
 
-/-- On the unit interval this density gives virtual value zero between one half and three quarters and twice the type minus one elsewhere. -/
+/-- For a value t on [0,1] with density 1 through ½, then 1/(4t²) through ¾ and 4/3 thereafter,
+the virtual value is zero on [½,¾] and twice the value minus one elsewhere. -/
 theorem score {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     law.virtual t = if t ≤ 1 / 2 then 2 * t - 1 else if t ≤ 3 / 4 then 0 else 2 * t - 1 := by
   change t - (1 - ∫ x in (0 : ℝ)..t, density x) / density t = _
@@ -92,7 +93,8 @@ theorem score {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
   rw [ite_eq_right hu, ite_eq_right hu, last ⟨(lt_of_not_ge hu).le,ht.2⟩]
   ring
 
-/-- The virtual value of this positive density on the unit interval is nondecreasing even though it vanishes on an interval. -/
+/-- For a value t on [0,1] with density 1 through ½, then 1/(4t²) through ¾ and 4/3 thereafter,
+the virtual value is nondecreasing even though it vanishes throughout [½,¾]. -/
 theorem regular : MonotoneOn law.virtual (Icc 0 1) := by
   intro t ht u hu htu
   rw [score ht, score hu]
@@ -165,7 +167,10 @@ theorem best {c : ℝ} (hc : c ∈ Icc (1 / 2 : ℝ) (3 / 4))
 theorem sale_integrable (c : ℝ) : Integrable (sale c) law.μ :=
   (law.integrable_iff _).mpr (mul_mono_integrable law.le law.integrable (truthful c).monotone)
 
-/-- For one buyer with this positive regular density, every price from one half through three quarters is truthful, voluntary and earns the optimal revenue of one quarter against arbitrary truthful voluntary lotteries. -/
+/-- For one buyer earning private value t times winning chance minus payment, with density 1
+through ½, then 1/(4t²) through ¾ and 4/3 thereafter on [0,1], every posted price from ½ through
+¾ is truthful, gives every type nonnegative payoff and earns the maximum of ¼ among truthful
+one-item lotteries giving type zero nonnegative payoff. -/
 theorem optimal {c : ℝ} (hc : c ∈ Icc (1 / 2 : ℝ) (3 / 4)) :
     HonestOn (Icc 0 1) (sale c) (charge c) ∧ (∀ t, 0 ≤ t * sale c t - charge c t) ∧
     (∫ t, charge c t ∂law.μ) = 1 / 4 ∧
@@ -184,7 +189,9 @@ theorem optimal {c : ℝ} (hc : c ∈ Icc (1 / 2 : ℝ) (3 / 4)) :
   exact (sub_le_self _ hr).trans (integral_mono_ae (hi h.monotone) (hi (truthful c).monotone)
     (law.ae_mem.mono fun t ht => best hc ht (hq t ht)))
 
-/-- Under this strictly positive density with nondecreasing virtual value, the two optimal endpoint prices give allocations whose mean absolute difference is one sixth. -/
+/-- For one buyer with private value t on [0,1] and density 1 through ½, then 1/(4t²) through ¾
+and 4/3 thereafter, the density is positive and virtual value nondecreasing, yet the winning
+chances at prices ½ and ¾ differ by ⅙ on average. -/
 theorem separation :
     law.Positive ∧ MonotoneOn law.virtual (Icc 0 1) ∧
     (∫ t, |sale (1 / 2) t - sale (3 / 4) t| ∂law.μ) = 1 / 6 := by

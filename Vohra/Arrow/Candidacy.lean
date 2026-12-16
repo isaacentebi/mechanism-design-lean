@@ -35,8 +35,10 @@ theorem drop_bottom (c : A) (P : Profile I A) (i : I) (hx : x ≠ c) :
     (dropLast c P i).pref x c :=
   .inl ⟨hx, fun a => a rfl⟩
 
-/-- If candidates always rank themselves first, can rank the rest freely
-and have no profitable exit, withdrawing a loser never changes the winner. -/
+/-- If all strict voter profiles are allowed, one eligible winner depends only on how voters
+rank those running, a unanimous favorite wins in the full field and no candidate can gain by
+leaving under any strict ranking that puts them first, withdrawing a losing candidate leaves
+the winner unchanged (2.2.4). -/
 theorem Stable.loser (h : Stable f g) (a : f P ≠ c) : g c P = f P := by
   classical
   by_contra b
@@ -51,8 +53,10 @@ theorem Stable.loser (h : Stable f g) (a : f P ≠ c) : g c P = f P := by
   apply h.stay P c r top
   simp [r, firstTwo, Prod.Lex.toLex_lt_toLex, a, h.eligible, Ne.symm b]
 
-/-- If every voter places a nonempty finite group above all outsiders,
-withdrawal stability, unanimity and independence put the winner in that group. -/
+/-- If all strict voter profiles are allowed, one eligible winner depends only on how voters
+rank those running, a unanimous favorite wins in the full field and no candidate can gain by
+leaving under any strict ranking that puts them first, the winner belongs to any finite
+nonempty group every voter ranks above all outsiders (2.2.5). -/
 theorem Stable.above (h : Stable f g) (s : Finset A) (ne : s.Nonempty)
     (a : Above P (s : Set A)) : f P ∈ s := by
   classical
@@ -84,6 +88,11 @@ theorem Stable.above (h : Stable f g) (s : Finset A) (ne : s.Nonempty)
 section
 variable [Finite A]
 
+/-- For a finite field of at least three candidates, if all strict voter profiles are allowed,
+one eligible winner depends only on how voters rank those running, a unanimous favorite wins
+in the full field and no candidate can gain by leaving under any strict ranking that puts them
+first, a single withdrawal gives the same winner as moving that candidate to last on every
+ballot. -/
 theorem Stable.without (h : Stable f g) (t : Three A) (c : A) (P : Profile I A) :
     g c P = f (dropLast c P) := by
   classical
@@ -104,6 +113,10 @@ theorem Stable.keep (h : Stable f g) (t : Three A) (a : f P ≠ c) :
     f (dropLast c P) = f P :=
   (h.without t c P).symm.trans (h.loser a)
 
+/-- For a finite field of at least three candidates, if all strict voter profiles are allowed,
+one eligible winner depends only on how voters rank those running, a unanimous favorite wins
+in the full field and no candidate can gain by leaving under any strict ranking that puts them
+first, the full field never elects a candidate whom every voter ranks below the same rival. -/
 theorem Stable.pareto (h : Stable f g) (t : Three A) : Pareto f := by
   classical
   let := Fintype.ofFinite A
@@ -128,6 +141,11 @@ theorem Stable.pareto (h : Stable f g) (t : Three A) : Pareto f := by
   have : z = y := by simpa [xz.symm] using k
   exact this.symm ▸ all i
 
+/-- For a finite field of at least three candidates, if all strict voter profiles are allowed,
+one eligible winner depends only on how voters rank those running, a unanimous favorite wins
+in the full field and no candidate can gain by leaving under any strict ranking that puts them
+first, two different full-field winners must face different vote splits in their mutual
+comparison. -/
 theorem Stable.coherent (h : Stable f g) (t : Three A) : Coherent f := by
   classical
   let := Fintype.ofFinite A
@@ -171,10 +189,11 @@ theorem Stable.coherent (h : Stable f g) (t : Three A) : Coherent f := by
   rcases hx' with rfl | rfl <;> rcases hy' with rfl | rfl <;>
     simp [Ranking.irrefl, (P i).reverse same, (Q i).reverse same, v]
 
-/-- For finite voters and a finite set of at least three candidates, unrestricted
-strict rankings, voter-only choices independent of absent candidates,
-unanimity and no profitable exit for any self-first candidate preferences,
-one fixed voter gets their top remaining choice before and after any single exit. -/
+/-- For finitely many voters and a finite field of at least three candidates, if all strict
+voter profiles are allowed, one eligible winner depends only on how voters rank those running,
+a unanimous favorite wins in the full field and no candidate can gain by leaving under any
+strict ranking that puts them first, one fixed voter gets their favorite remaining candidate
+both before and after any single withdrawal. -/
 theorem candidacy [Finite I] (t : Three A) (h : Stable f g) :
     ∃ i, (∀ P, Top (P i) (f P)) ∧ ∀ c P y, y ≠ c → g c P ≠ y → (P i).pref (g c P) y := by
   obtain ⟨i, hi⟩ := dictator_of_coherent t (h.pareto t) (h.coherent t)

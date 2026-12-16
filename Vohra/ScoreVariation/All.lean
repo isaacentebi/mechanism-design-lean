@@ -63,7 +63,9 @@ private theorem direction (hp : Projection μ v w) (hv : Integrable v μ)
 
 end Variation
 
-/-- Under a probability law, replacing an integrable virtual value by its projection onto the bounded nonnegative nondecreasing scores cannot decrease expected virtual surplus for any bounded nonnegative nondecreasing allocation. -/
+/-- For any probability law on real types and integrable virtual value v, if w minimizes the
+mean of w² − 2vw among bounded nonnegative nondecreasing scores, replacing v by w cannot lower
+expected surplus for any bounded nonnegative nondecreasing allocation. -/
 theorem Projection.upper (hp : Projection μ v w) (hv : Integrable v μ)
     (q : ℝ → ℝ) (hq : Score q) : residual μ v w q ≤ 0 := by
   suffices 1 * residual μ v w q ≤ 0 by simpa using this
@@ -151,7 +153,9 @@ private theorem ramp_limit (hw : Score w) (hv : Integrable v μ) (c : ℝ) :
 
 end Variation
 
-/-- Under a probability law, an integrable virtual value and its projection onto the bounded nonnegative nondecreasing scores have equal integrals over the set where the projected score strictly exceeds any fixed nonnegative cutoff. -/
+/-- For any probability law on real types and integrable virtual value v, if w minimizes the
+mean of w² − 2vw among bounded nonnegative nondecreasing scores, v and w have equal integrals
+over the types whose score w strictly exceeds any given nonnegative cutoff. -/
 theorem Projection.above (hp : Projection μ v w) (hv : Integrable v μ) : Above μ v w := by
   intro c hc
   have h := Variation.ramp_limit hp.score hv c

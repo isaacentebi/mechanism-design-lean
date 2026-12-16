@@ -43,35 +43,37 @@ theorem dues (s : Fin 3) : offers charges true rivals (reports s) = (fees s : �
   rw [charges, offer_collect _ _ _ inside]
   fin_cases s <;> norm_num [reports, fees, zero, reserve_charge, pool_charge]
 
-/-- At opponent report 1/2 the continuous optimal auction for two
-independent uniform bidders with budget 41/128 gives exactly the
-checker table's gross values and charges at 0, 3/8 and 1/2. -/
+/-- In the one-item auction for two independent uniform values on [0,1] with budget 41/128 each,
+reserve 3/8, pooling from 1/2 and charges fixed by own report, the checker table gives the exact
+payoff for every value and report in {0, 3/8, 1/2} against a bid of 1/2. -/
 theorem faithful (t s : Fin 3) :
     (reports t : ℝ) * offers sale true rivals (reports s) - offers charges true rivals (reports s)
       = ((slice t s - fees s : ℚ) : ℝ) := by
   rw [seats,dues]
   simp [slice]
 
-/-- In that three-report slice the checker finds that 3/8 gains 9/64
-by reporting zero, prefers leaving, and could be made truthful on the
-slice by the replacement charges zero, zero and one quarter. -/
+/-- Against a bid of 1/2, the checker finds that on reports 0, 3/8 and 1/2 with winning chances 0, 0
+and 1/2 and charges 0, 9/64 and 41/128, a bidder worth 3/8 gains 9/64 by bidding zero or leaving,
+while charges 0, 0 and 1/4 make truth optimal with nonnegative payoffs on just this table. -/
 theorem checked_lie :
     audit slice fees = some (1,0) ∧ gain slice fees 1 0 = 9/64 ∧
     optOut slice fees = some 1 ∧ Examples.signature (solve slice) = .inl [0,0,1/4] ∧
     audit slice (fun i => if i = 2 then 1/4 else 0) = none ∧
     optOut slice (fun i => if i = 2 then 1/4 else 0) = none := by decide +kernel
 
-/-- Against a reported 1/2, a bidder worth 3/8 loses and pays 9/64
-by reporting honestly, and gets zero payoff instead by reporting zero. -/
+/-- With two independent uniform values on [0,1], budget 41/128 each, reserve 3/8, pooling from 1/2
+and charges fixed by own report even on losses, a bidder worth 3/8 facing a bid of 1/2 loses either
+way but pays 9/64 when honest and nothing when bidding zero. -/
 theorem payoffs :
     (3/8:ℝ) * offers sale true rivals (3/8) - offers charges true rivals (3/8) = -(9/64) ∧
     (3/8:ℝ) * offers sale true rivals 0 - offers charges true rivals 0 = 0 := by
   exact ⟨by simpa [reports, fees, slice, tickets] using faithful 1 1,
     by simpa [reports, fees, slice, tickets] using faithful 1 0⟩
 
-/-- With two i.i.d. uniform risk-neutral bidders, one object and budget
-41/128, this revenue-maximizing Bayesian truthful and interim-voluntary
-auction satisfies neither dominant honesty nor participation at every profile. -/
+/-- For two bidders with independent uniform private values on [0,1] and a hard budget of 41/128
+each, the one-item lottery with reserve 3/8, pooling from 1/2 and fixed charges by own report
+maximizes revenue under Bayesian truthfulness and nonnegative interim payoffs, yet truthful bidding
+can lose money and a lie can pay once the rival’s bid is known. -/
 theorem interim_only :
     Best uniform (41/128) sale charges ∧
     ¬ Dominant 0 1 sale charges ∧ ¬ ExPostIR 0 1 sale charges := by

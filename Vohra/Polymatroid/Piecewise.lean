@@ -48,9 +48,10 @@ theorem SegmentOpt.projects {G : Finset (E × J) → ℝ} {z : E × J → ℝ}
       exact sum_le_sum fun i _ => fill_best (mono i) (y := fun j => z (i,j))
         (fun j => low (i,j)) (fun j => high (i,j))
 
-/-- For finite separable piecewise linear concave returns with nonnegative widths covering each
-coordinate and slopes in decreasing order of use, one linear greedy optimization over segments
-solves the original polymatroid problem. -/
+/-- For finitely many nonnegative quantities with subset sums bounded by a nondecreasing submodular
+rank zero on the empty set, filling segments in decreasing order of positive slope maximizes the sum
+of piecewise linear returns when each has a nonempty finite list of nonnegative widths covering its
+feasible range and slopes that never rise in order of use. -/
 theorem piecewise_greedy (hg : IsRank g) (nn : ∀ i j, 0 ≤ b i j)
     (mono : ∀ i, Monotone (r i)) (wide : ∀ i, g {i} ≤ ∑ j, b i j) :
     ∃ G z, SegmentOpt g b r G z ∧ totals z ∈ poly g ∧ ∀ x ∈ poly g,

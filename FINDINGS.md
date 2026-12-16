@@ -6,7 +6,7 @@ A simple example is [Lemma 5.4.6](Vohra/Ascending/Counterexample.lean). A buyer 
 
 The central [cycle test for truthfulness](Vohra/IC/Basic.lean), [Groves payments](Vohra/Efficiency/Groves.lean), [finite](Vohra/Optimal/Myerson.lean) and [continuous Myerson auctions](Vohra/ContinuousIron/Auction.lean), [Arrow theorem](Vohra/Arrow/Impossibility.lean) and [Afriat test](Vohra/Rationality/GARP.lean) all have checked proofs. See the [theorem guide](README.md#theorem-guide) for assumptions and the [proof notes](NOTES.md) for the repairs.
 
-The count excludes unnumbered claims. For example, [page 59](Vohra/PublicGoods/All.lean) extends Roberts’s theorem to public goods. With two people and two goods, a rule can make truth best and use all four outcomes even though no fixed weighted sum of values plus outcome constants can explain the choices. This uses weak monotonicity and ties. The [unrestricted theorem](Vohra/Roberts/Affine.lean) survives.
+The count excludes unnumbered claims. For example, [page 59](Vohra/PublicGoods/All.lean) extends Roberts’s theorem to public goods. With two people and two goods, a rule can make truth best and use all four outcomes even though no fixed weighted sum of values with a nonzero weight vector plus outcome constants can explain the choices. This uses weak monotonicity and ties. The [unrestricted theorem](Vohra/Roberts/Affine.lean) survives.
 
 ## How to read the counts
 
@@ -48,15 +48,15 @@ Each numbered claim, lemma, corollary or theorem gets one entry. Definition 2.2.
 | Result | Page | Verdict | What the check showed | Lean |
 |---|---:|---|---|---|
 | 2.1.1 | 11 | Holds | Two admissible rankings force both implications about which groups can decide a pair. | [Constraints](Vohra/Arrow/Constraints.lean) |
-| 2.1.2 | 11 | Holds | The six possible orders of three alternatives imply both inequalities, including the book’s defaults on impossible vote splits. | [TwoVoters](Vohra/ChoiceChecks/TwoVoters.lean) · [Constraints](Vohra/Arrow/Constraints.lean) |
+| 2.1.2 | 11 | Holds | The voting constraints and one allowed ranking with x above y above z imply both inequalities, using the book’s defaults on impossible vote splits. | [TwoVoters](Vohra/ChoiceChecks/TwoVoters.lean) · [Constraints](Vohra/Arrow/Constraints.lean) |
 | 2.1.3 | 12 | Holds | The integer constraints describe exactly the unanimous, pairwise-independent social rankings on all profiles from the common ballot domain. | [Decisions](Vohra/ChoiceChecks/Decisions.lean) · [Cells](Vohra/ChoiceChecks/Cells.lean) |
-| 2.1.4 | 13 | Holds | With all strict rankings and at least three alternatives, unanimity and pairwise independence force the group to copy one voter. | [Impossibility](Vohra/Arrow/Impossibility.lean) |
+| 2.1.4 | 13 | Holds | With finitely many voters, all strict rankings and at least three alternatives, unanimity and pairwise independence force the group to copy one voter. | [Impossibility](Vohra/Arrow/Impossibility.lean) |
 | 2.1.5 | 14 | Holds | When ballots can be jointly restricted, test only comparisons and six-way splits realized together in a permitted profile. | [Cells](Vohra/ChoiceChecks/Cells.lean) |
 | 2.2.1 | 15 | Proof | The listed ballot moves omit reorderings above the winner. Applying strategy-proofness in both directions handles every allowable change. | [Choice](Vohra/Arrow/Choice.lean) |
 | 2.2.2 | 16 | Proof | Losing once can rule out winning on the same pairwise vote split when the test puts those two alternatives first. An arbitrary loss does not suffice. | [Choice](Vohra/ChoiceChecks/Choice.lean) · [Choice](Vohra/Arrow/Choice.lean) |
-| 2.2.3 | 17 | Holds | For at least three alternatives and all strict rankings, a strategy-proof Pareto choice must pick one fixed voter’s favorite. | [Choice](Vohra/Arrow/Choice.lean) · [Bridge](Vohra/ChoiceChecks/Bridge.lean) |
+| 2.2.3 | 17 | Holds | For finitely many voters, at least three alternatives and all strict rankings, a strategy-proof Pareto choice must pick one fixed voter’s favorite. | [Choice](Vohra/Arrow/Choice.lean) · [Bridge](Vohra/ChoiceChecks/Bridge.lean) |
 | 2.2.4 | 18 | Holds | A losing candidate could benefit from a changed winner under some allowed ranking, so withdrawing a loser must preserve the winner. | [Candidacy](Vohra/Arrow/Candidacy.lean) |
-| 2.2.5 | 18 | Holds | If everyone places a nonempty group of candidates first, withdrawal stability and unanimity force a winner from that group. | [Candidacy](Vohra/Arrow/Candidacy.lean) |
+| 2.2.5 | 18 | Holds | If everyone places a finite nonempty group of candidates first, withdrawal stability and unanimity force a winner from that group. | [Candidacy](Vohra/Arrow/Candidacy.lean) |
 | 2.2.6 | 19 | Proof | Sending the next candidate to last place can break the required order of the tail. Put that candidate immediately after the first k instead. | [Tail](Vohra/ChoiceChecks/Tail.lean) · [TopPair](Vohra/Arrow/TopPair.lean) |
 | 2.2.8 | 19 | Holds | The decisions read from top-pair winners satisfy the three-way inequality that rules out a cycle. | [TopPair](Vohra/Arrow/TopPair.lean) |
 | 2.3.1 | 22 | Holds | One profile of dominant strategies must implement the rule for all types. Choosing a different equilibrium after seeing everyone’s type would change the claim. | [Revelation](Vohra/Revelation.lean) · [Bridge](Vohra/ChoiceChecks/Bridge.lean) |
@@ -65,8 +65,8 @@ Each numbered claim, lemma, corollary or theorem gets one entry. Definition 2.2.
 
 | Result | Page | Verdict | What the check showed | Lean |
 |---|---:|---|---|---|
-| 3.3.1 | 31 | Scope | Page 30 reduces finite lower bounds to zero. Shipments determine one arc flow, and every such flow decomposes. The decomposition itself need not be unique. Balance alone would allow signed flows. | [Decomposition](Vohra/Network/Decomposition.lean) · [Cycles](Vohra/FlowRays/Cycles.lean) |
-| 3.4.1 | 33 | Proof | The cost argument misses zero-cost circulations. Perturbing one in both directions rules out extremality. Every extreme unit flow is a simple path with entries zero or one. | [Extreme](Vohra/Network/Extreme.lean) |
+| 3.3.1 | 31 | Scope | Page 30 reduces finite lower bounds to zero. Shipments determine one arc flow, and every such flow decomposes. The decomposition itself need not be unique. Balance alone would allow signed flows. | [Shipments](Vohra/FlowFigures/Shipments.lean) · [Decomposition](Vohra/Network/Decomposition.lean) · [Cycles](Vohra/FlowRays/Cycles.lean) |
+| 3.4.1 | 33 | Proof | The cost argument misses zero-cost circulations. Perturbing one in both directions rules out extremality. With distinct endpoints every extreme unit flow is a simple path with entries zero or one. | [Extreme](Vohra/Network/Extreme.lean) |
 | 3.4.2 | 34 | Refuted | The only route costs 1. A disconnected cycle costs −1. Sending flow around it makes the linear program unbounded while the original route remains shortest. | [Island](Vohra/FlowChecks/Island.lean) · [Finite](Vohra/Network/Finite.lean) · [Minimum](Vohra/FlowChecks/Minimum.lean) |
 | 3.4.3 | 35 | Holds | Feasibility excludes negative cycles. Strong connectivity gives forward and reverse distances that bound every normalized feasible potential. Forward distances attain the upper bounds. | [Paths](Vohra/Network/Paths.lean) |
 | 3.4.4 | 36 | Proof | The length is an infimum over finite walks. A return walk gives a lower bound even without a direct return arc. An exact prescribed error above the infimum is unnecessary. | [Paths](Vohra/Network/Paths.lean) |
@@ -145,7 +145,7 @@ Each numbered claim, lemma, corollary or theorem gets one entry. Definition 2.2.
 | 6.2.6 | 123 | Holds | For nonnegative, nondecreasing winning probabilities, checking all upper tails is equivalent to checking every subset. | [Tails](Vohra/Border/Tails.lean) |
 | 6.2.7 | 124 | Scope | A bound of −1 meets the three printed hypotheses but makes the program infeasible. Nonnegative bounds in the auction restore feasibility. The printed transfer argument still needs repair. | [Optimal](Vohra/Border/Optimal.lean) · [Greedy](Vohra/Border/Greedy.lean) · [Program](Vohra/LotteryValues/Program.lean) |
 | 6.2.8 | 127 | Holds | The top value m is positive, so an optimal multiplier has a positive upper tail. The arbitrary-score extension on page 128 goes further. | [Optimal](Vohra/Border/Optimal.lean) · [Multipliers](Vohra/Border/Multipliers.lean) |
-| 6.3.1 | 138 | Refuted | Even with strictly decreasing masses and increasing hazards, a budget of 13/10 forces the lowest winning chance to 1/10. At 83/50 the middle chance is 13/20 instead of the efficient 23/40. | [Diagnostics](Vohra/Budget/Diagnostics.lean) |
+| 6.3.1 | 138 | Refuted | In the book’s optimization problem (BOPT), even with strictly decreasing masses and increasing hazards, a budget of 13/10 forces the lowest winning chance to 1/10. At 83/50 the middle chance is 13/20 instead of the efficient 23/40. | [Diagnostics](Vohra/Budget/Diagnostics.lean) |
 | 6.5.1 | 143–144 | Holds | In Wilson’s voluntary optimum the bundle aligns with the ray. Its price sums each radius times the increase in length. | [Ray](Vohra/Wilson/Ray.lean) · [Paths](Vohra/Wilson/Paths.lean) |
 | 6.5.2 | 145 | Holds | All rays have the same radial law in the uniform model. Their unique optimal lengths and prices therefore coincide. | [Grid](Vohra/Wilson/Grid.lean) |
 | 6.5.3 | 146 | Proof | A radial path attains each optimal price. The comparison between two detours on page 148 reverses even at the optimum. Other shortest paths may tie. | [Paths](Vohra/Wilson/Paths.lean) · [Detour](Vohra/Wilson/Detour.lean) |
@@ -163,5 +163,5 @@ Each numbered claim, lemma, corollary or theorem gets one entry. Definition 2.2.
 
 | Result | Page | Verdict | What the check showed | Lean |
 |---|---:|---|---|---|
-| 7.2.1 | 163 | Holds | The Afriat inequalities have a solution with positive multipliers exactly when every negative cycle includes a positive edge. Explaining demand under one budget needs a separate spending condition. | [GARP](Vohra/Rationality/GARP.lean) · [Demand](Vohra/Rationality/Demand.lean) |
+| 7.2.1 | 163 | Holds | For a finite matrix, the Afriat inequalities have a solution with positive multipliers exactly when every negative cycle includes a positive edge. Explaining demand under one budget needs a separate spending condition. | [GARP](Vohra/Rationality/GARP.lean) · [Demand](Vohra/Rationality/Demand.lean) |
 | 7.2.2 | 163 | Scope | The row factors must be strictly positive as in the preceding system. Even one zero can hide a violation. The printed recursion also skips the second factor. | [GARP](Vohra/Rationality/GARP.lean) · [Diagnostics](Vohra/DemandChecks/Diagnostics.lean) · [Scaling](Vohra/DemandChecks/Scaling.lean) |

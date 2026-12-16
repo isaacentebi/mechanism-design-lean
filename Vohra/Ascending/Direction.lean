@@ -67,8 +67,11 @@ structure DRP (m : A → I → B) (e : B) (v p : I → B → ℝ)
   seller : ∀ a, Compatible m e v p a → ∑ i, ρ i (m a i) ≤ r
   inactive : ∀ i ∉ active v p, 0 ≤ w i
 
-/-- Theorem 5.4.1. For a minimally undersupplied set of active bidders,
-raising exactly their demanded prices by one solves DRP with cost −1. -/
+/-- (Theorem 5.4.1) For finitely many buyers and bundles, a finite nonempty set of assignments
+and real personalized prices, if a group of buyers with positive surplus cannot all receive best
+bundles by value minus price from a revenue maximizer assigning best bundles or nothing but each
+proper subgroup can, unit increases only on all their best bundles satisfy every constraint of
+the alternative system with score minus one. -/
 theorem direction (h : MinimalShortage m e v p K) :
     DRP m e v p (buyerChange K) (sellerChange K) (increment v p K) ∧
     sellerChange K + ∑ i, buyerChange K i = -1 ∧ 0 ≤ increment v p K := by

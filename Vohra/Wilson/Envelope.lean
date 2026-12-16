@@ -26,7 +26,10 @@ def differential (z : K → ℝ) : (K → ℝ) →L[ℝ] ℝ :=
 
 @[simp] theorem differential_apply (z t : K → ℝ) : differential z t = t ⬝ᵥ z := rfl
 
-/-- Equations 6.31–6.34. Under dot-product values and quasilinear payoffs, truth is equivalent to the two directional bounds on every utility difference, including at the boundary. -/
+/-- For finite-dimensional private types with payoff equal to the dot product of type and bundle
+minus price, honesty against every report holds exactly when each utility change is at least the
+dot product of the type change with the starting bundle and at most its dot product with the
+ending bundle (6.31–6.34). -/
 theorem directional_bounds :
     Obeys S dot g p ↔ ∀ s ∈ S, ∀ t ∈ S,
       (t - s) ⬝ᵥ g s ≤ rent dot g p t - rent dot g p s ∧
@@ -40,7 +43,9 @@ theorem directional_bounds :
   · intro h s hs t ht
     linarith [(h s hs t ht).1]
 
-/-- At each type where the assigned supporting vectors are continuous, truthful utility has that vector as its derivative within the type set. -/
+/-- On any finite-dimensional type set, if every assigned bundle supports utility from below at
+its type and the allocation is continuous at a given type within the set, taking the dot product
+with that type’s bundle gives a derivative of utility there within the set. -/
 theorem derivative_of_continuous (h : Subgradients S g u) {s : K → ℝ} (hs : s ∈ S)
     (hc : ContinuousWithinAt g S s) : HasFDerivWithinAt u (differential (g s)) S s := by
   rw [hasFDerivWithinAt_iff_tendsto]
@@ -70,7 +75,11 @@ theorem derivative_of_continuous (h : Subgradients S g u) {s : K → ℝ} (hs : 
       rw [Real.norm_eq_abs] at hn
       exact mul_le_mul_of_nonneg_right hn (abs_nonneg _)
 
-/-- Equations 6.35–6.36. For a truthful continuous allocation on a finite-dimensional type set, integration along any continuously differentiable path in the set recovers the utility change and hence the final charge. -/
+/-- For finite-dimensional private types with payoff equal to the dot product of type and bundle
+minus price, if honesty is optimal against every report and the allocation is continuous
+throughout the domain, integrating the dot product of bundle and velocity along any continuously
+differentiable path in the domain gives the utility change and, given starting utility, the final
+price (6.35–6.36). -/
 theorem path_envelope (h : Obeys S dot g p) (hc : ContinuousOn g S)
     {l dl : ℝ → K → ℝ} {a b : ℝ} (hab : a ≤ b) (hl : MapsTo l (Icc a b) S)
     (hd : ∀ x ∈ Icc a b, HasDerivWithinAt l (dl x) (Icc a b) x)

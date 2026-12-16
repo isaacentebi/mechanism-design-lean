@@ -56,9 +56,9 @@ theorem Supports.integral_eq {u : E → ℝ} (h : Supports S v g u) (hS : Convex
     linarith [h x hx y hy]
   simpa [rent] using ok.envelope hS hv hs ht
 
-/-- If every segment can be priced and each assigned value has an affine
-support at its report, the original private-value rule is implementable
-exactly when the linearized rule is, with the same truthful utility gaps. -/
+/-- On a convex set of types in a real vector space where each segment admits truthful prices,
+replacing each assigned outcome’s private value by an affine lower bound that touches it at the
+report preserves whether real prices can make honesty maximize value minus price. -/
 theorem Minorants.equivalent (h : Minorants S v g w) (hS : Convex ℝ S)
     (linePrices : OnSegments S v g) :
     Implementable (restricted S v g) ↔ Implementable (restricted S w id) := by
@@ -73,10 +73,10 @@ theorem Minorants.equivalent (h : Minorants S v g w) (hS : Convex ℝ S)
   have p := (lin.supports hz).integral_eq (convex_segment s t) lin.affine a b
   linarith [hu.integral_eq hS h.affine hs ht, hz s a t b]
 
-/-- Theorem 4.2.12 with the supporting functions used in its proof. On a
-convex type set, quasilinear private values admitting affine supports at
-the assigned outcomes can be priced globally exactly when they can be
-priced on every triangle, including lower-dimensional ones. -/
+/-- On a convex set of types in a real vector space, if each assigned outcome’s private value has
+a global affine lower bound touching it at the report, real charges can make honesty maximize
+value minus charge everywhere exactly when every triangular region admits its own such charges,
+including segments and points (corrected 4.2.12). -/
 theorem convex_triangles (hS : Convex ℝ S) (h : Minorants S v g w) :
     Implementable (restricted S v g) ↔ OnTriangles S v g := by
   refine ⟨fun hi _ ha _ hb _ hc => restrict_implementation (triangle_subset hS ha hb hc) hi, ?_⟩
@@ -85,8 +85,9 @@ theorem convex_triangles (hS : Convex ℝ S) (h : Minorants S v g w) :
   apply (affine_triangles hS h.affine).mpr
   exact fun a ha b hb c hc => (h.mono (triangle_subset hS ha hb hc)).weaken (test a ha b hb c hc)
 
-/-- With affine support at each assigned outcome on a convex domain, any
-two truthful charges differ by a constant, even for nonlinear valuations. -/
+/-- On a convex set of types in a real vector space, if each assigned outcome’s private value has
+a global affine lower bound touching it at the report, any two charges making honesty maximize
+value minus charge for the same rule differ by a constant. -/
 theorem convex_revenue (hS : Convex ℝ S) (h : Minorants S v g w) :
     RevenueEquivalent (restricted S v g) := by
   classical
@@ -107,6 +108,9 @@ theorem convex_revenue (hS : Convex ℝ S) (h : Minorants S v g w) :
 
 end
 
+/-- For finite-dimensional real types, if a chosen slope at each report supports the assigned
+outcome’s value from below on the type set, the dot product with that slope understates or matches
+the value change from that report to any type. -/
 theorem gradient_minorants {K A : Type} [Fintype K] {S : Set (K → ℝ)}
     {v : (K → ℝ) → A → ℝ} {g : (K → ℝ) → A} {d : (K → ℝ) → K → ℝ}
     (h : ∀ s ∈ S, ∀ t ∈ S, v s (g s) + (t - s) ⬝ᵥ d s ≤ v t (g s)) :
@@ -116,10 +120,11 @@ theorem gradient_minorants {K A : Type} [Fintype K] {S : Set (K → ℝ)}
   rw [← sub_dotProduct]
   linarith [h s hs t ht]
 
-/-- Theorem 4.4.3. On a convex type domain with supporting affine values,
-pairwise and decomposition monotonicity, cyclic monotonicity is equivalent
-to zero integral on local triangles, on all triangles, or to path independence
-on all polygons using the selected supporting slopes. -/
+/-- On a convex type set in a real normed space where pairwise swaps never raise total private
+value and splitting edges along segments never raises cost, integrating chosen slopes supporting
+assigned values from below at each report gives three equivalent tests for cyclic monotonicity,
+namely path independence on polygons, zero integral around every triangle and zero integral around
+triangles in one neighborhood per type (4.4.3). -/
 theorem convex_integrals {E A : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {S : Set E} {v : E → A → ℝ} {g : E → A} {w : E → E → ℝ}
     (hS : Convex ℝ S) (h : Minorants S v g w) (pair : Pairwise S v g) (dm : Decomposes S v g) :

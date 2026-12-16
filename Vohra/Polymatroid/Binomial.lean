@@ -44,8 +44,10 @@ private theorem tied_share [DecidableEq T] (i : I) (r : I → T) {t : T} (pos : 
     rw [eq, card_insert_of_notMem (by simp [tied]), Nat.cast_add, Nat.cast_one]
   · rfl
 
-/-- Under i.i.d. full-support draws an eligible type's interim chance is the binomial sum over
-counts of tied opponents with each term divided by the total number sharing the object. -/
+/-- When n ≥ 1 bidders draw independently from one finite type distribution with positive
+probabilities and share one object equally at the highest nonnegative common score, a bidder with
+nonnegative score wins with probability given by summing, over k from 0 to n − 1, the chance that
+exactly k rivals tie and all others score lower, divided by k + 1. -/
 theorem score_binomial [DecidableEq T] (law : Common F f) (i : I) {t : T} (pos : 0 ≤ w t) :
     chances F w i t =
       ∑ k ∈ range (Fintype.card I),
@@ -69,8 +71,10 @@ theorem score_binomial [DecidableEq T] (law : Common F f) (i : I) {t : T} (pos :
 
 variable [LinearOrder T]
 
-/-- In Example 14 with finite i.i.d. full-support bidders, each possible tie count contributes its
-binomial probability times the reciprocal of the number of highest-type bidders. -/
+/-- When n ≥ 1 bidders draw independently from one finite ordered type distribution with positive
+probabilities and share one object equally at the highest type, each type’s winning chance is the
+sum over k of the probability that exactly k rivals match that type and all others are lower,
+divided in each case by k + 1 (Example 14). -/
 theorem example14_binomial (law : Common F f) (i : I) (t : T) :
     chances F typeScore i t =
       ∑ k ∈ range (Fintype.card I),

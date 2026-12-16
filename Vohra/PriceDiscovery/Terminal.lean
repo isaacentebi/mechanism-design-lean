@@ -64,9 +64,11 @@ theorem lift_implements (v : Profile I) {r : Allocation I} (h : EfficientAt v r)
   rw [he,at_finish]
   linarith [le_max_right 0 (initial v i y)]
 
-/-- For nonnegative normalized valuations, imposing the page 91 price restrictions only at
-the end still permits a continuous nondecreasing path satisfying 5.6 and implementing VCG
-with an allocation selected from the initial prices. -/
+/-- For two goods and finitely many buyers maximizing real private value minus price, continuous
+nondecreasing personalized prices can start negative, satisfy the rule that matching full
+demands along one path force identical paths and implement VCG by maximizing opening receipts,
+with nonnegative final prices and the empty bundle finally free whenever values are nonnegative
+and zero for nothing. -/
 theorem terminal_nonnegative :
     ∃ P : Auction I, PathOn Set.univ P ∧
       (∀ v i x, Continuous (fun t => P v t i x) ∧ 0 ≤ P v finish i x) ∧

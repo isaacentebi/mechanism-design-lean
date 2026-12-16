@@ -62,7 +62,11 @@ theorem extracts_iff :
 
 variable [Fintype T]
 
-/-- For finite types and states, unrestricted real charges achieve Bayesian truth, interim participation and zero rent exactly when each mixture reproducing a report's belief gives no greater average gross value for that report than its own type gets. -/
+/-- For finite types and states with arbitrary gross values depending on type, report and state,
+each type averaging value minus payment under its own conditional probabilities for every report,
+unrestricted contingent charges can make honesty optimal at zero expected payoff exactly when no
+mixture of other types reproduces a type’s beliefs and values its report more on average (Equation
+6.12). -/
 theorem extraction_iff :
     (∃ p, f.Extracts V p) ↔
       ∀ r w, f.Mixes r w → ∑ t, w t * f.mean t (V t r) ≤ f.mean r (V r r) := by
@@ -77,7 +81,10 @@ theorem extraction_iff :
 
 variable {f}
 
-/-- Under the cone condition on finite conditional laws, every real gross value table admits unrestricted contingent charges giving zero truthful utility and making each lie lose at least one in expectation. -/
+/-- If finitely many types have conditional probabilities over finite states and no type’s beliefs
+are a mixture of the others, any real gross values by type, report and state admit unrestricted
+contingent charges making expected value minus payment under each true type’s beliefs zero for
+honesty and at most −1 for every lie. -/
 theorem Cone.strict (hc : f.Cone) (V : T → T → S → ℝ) :
     ∃ p, f.Extracts V p ∧ ∀ t r, t ≠ r → f.payoff V p t r ≤ -1 := by
   classical

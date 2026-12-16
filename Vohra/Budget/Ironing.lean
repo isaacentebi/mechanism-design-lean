@@ -64,7 +64,11 @@ theorem Support.ironing (h : Support n f v b η q) (hn : 0 < n) (hf : ∀ i, 0 <
   exact ⟨clear.of_best hn hf iron.mono h.feasible.relaxed (lower.trans mid),
     (ironing_exact iron h.feasible.mono).mp (le_antisymm (upper.trans lower) mid)⟩
 
-/-- For any finite positive increasing private values, positive masses totaling one, positive bidder count and nonnegative budget, a feasible BOPT allocation is optimal exactly when some complementary budget multiplier gives ironed scores whose positive jumps fill supply, negative scores win nothing and positive monotonicity multipliers join equal quantities. -/
+/-- For n ≥ 1 bidders, finitely many strictly increasing positive values with positive probabilities
+totaling one and a nonnegative budget, a feasible BOPT schedule is optimal exactly when, after
+ironing scores adjusted by some multiplier in [0,1] that vanishes for a slack cap, it excludes
+negative scores, exhausts upper-tail supply at every positive score jump and gives neighboring types
+equal chances wherever their monotonicity multiplier is positive. -/
 theorem ironing_iff [Nonempty T] (hn : 0 < n) (hf : ∀ i, 0 < f i) (total : ∑ i, f i = 1)
     (hv : StrictMono v) (pos : ∀ t, 0 < v t) (hb : 0 ≤ b) :
     Solves n f v b q ↔ BOPT n f v b q ∧ ∃ η w, 0 ≤ η ∧ η ≤ 1 ∧ η * (b - bill v q) = 0 ∧
@@ -100,7 +104,10 @@ theorem fall_penalty (hf : ∀ t, 0 < f t) (iron : Ironed f v w)
     exact sub_nonneg.mpr (h.trans (penalty_nonneg iron _))
   exact fall.not_ge (le.trans ((iron.mono lt.le).trans hi))
 
-/-- On a positive unit grid with full-support probabilities and at least one bidder, a strict fall in neighboring corrected scores at a supporting budget multiplier forces the BOPT allocation to give those types equal winning chances. -/
+/-- For n ≥ 1 bidders and finitely many positive values one unit apart with positive probabilities
+totaling one, a feasible BOPT schedule with a supporting budget multiplier gives two neighboring
+types equal chances whenever virtual value plus that multiplier divided by type probability falls
+from the first type to the second. -/
 theorem Support.pool_of_fall (h : Support n f v b η q) (hn : 0 < n) (hf : ∀ t, 0 < f t)
     (total : ∑ t, f t = 1) (pos : ∀ t, 0 < v t) (unit : UnitSteps v)
     (fall : corrected f v η (nextType i) < corrected f v η i) :

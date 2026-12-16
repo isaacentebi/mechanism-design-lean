@@ -65,8 +65,9 @@ def refund (d i : I) (r : Profile I) : ℝ := if i = d then (r d).val - 1 else 0
 theorem refund_total (d : I) (r : Profile I) : ∑ i, refund d i r = (r d).val - 1 := by
   simp [refund]
 
-/-- With linear losses from unmet private demand, both zero charges and
-refunding the dictator one minus its report make honesty weakly dominant. -/
+/-- For finitely many retailers with private demands in (0,1] minimizing unmet demand plus charge,
+if the dictator gets its report and the others split the remainder of one unit equally, both zero
+charges and refunding only the dictator one minus its report make honesty a dominant strategy. -/
 theorem dictatorial_dsic (d : I) :
     DSIC values (dictatorial d) 0 ∧ DSIC values (dictatorial d) (refund d) := by
   have h (i : I) (r : Profile I) :
@@ -102,9 +103,10 @@ theorem dictatorial_not_unique (d : I) : ¬UniquePrices (dictatorial d) := by
   obtain ⟨C, hc, e⟩ := h _ _ paid free
   exact refund_varies d (by rwa [e, zero_add])
 
-/-- Example 10. For at least two private demands in (0,1] and linear
-shortfall losses, the dictator rule uses one unit and has two truthful
-quasilinear schedules that violate revenue equivalence. -/
+/-- For a finite group of at least two retailers with private demands in (0,1] minimizing unmet
+demand plus charge, giving the dictator its report and dividing the rest of one unit equally makes
+both zero charges and a refund to the dictator of one minus its report truthful, so price
+differences are not unique (Example 10). -/
 theorem example10 (d : I) (hn : 1 < Fintype.card I) :
     Feasible (dictatorial d) ∧ (∀ r, ∑ i, dictatorial d r i = 1) ∧
     DSIC values (dictatorial d) 0 ∧ DSIC values (dictatorial d) (refund d) ∧
@@ -121,9 +123,10 @@ theorem dictatorial_arc (d i : I) (r : Profile I) (s t : D) :
   · rw [min_eq_right (sub_nonpos.mpr le), neg_sub, max_eq_right (sub_nonneg.mpr le)]
   · rw [min_eq_left (sub_nonneg.mpr le), neg_zero, max_eq_left (sub_nonpos.mpr le)]
 
-/-- With linear shortfall losses, truthfulness requires and suffices that
-the dictator's charge rise by zero to the demand increase and every other
-retailer's charge ignore its own report. -/
+/-- For finitely many retailers with private demands in (0,1] minimizing unmet demand plus charge,
+if the dictator gets its report and the others split the rest of one unit equally, honesty is
+dominant exactly when the dictator’s charge never falls or rises faster than its own report at
+fixed other reports and everyone else’s charge ignores their own report. -/
 theorem dictatorial_charges_iff (d : I) (P : Charges I) :
     DSIC values (dictatorial d) P ↔ ∀ i r (s t : D), s ≤ t →
       P i (update r i t) - P i (update r i s) ∈
@@ -147,8 +150,10 @@ theorem dictatorial_charges_iff (d : I) (P : Charges I) :
     · rw [max_eq_left (sub_nonpos.mpr le), ite_self]
       exact sub_nonpos.mpr (sub_nonneg.mp (h i r t s le).1)
 
-/-- For every retailer with linear shortfall loss in Example 10, the
-direct arc attains the minimum over all finite walks between two reports. -/
+/-- For finitely many retailers with private demands in (0,1] losing one per unmet unit, if the
+dictator gets its report and the others split the remaining supply equally, the direct step
+between two own reports with other reports fixed minimizes total loss, costing the positive part
+of the increase for the dictator and zero for everyone else. -/
 theorem dictatorial_shortest (d i : I) (r : Profile I) (s t : D) :
     IsLeast (lengths (arc (slice values (dictatorial d) i r)) s t)
       (if i = d then max 0 (t.val - s.val) else 0) := by
@@ -169,8 +174,9 @@ theorem dictatorial_dist (d i : I) (r : Profile I) (s t : D) :
       if i = d then max 0 (t.val - s.val) else 0 :=
   (dictatorial_shortest d i r s t).csInf_eq
 
-/-- For two ordered demands in Example 10, the dictator's shortest walk
-costs the demand increase going up and zero going back. -/
+/-- With other reports fixed, a dictator receiving its reported private demand in (0,1] and losing
+one per unmet unit has a shortest walk costing the increase from a lower demand to a higher one
+and zero on the return (Example 10). -/
 theorem dictator_round_trip (d : I) (r : Profile I) (s t : D) (h : s < t) :
     let w := arc (slice values (dictatorial d) d r)
     Network.dist w s t = t.val - s.val ∧ Network.dist w t s = 0 ∧
@@ -179,8 +185,10 @@ theorem dictator_round_trip (d : I) (r : Profile I) (s t : D) (h : s < t) :
   simp [dictatorial_dist, max_eq_right (sub_nonneg.mpr lt.le),
     max_eq_left (sub_nonpos.mpr lt.le), lt]
 
-/-- In Example 10, for every fixed profile of other reports only the
-dictator can have truthful charges that differ by more than a constant. -/
+/-- For finitely many retailers with private demands in (0,1] minimizing unmet demand plus charge,
+when the dictator gets its report and the others split the rest of one unit equally, truthful
+charges at fixed other reports are unique up to a constant exactly for the retailers other than
+the dictator (Example 10). -/
 theorem dictatorial_revenue_iff (d i : I) (r : Profile I) :
     RevenueEquivalent (slice values (dictatorial d) i r) ↔ i ≠ d := by
   rw [revenue_types ⟨_, (dictatorial_dsic d).1 i r⟩]

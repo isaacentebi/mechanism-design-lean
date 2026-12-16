@@ -25,8 +25,9 @@ private theorem ne_of_pref (a : (b p).pref x y) : x ≠ y :=
 private theorem all_of_no_reverse (e : x ≠ y) (h : ¬∃ r, (b r).pref y x) (r : R) :
     (b r).pref x y := ((b r).total e).resolve_right (fun k => h ⟨r,k⟩)
 
-/-- Filling in unreachable coalitions on a common ranking domain
-preserves the integer decision for every attainable pairwise vote. -/
+/-- For all combinations of strict ballots from one set, if decisions by pair and exact
+supporters respect unanimity, pick one side per pair and avoid three-way cycles, using a
+forced order on every split preserves each attainable comparison between distinct options. -/
 theorem fill_votes (h : IP b d) (P : I → R) (e : x ≠ y) :
     fill b d x y (votes b P x y) = d x y (votes b P x y) := by
   classical
@@ -58,8 +59,10 @@ private theorem mixed_bound (h : IP b d) (S : Set I) (a : (b p).pref x y) (u : (
   change d x y (votes b _ x y) + d y x (votes b _ y x) = 1 at E
   rwa [votes_reverse _ _ (ne_of_pref a), mixed S a u] at E
 
-/-- On a nonempty domain the filled decision and its opposite for
-the complementary set sum to one, even for unanimous pairs. -/
+/-- For all combinations of strict ballots from one nonempty set, if decisions by pair and
+exact supporters respect unanimity, pick one side per pair and avoid three-way cycles, using a
+forced order on every split gives opposite entries summing to one for any distinct pair and
+complementary groups. -/
 theorem fill_complement [Nonempty R] (h : IP b d) (S : Set I) (e : x ≠ y) :
     fill b d x y S + fill b d y x Sᶜ = 1 := by
   classical
@@ -102,9 +105,10 @@ private theorem triangle_le (h : IP b d) (P : I → R) (a : (b p).pref x y) (c :
     1 + d x z (votes id (joint b P) x z)
   omega
 
-/-- Claim 2.1.1. Under (2.1)–(2.3), if both x-y-z and y-z-x are allowed,
-a group's decision for x over y implies its decision for x over z,
-and its decision for z over x implies its decision for y over x. -/
+/-- If strict ballots from one common set allowing x above y above z and y above z above x may
+be freely combined and 0–1 decisions by pair and exact supporters respect unanimity, pick one
+side per pair and avoid three-way cycles, any group winning x over y wins x over z and any
+group winning z over x wins y over x (2.1.1). -/
 theorem decisiveness (h : IP b d) (a : (b p).pref x y) (c : (b p).pref y z)
     (u : (b q).pref y z) (v : (b q).pref z x) (S : Set I) :
     d x y S ≤ d x z S ∧ d z x S ≤ d y x S := by
@@ -126,9 +130,11 @@ theorem decisiveness (h : IP b d) (a : (b p).pref x y) (c : (b p).pref y z)
   have := first Sᶜ
   exact ⟨first S, by omega⟩
 
-/-- Claim 2.1.2. If the common domain permits x-y-z, the two
-transitivity inequalities hold for each group under (2.1)–(2.3),
-using the unanimous answer on pairs with only one allowed order. -/
+/-- If strict ballots from one common set allowing x above y above z may be freely combined
+and 0–1 decisions by pair and exact supporters respect unanimity, pick one side per pair,
+avoid three-way cycles and use any forced order even on impossible splits, a group winning x
+over y and y over z wins x over z, while winning z over x requires winning z over y or y over
+x (2.1.2). -/
 theorem decisiveness_triangle (h : IP b d) (a : (b p).pref x y) (c : (b p).pref y z)
     (S : Set I) :
     fill b d x y S + fill b d y z S ≤ 1 + fill b d x z S ∧

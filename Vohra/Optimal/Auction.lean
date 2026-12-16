@@ -91,7 +91,10 @@ theorem charges_IR (hv : ∀ i, StrictMono (v i)) (hx : Feasible x) :
   rw [offers_charges]
   exact price_IR (hv i) (fun _ => hx.1 _ _)
 
-/-- 6.2.1, linear case. With finitely many independent private types of positive mass, strictly increasing values and quasilinear risk-neutral payoffs, some payments make the allocation Bayesian truthful exactly when each bidder's interim quantity is nondecreasing. -/
+/-- For finitely many risk-neutral bidders with independent full-support draws on a common finite
+ordered type set, strictly increasing private unit values and payoffs equal to unit value times
+quantity minus payment, unrestricted charges can make honesty optimal in expectation exactly when
+each bidder’s expected quantity never falls with type (6.2.1). -/
 theorem bic_monotone (hv : ∀ i, StrictMono (v i)) :
     (∃ p, BIC F v x p) ↔ ∀ i, Monotone (F.interim x i) := by
   constructor
@@ -106,13 +109,18 @@ theorem bic_monotone (hv : ∀ i, StrictMono (v i)) :
     rw [he]
     exact price_IC (hv i) (hm i)
 
-/-- §6.2.2. In a finite independent private-value auction with positive masses, risk-neutral linear values, Bayesian honesty and interim participation at zero, expected payments cannot exceed expected virtual surplus. -/
+/-- For finitely many risk-neutral bidders with independent full-support draws on a common finite
+ordered type set and payoffs equal to private unit value times quantity minus payment, Bayesian
+truth and interim participation at zero bound expected revenue by expected virtual surplus (§6.2.2). -/
 theorem revenue_bound (h : BIC F v x p) (hr : InterimIR F v x p) :
     F.expected p ≤ F.weighted (scores F v) x := by
   rw [F.expected_eq, F.weighted_eq]
   exact sum_le_sum fun i _ => virtual_upper (F.pos i) (h i) (hr i)
 
-/-- §6.2.2. Under finite independent positive type masses with linear values, charging each profile by the discrete envelope formula yields expected payments equal to expected virtual surplus. -/
+/-- For any allocation to finitely many bidders with linear private values and independent draws
+giving each type in a common finite order positive probability, discrete envelope charges that leave
+the lowest type zero rent and make each downward step a tie yield expected revenue equal to expected
+virtual surplus (§6.2.2). -/
 theorem revenue_identity (F : Prior I T) (v : I → T → ℝ) (x : Rule I T) :
     F.expected (charges v x) = F.weighted (scores F v) x := by
   rw [F.expected_eq, F.weighted_eq]

@@ -13,10 +13,11 @@ noncomputable section
 variable {I K : Type} [Fintype K] [Fintype I] [Nonempty I]
   {p x : I → Bundle K} {B y : I → ℝ}
 
-/-- For finitely many goods and a finite nonempty sample of affordable nonnegative
-purchases, concave quasilinear demand without borrowing realizes prescribed gross
-utilities exactly when every pair satisfies the scaled inequalities with factors at
-least one and equal to one wherever the purchase leaves change. -/
+/-- For a finite nonempty sample of affordable nonnegative purchases of finitely many
+divisible goods at given budgets, a concave utility with prescribed values explains demand
+with change and no borrowing exactly when each value change, even for an unaffordable switch,
+is at most the cost change at starting prices times a factor per starting observation of at
+least 1, fixed at 1 where money remains. -/
 theorem quasi_levels_iff (hx : ∀ i, 0 ≤ x i ∧ spend (p i) (x i) ≤ B i) :
     (∃ u, QuasiDemand p x B u ∧ ∀ i, u (x i) = y i) ↔
       ∃ s, Marginal p x B s ∧ ∀ i j, y j - y i ≤ s i * costGap p x i j := by
@@ -35,9 +36,10 @@ theorem quasi_levels_iff (hx : ∀ i, 0 ≤ x i ∧ spend (p i) (x i) ≤ B i) :
     · rw [hs.2 i slack] at bound
       linarith
 
-/-- For a finite nonempty sample of nonnegative bundles of finitely many goods with
-all cross-purchases affordable, any levels satisfying (7.1) are realized by a concave
-quasilinear utility explaining the choices without borrowing. -/
+/-- For a finite nonempty sample of nonnegative purchases of finitely many divisible goods
+with every observed bundle affordable everywhere, if no assigned value change exceeds the cost
+change at starting prices, a concave utility taking those values explains demand with change
+and no borrowing. -/
 theorem affordable_levels (hx : ∀ i, 0 ≤ x i) (all : ∀ i j, spend (p i) (x j) ≤ B i)
     (levels : ∀ i j, spend (p i) (x j) ≤ B i → y j - y i ≤ costGap p x i j) :
     ∃ u, QuasiDemand p x B u ∧ ∀ i, u (x i) = y i := by
@@ -45,10 +47,12 @@ theorem affordable_levels (hx : ∀ i, 0 ≤ x i) (all : ∀ i j, spend (p i) (x
   exact ⟨fun _ => 1, ⟨fun _ => le_rfl, fun _ _ => rfl⟩,
     fun i j => by simpa only [one_mul] using levels i j (all i j)⟩
 
-/-- For a finite nonempty sample of nonnegative bundles of finitely many goods, if
-every price sum is positive and each purchase exhausts its budget, any Afriat solution
-gives a concave locally nonsatiated minimum of planes realizing its levels and making
-the purchases optimal both on budget and under its own positive multipliers. -/
+/-- For a finite nonempty sample of nonnegative purchases of finitely many divisible goods
+that spend each budget at prices with positive sum, if each value change is at most the cost
+change at starting prices times a positive factor per starting observation, the minimum of the
+supporting planes defines a concave locally nonsatiated utility with those values under which
+each purchase maximizes both utility within budget and utility minus scaled cost over all
+nonnegative bundles. -/
 theorem Afriat.realizes {s : I → ℝ} (h : Afriat (costGap p x) y s)
     (hx : ∀ i, 0 ≤ x i) (ex : ∀ i, spend (p i) (x i) = B i) (pos : ∀ i, 0 < ∑ k, p i k) :
     let v := utility p x y s
@@ -71,10 +75,11 @@ theorem Afriat.realizes {s : I → ℝ} (h : Afriat (costGap p x) y s)
     unfold plane at bound
     linarith
 
-/-- For finitely many goods and a finite nonempty sample with nonnegative prices
-and purchases, a locally nonsatiated concave utility realizes prescribed values and
-explains demand exactly when those values satisfy Afriat's inequalities with positive
-factors, all budgets are spent and each price vector has a positive component. -/
+/-- For a finite nonempty sample of nonnegative prices and quantities of finitely many
+divisible goods, a locally nonsatiated concave utility taking prescribed values explains
+demand exactly when each purchase spends its budget, each observation has a positive price and
+every value change is at most the cost change at starting prices times a positive factor per
+starting observation. -/
 theorem demand_levels_iff (hp : ∀ i, 0 ≤ p i) (hx : ∀ i, 0 ≤ x i) :
     (∃ u, ConcaveOn ℝ (Set.Ici (0 : Bundle K)) u ∧ Nonsatiated u ∧
       Demand p x B u ∧ ∀ i, u (x i) = y i) ↔
@@ -88,10 +93,11 @@ theorem demand_levels_iff (hp : ∀ i, 0 ≤ p i) (hx : ∀ i, 0 ≤ x i) :
     obtain ⟨hc, hn, hd, levels, _⟩ := h.realizes hx ex pos
     exact ⟨_, hc, hn, hd, levels⟩
 
-/-- For a finite nonempty demand sample with finitely many goods and nonnegative
-prices, every concave locally nonsatiated explanation admits a monotone concave
-locally nonsatiated explanation preserving all observed values and having positive
-global price multipliers even at zero budgets. -/
+/-- If a finite nonempty sample of purchases of finitely many divisible goods at nonnegative
+prices maximizes one concave locally nonsatiated utility over affordable nonnegative bundles,
+a nondecreasing concave locally nonsatiated utility preserves those choices and values and
+makes each purchase maximize utility minus a positive multiple of cost over all nonnegative
+bundles, even at zero budgets. -/
 theorem Demand.supporting_utility {u : Bundle K → ℝ} (h : Demand p x B u)
     (hc : ConcaveOn ℝ (Set.Ici (0 : Bundle K)) u) (hn : Nonsatiated u) (hp : ∀ i, 0 ≤ p i) :
     ∃ (v : Bundle K → ℝ) (s : I → ℝ), Monotone v ∧

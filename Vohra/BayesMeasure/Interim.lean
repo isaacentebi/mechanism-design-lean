@@ -52,12 +52,18 @@ theorem charges_iff_net (hv : Values μ V) :
     have K := (hv r r).2.sub (hn r r).2
     simpa only [Pi.sub_def, sub_sub_cancel] using And.intro H K
 
-/-- Equation 4.28 splits expected quasilinear utility into expected gross value less the expected charge when both are measurable and integrable. -/
+/-- For one quasilinear agent under a common measure on truthful opponents’ reports, if gross values
+and charges are measurable and integrable in those reports for every true type and report, the
+integral of each payoff equals the integral of gross value minus the integral of the charge
+(Equation 4.28). -/
 theorem payoff_eq (hv : Values μ V) (hp : Charges μ P) (t r : T) :
     payoff μ V P t r = interim μ V t r - expectedPay μ P r :=
   integral_sub (hv t r).2 (hp r).2
 
-/-- Under one law for all own types and measurable integrable gross values, a contingent payment rule satisfies 4.29 exactly when its charges are measurable and integrable at every report and their means make the interim table truthful. -/
+/-- For one risk-neutral quasilinear agent with the same law of truthful opponents’ reports at every
+own type and gross values measurable and integrable in those reports for every comparison, a
+contingent charge rule satisfies Equation 4.29 exactly when its charges are measurable and
+integrable for each report and their means make honesty optimal for the expected gross values. -/
 theorem bayesian_interim (hv : Values μ V) :
     Bayesian μ V P ↔ Charges μ P ∧ IC.Honest (interim μ V) (expectedPay μ P) := by
   apply and_congr_right
@@ -71,7 +77,9 @@ theorem exPost_to_bayesian (hv : Values μ V) (hp : Charges μ P)
   ⟨hp, fun t r => integral_mono_ae ((hv t r).2.sub (hp r).2)
     ((hv t t).2.sub (hp t).2) (h t r)⟩
 
-/-- For measurable integrable gross values, the expected loss in 4.31 is the cost of the reversed arc of the interim table. -/
+/-- For one agent under the same measure on truthful opponents’ reports at every own type and gross
+values measurable and integrable in those reports for each comparison, the loss from truth to report
+in Equation 4.31 equals the reverse arc cost in the table of integrated gross values. -/
 theorem length_eq (hv : Values μ V) (t r : T) :
     length μ V t r = IC.arc (interim μ V) r t :=
   integral_sub (hv t t).2 (hv t r).2
@@ -100,6 +108,9 @@ theorem interim_iff_cycles (hv : Values μ V) :
     obtain ⟨u,hu⟩ := (feasible_iff (connected_complete T)).mpr h
     exact ⟨-u, (honest_iff_potential hv _).mpr (by simpa using hu)⟩
 
+/-- For one agent with arbitrary types and gross values measurable and integrable in truthful
+opponents’ reports under one common measure for every comparison, reversing all the arrows of
+Equation 4.31 to use the interim table’s direction preserves the absence of negative finite cycles. -/
 theorem cycles_iff_reversed (hv : Values μ V) :
     NoNegative (length μ V) ↔ NoNegative (IC.arc (interim μ V)) :=
   (interim_iff_cycles hv).symm.trans (IC.rochet _)
@@ -121,7 +132,10 @@ theorem profitable (hv : Values μ V) (hp : Charges μ P) {a : T} {w : Route a a
   have ho := ((bayesian_interim (P := P) hv).mp ⟨hp,h⟩).2
   exact hn.not_ge ((interim_iff_cycles hv).mp ⟨_,ho⟩ a w)
 
-/-- Under a common law and measurable integrable values, truthfulness in expectation implies the expected two-cycle inequality of page 77. -/
+/-- For one risk-neutral quasilinear agent with the same law of truthful opponents’ reports at every
+own type and gross values and charges measurable and integrable in those reports for each
+comparison, truthfulness in expectation implies that swapping two reports never raises the two
+types’ combined expected gross value. -/
 theorem Bayesian.two_cycle (h : Bayesian μ V P) (hv : Values μ V) (t r : T) :
     (∫ s, V r t s - V r r s ∂μ) ≤ ∫ s, V t t s - V t r s ∂μ := by
   rw [integral_sub (hv r t).2 (hv r r).2, integral_sub (hv t t).2 (hv t r).2]
@@ -145,7 +159,10 @@ theorem fixed_iff (hv : Values μ V) (p : T → ℝ) :
     Bayesian μ V (fixedCharge p) ↔ IC.Honest (interim μ V) p := by
   rw [bayesian_interim hv, expectedPay_fixed, and_iff_right (charges_fixed p)]
 
-/-- With one probability law and measurable integrable gross values, every implementing contingent rule can be replaced by its mean charges without changing any expected payoff. -/
+/-- For one risk-neutral quasilinear agent with arbitrary types and one probability law for truthful
+opponents’ reports independent of own type, if possibly interdependent values and truthful charges
+are measurable and integrable in those reports for every comparison, replacing each report’s charge
+by its mean preserves truthfulness and every expected payoff. -/
 theorem Bayesian.replace (h : Bayesian μ V P) (hv : Values μ V) :
     Bayesian μ V (fixedCharge (expectedPay μ P)) ∧
       ∀ t r, payoff μ V (fixedCharge (expectedPay μ P)) t r = payoff μ V P t r := by
@@ -160,7 +177,11 @@ theorem exists_iff_interim (hv : Values μ V) :
   · rintro ⟨p,hp⟩
     exact ⟨_, (fixed_iff hv p).mpr hp⟩
 
-/-- Theorem 4.6.1 for one agent with arbitrary own types, any common probability law of truthful opponent states and measurable integrable possibly interdependent values says that measurable integrable charges at each report make truth optimal in expectation exactly when 4.31 has no negative finite cycle. -/
+/-- For one risk-neutral quasilinear agent with arbitrary types and one probability law for truthful
+opponents’ reports independent of own type, if possibly interdependent gross values are measurable
+and integrable in those reports for every comparison, measurable integrable charges for each report
+can make truth optimal in expectation exactly when no finite cycle of misreports has negative total
+expected gross loss (Theorem 4.6.1). -/
 theorem bayesian_iff (hv : Values μ V) :
     (∃ P, Bayesian μ V P) ↔ NoNegative (length μ V) :=
   (exists_iff_interim hv).trans (interim_iff_cycles hv)
@@ -176,17 +197,26 @@ theorem distance_implements (hv : Values μ V) (hc : NoNegative (length μ V)) (
 section Finite
 variable [Fintype S] [MeasurableSingletonClass S]
 
+/-- For any true type and report under one probability law on finitely many truthful opponent states
+with measurable singletons, the integral of any real gross value equals the sum of its values in
+each state weighted by that state’s probability. -/
 theorem finite_interim (V : T → T → S → ℝ) :
     interim μ V = IC.interim (fun s => μ.real {s}) V := by
   funext t r
   simp only [interim, integral_fintype Integrable.of_finite, smul_eq_mul, IC.interim]
 
+/-- For any report under one probability law on finitely many truthful opponent states with
+measurable singletons, the integral of any real charge equals the sum of its charges in each state
+weighted by that state’s probability. -/
 theorem finite_expectedPay (P : T → S → ℝ) :
     expectedPay μ P = IC.expectedPay (fun s => μ.real {s}) P := by
   funext r
   simp only [expectedPay, integral_fintype Integrable.of_finite, smul_eq_mul, IC.expectedPay]
 
-/-- For a probability law on finitely many states with measurable singletons, the integral incentive constraints agree for every payment rule with the finite model using the singleton probabilities. -/
+/-- For one risk-neutral quasilinear agent with arbitrary types, any real values and charges and a
+common probability law on finitely many truthful opponent states with measurable singletons, truth
+is optimal in expectation under the integral test exactly when it is optimal using sums weighted by
+each state’s probability. -/
 theorem finite_bayesian (V : T → T → S → ℝ) (P : T → S → ℝ) :
     Bayesian μ V P ↔ IC.Bayesian (fun s => μ.real {s}) V P := by
   have hv : Values μ V := fun _ _ => ⟨measurable_of_countable _, Integrable.of_finite⟩
@@ -196,7 +226,10 @@ theorem finite_bayesian (V : T → T → S → ℝ) (P : T → S → ℝ) :
 
 end Finite
 
-/-- With two perfectly correlated binary types, a mismatch charge can make every lie strictly worse even though the graph of conditional expected gross losses has a negative two-cycle. -/
+/-- For one risk-neutral quasilinear agent whose binary type always matches a truthful opponent’s,
+with private gross value 0 for honesty and 1 for lying, charging 0 for matching reports and 2 for a
+mismatch makes honesty strictly optimal even though the two conditional expected gross losses sum to
+−2. -/
 theorem correlated_counterexample :
     ∃ (V : Bool → Bool → Bool → ℝ) (P : Bool → Bool → ℝ),
       (∀ t, Values (Measure.dirac t) V ∧ Charges (Measure.dirac t) P) ∧

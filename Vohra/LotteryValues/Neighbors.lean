@@ -84,7 +84,10 @@ theorem neighbor_prices : prices U = ![1,5/3,5] := by
     norm_num [prices, charge, rent, increment, sum_filter, Fin.sum_univ_three,
       Fin.lt_def, next0, next1, next2]
 
-/-- For this feasible five-unit rule with independent uniform types and strict increasing differences, Eq. 6.2 passes participation and all neighbor checks but the highest type gains one by claiming the lowest. -/
+/-- When two agents independently draw values q, 2q or 2q + q² uniformly and maximize expected value
+minus payment, giving the three reports (0,0,3), (1,1,2) and (2,2,2) units against ascending rival
+reports makes prices 1, 5/3 and 5 pass both neighbor checks and interim participation at zero, yet
+the highest type gains 1 by claiming the lowest. -/
 theorem neighbors_insufficient :
     FiveUnits rule ∧ Assumptions value ∧ StrictMono (mean mass id (quantity rule)) ∧
     Adjacent U (prices U) ∧ IR U (prices U) ∧ (∀ t, 0 ≤ prices U t) ∧
@@ -106,7 +109,10 @@ theorem neighbors_insufficient :
   have k := h 2 0
   norm_num at k
 
-/-- At the fixed three-type allocation, the voluntary neighbor program earns exactly 23/9 per agent with uniform weights and zero outside utility. -/
+/-- For two agents with independent uniform values q, 2q and 2q + q² receiving (0,0,3), (1,1,2) and
+(2,2,2) units respectively against ascending rival reports, prices 1, 5/3 and 5 earn the maximum
+23/9 per agent among unrestricted expected prices satisfying both neighbor checks and participation
+at zero for expected value minus price. -/
 theorem neighbor_optimum :
     revenue (prices U) = 23/9 ∧ ∀ p, Adjacent U p → IR U p → revenue p ≤ revenue (prices U) := by
   constructor
@@ -126,7 +132,10 @@ theorem full_upper {p : T → ℝ} (hp : Honest U p) (hr : IR U p) (t : T) :
   norm_num at a b c
   fin_cases t <;> norm_num [full] <;> linarith
 
-/-- With this allocation, independent uniform types, Bayesian truth and interim participation at zero, the unique optimal expected prices are 1, 5/3 and 4 and the highest type strictly prefers honesty to its lower neighbor. -/
+/-- For two agents with independent uniform values q, 2q and 2q + q² receiving (0,0,3), (1,1,2) and
+(2,2,2) units against ascending rival reports, the Bayesian truthful optimum with unrestricted
+contingent charges and interim participation at zero earns 20/9 per agent at unique expected prices
+1, 5/3 and 4, where the highest type loses 1 in expected value minus price by reporting the middle. -/
 theorem full_optimum :
     Bayesian mass V (fun t _ => full t) ∧ IR U full ∧ revenue full = 20/9 ∧
     gain U full 2 1 = -1 ∧

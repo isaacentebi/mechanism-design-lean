@@ -79,10 +79,10 @@ theorem SideCycles.integral_le (h : SideCycles S v g) (hS : Convex ℝ S) (hv : 
   unfold ε at hp hq hr
   linarith [h a ha b hb c hc p q r]
 
-/-- Theorem 4.2.10. On convex types with affine private values, truthful
-prices exist exactly when every finite cycle along the three sides of
-any triangle has nonnegative cost, allowing intermediate reports on each
-side and including degenerate triangles. -/
+/-- For private values affine on a convex type set in a real vector space, using expected values
+for lotteries, real prices can make truth maximize value minus price exactly when every finite
+walk around three triangle sides costs at least zero, including degenerate triangles and
+intermediate reports in any order along each side (4.2.10). -/
 theorem triangle_cycles_iff (hS : Convex ℝ S) (hv : AffineValues S v) :
     Implementable (restricted S v g) ↔ SideCycles S v g := by
   constructor

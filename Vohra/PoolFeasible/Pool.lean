@@ -35,8 +35,10 @@ theorem pool_eq_pooled (F : Law) (hn : 0 < n) (hc : F.cdf c < 1) :
   apply (eq_div_iff (mul_pos (Nat.cast_pos.mpr hn) (sub_pos.mpr hc)).ne').mpr
   rw [mul_comm, mul_assoc, pool_identity F hn]
 
-/-- For a positive unit-interval density and at least one bidder, the pool formula in (6.30)
-extends continuously to chance one at cutoff one. -/
+/-- For n ≥ 1 bidders drawing independently from one strictly positive density on [0,1], averaging
+powers 0 through n−1 of the cumulative probability gives the quotient in (6.30) for every pooling
+cutoff below one in that interval and extends it continuously to a winning chance of one at cutoff
+one. -/
 theorem pool_extension (hf : ∀ t ∈ unit, 0 < F.pdf t) (hn : 0 < n) :
     ContinuousOn (pool F n) unit ∧ pool F n 1 = 1 ∧
     ∀ c ∈ Ico (0 : ℝ) 1, pool F n c = Budget.Continuous.pooled n (F.cdf c) := by
@@ -49,14 +51,16 @@ theorem pool_extension (hf : ∀ t ∈ unit, 0 < F.pdf t) (hn : 0 < n) :
   exact intervalIntegral.intervalIntegral_pos_of_pos_on (restrict_int F.integrable hc' hu)
     (fun x hx => hf x ⟨hc.1.trans hx.1.le, hx.2.le⟩) hc.2
 
-/-- For any unit-interval density the pooled chance is nondecreasing in the cutoff. -/
+/-- For any density on [0,1] and any finite bidder count, raising the cutoff within [0,1] never
+lowers the winning chance assigned to the pool. -/
 theorem pool_mono (F : Law) (n : ℕ) : MonotoneOn (pool F n) unit := by
   intro s hs t ht hst
   exact div_le_div_of_nonneg_right (Finset.sum_le_sum fun j _ =>
     pow_le_pow_left₀ (cdf_bounds F hs).1 (cdf_mono F hs ht hst) j) (Nat.cast_nonneg n)
 
-/-- At any unit-interval cutoff and with a positive bidder count, the pooled chance lies between
-the efficient chance there and one. -/
+/-- For n ≥ 1 independent draws from any common density on [0,1] with distribution function F, the
+pooled winning chance at each cutoff c in [0,1] lies between the efficient chance F(c)^(n−1) and
+one. -/
 theorem pool_bounds (F : Law) (hn : 0 < n) (hc : c ∈ unit) :
     F.cdf c ^ (n - 1) ≤ pool F n c ∧ pool F n c ≤ 1 := by
   refine ⟨(le_div_iff₀ (Nat.cast_pos.mpr hn : (0 : ℝ) < n)).mpr ?_,

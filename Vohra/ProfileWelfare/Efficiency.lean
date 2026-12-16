@@ -64,22 +64,25 @@ theorem total_real (r : Profile m n) (a : Fin k) :
     (total M r a : ℝ) = welfare M.realValue r a := by
   simp [total, welfare, Market.realValue]
 
-/-- At every profile of a finite rational private-value market, the computed
-outcome maximizes total value over all declared outcomes. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with rational private values of either sign, the computed rule maximizes total
+reported value over the listed outcomes at every profile. -/
 theorem efficientRule_efficient : Efficient M.realValue (efficientRule M) := by
   intro r a
   rw [← total_real, ← total_real, Rat.cast_le]
   exact Welfare.pick_max _ _ _
 
-/-- On any finite rational market the computed rule retains the submitted
-choice at a profile exactly when no declared alternative is better. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with rational private values of either sign, the search keeps the submitted choice
+at a profile exactly when it ties or beats every alternative in total value. -/
 theorem efficientRule_eq_iff (r : Profile m n) :
     efficientRule M r = M.give r ↔
       ∀ a, welfare M.realValue r a ≤ welfare M.realValue r (M.give r) := by
   simp only [efficientRule, Welfare.pick_eq_iff, ← total_real, Rat.cast_le]
 
-/-- In a finite rational private-value market, the search reports no
-violation exactly when the submitted rule is efficient at every profile. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with rational private values of either sign, the search reports no improvement
+exactly when the submitted rule maximizes total value at every profile. -/
 theorem inefficient_iff :
     inefficient M = none ↔ Efficient M.realValue M.give := by
   rw [inefficient, Option.map_eq_none_iff, List.find?_eq_none]
@@ -92,8 +95,10 @@ theorem efficientRule_fixed :
   rw [funext_iff]
   simp only [efficientRule_eq_iff, Efficient]
 
-/-- Every witness returned on a finite rational market gives a strict
-welfare improvement and maximizes welfare over all declared outcomes. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with rational private values of either sign, any profile and alternative the search
+returns strictly improve on the submitted choice at that profile and attain the greatest total
+value there. -/
 theorem inefficient_some {r : Profile m n} {a : Fin k}
     (h : inefficient M = some (r,a)) :
     total M r (M.give r) < total M r a ∧

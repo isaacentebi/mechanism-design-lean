@@ -17,8 +17,9 @@ noncomputable def size (S : Set I) := #{i | i ∈ S}
 noncomputable def maj : Decisions I A :=
   fun _ _ S => if Fintype.card I < 2 * size S then 1 else 0
 
-/-- With an odd number of voters, strict majority gives the full electorate a win and gives
-exactly one of each pair of complementary coalitions a win. -/
+/-- With an odd finite number of voters, awarding 1 to groups with more than half the votes
+and 0 to all others gives the full electorate 1 and makes opposite scores for complementary
+groups add to 1. -/
 theorem first_two (odd : ∃ k, Fintype.card I = 2 * k + 1) (x y : A) (S : Set I) :
     maj x y (Set.univ : Set I) = 1 ∧ maj x y S + maj y x Sᶜ = 1 := by
   classical
@@ -39,8 +40,8 @@ theorem first_two (odd : ∃ k, Fintype.card I = 2 * k + 1) (x y : A) (S : Set I
 def ballot (i : Fin 3) : Ranking (Fin 3) :=
   if i = 0 then firstTwo 0 1 else if i = 1 then firstTwo 1 2 else firstTwo 2 0
 
-/-- For the three cyclic strict ballots on three alternatives, the three majority decisions sum to
-three. -/
+/-- With three strict ballots 012, 120 and 201 in order of preference, majority elects 0 over
+1, 1 over 2 and 2 over 0 for a total of three wins. -/
 theorem cycle :
     maj (A := Fin 3) 0 1 (votes id ballot 0 1) + maj (A := Fin 3) 1 2 (votes id ballot 1 2) +
       maj (A := Fin 3) 2 0 (votes id ballot 2 0) = 3 := by
@@ -61,16 +62,17 @@ theorem cycle :
   rw [win 0 1 0 2 (by decide), win 1 2 0 1 (by decide), win 2 0 1 2 (by decide)] <;>
     simp [ballot, firstTwo, Prod.Lex.toLex_lt_toLex]
 
-/-- With three voters and unrestricted strict rankings of three alternatives, majority voting
-violates the integer program's cycle constraint. -/
+/-- With three voters allowed every strict ranking of three alternatives, majority voting can
+produce a three-way cycle and therefore fails (2.3). -/
 theorem fails : ¬IP id (maj : Decisions (Fin 3) (Fin 3)) := by
   intro h
   have k := h.triangle ballot 0 1 2 (by decide) (by decide) (by decide)
   rw [joint_id, cycle] at k
   omega
 
-/-- For three voters and unrestricted strict rankings of three alternatives, majority satisfies
-all four decisiveness inequalities and the page 9 conditions while violating (2.3). -/
+/-- With three voters allowed every strict ranking of three alternatives, majority voting
+respects unanimity, picks one side per pair and meets all four decisiveness tests (2.4)–(2.7)
+despite allowing a three-way cycle forbidden by (2.3). -/
 theorem short_insufficient :
     Reduced id (maj : Decisions (Fin 3) (Fin 3)) ∧
     ¬ Printed id (maj : Decisions (Fin 3) (Fin 3)) := by

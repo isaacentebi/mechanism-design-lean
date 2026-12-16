@@ -15,7 +15,9 @@ open IC Floyd Examples
 section
 variable {T : Type} {n : ℕ} {U : Input n} {V : Table T ℝ} {σ : T → Fin n}
 
-/-- When all gross values factor through a finite rational table of nonempty regions, truthful voluntary real schedules on the whole domain are exactly the lifts of truthful voluntary region prices. -/
+/-- If a finite table of nonempty regions gives the exact rational value for every true type and
+report, the real charges making truth maximize value minus charge with payoff at least zero are
+precisely those obtained by applying prices with the same properties to the regions. -/
 theorem voluntary_iff_regions (onto : Function.Surjective σ)
     (agree : ∀ t s, V t s = realTable U (σ t) (σ s)) (q : T → ℝ) :
     Honest V q ∧ IR V q ↔
@@ -38,7 +40,9 @@ theorem voluntary_iff_regions (onto : Function.Surjective σ)
   exact ⟨fun t s => by rw [agree,agree]; exact hp _ _,
     fun t => by rw [agree]; exact hi _⟩
 
-/-- If the values of every true-report pair agree with their nonempty regions in a finite rational table, the checker accepts exactly when truthful voluntary real prices exist on the full domain. -/
+/-- If a finite table of nonempty regions gives the exact rational value for every true type and
+report, the checker accepts it exactly when some real charges on the full domain make honesty
+maximize value minus charge and leave all types at least zero payoff. -/
 theorem payments_iff_regions (onto : Function.Surjective σ)
     (agree : ∀ t s, V t s = realTable U (σ t) (σ s)) :
     (∃ p, solve U = .payments p) ↔ ∃ q, Honest V q ∧ IR V q := by
@@ -50,7 +54,10 @@ theorem payments_iff_regions (onto : Function.Surjective σ)
   obtain ⟨p,hp,hi,_⟩ := (voluntary_iff_regions onto agree q).mp hq
   exact ⟨p,hp,hi⟩
 
-/-- If every pair of reports agrees with its nonempty regions in a finite rational table whose final Floyd diagonal is nonnegative, the highest computed charges lift to the greatest truthful voluntary real schedule on the whole domain. -/
+/-- If a finite table of nonempty regions gives the exact rational value for every true type and
+report and Floyd’s final diagonal is nonnegative, the highest computed region prices give each
+type the highest real charge compatible with honesty maximizing value minus charge and all
+truthful payoffs being nonnegative. -/
 theorem highest_regions (onto : Function.Surjective σ)
     (agree : ∀ t s, V t s = realTable U (σ t) (σ s)) (h : Regular (paths (arc U))) :
     IsGreatest {q : T → ℝ | Honest V q ∧ IR V q} (fun t => (highest U (σ t) : ℝ)) := by
@@ -62,7 +69,9 @@ theorem highest_regions (onto : Function.Surjective σ)
 
 end
 
-/-- In Example 9 with the efficient allocation on the whole unit interval and a zero outside option, the greatest truthful voluntary real charges are 1 below one half and 1/2 from one half onward. -/
+/-- For private types in [0,1] with a worth 1 below 1/2 and zero otherwise, b worth 1/2 and the
+better outcome assigned, the highest real charges making honesty maximize value minus charge and
+keeping truthful payoff nonnegative are 1 below 1/2 and 1/2 from that point onward (Example 9). -/
 theorem example9_interval :
     IsGreatest {q : Jump.Bid → ℝ | Honest (table Jump.value Jump.allocation) q ∧
       IR (table Jump.value Jump.allocation) q}

@@ -29,8 +29,8 @@ theorem Demand.strict (h : Demand p x B u) (hn : Nonsatiated u)
   obtain ⟨w, hw, hw', imp⟩ := hn z hz _ nb
   exact imp.trans_le (h.best i w hw' (le_of_lt hw))
 
-/-- A locally nonsatiated consumer optimizing over all nonnegative bundles
-must spend the entire budget in every observation. -/
+/-- If purchases of finitely many divisible goods maximize one locally nonsatiated utility
+over all affordable nonnegative bundles, every purchase spends its full budget. -/
 theorem Demand.exhaust (h : Demand p x B u) (hn : Nonsatiated u) (i : I) :
     spend (p i) (x i) = B i := by
   apply (h.feasible i).2.eq_or_lt.resolve_right
@@ -58,9 +58,10 @@ theorem Demand.garp (h : Demand p x B u) (hn : Nonsatiated u) :
 
 variable [Fintype I] [Nonempty I]
 
-/-- With finite observations and goods, nonnegative bundles and prices, concave
-locally nonsatiated utility rationalizes all choices exactly when GARP holds,
-each budget is exhausted and each price vector has a positive component. -/
+/-- For a finite nonempty sample of nonnegative prices and quantities of finitely many
+divisible goods, one locally nonsatiated concave utility explains demand at the given budgets
+exactly when every budget is spent, each observation has a positive price and no cycle of
+switches at the successive starting prices lowers some costs without raising any. -/
 theorem demand_iff (hp : ∀ i, 0 ≤ p i) (hx : ∀ i, 0 ≤ x i) :
     Rational p x B ↔ GARP (costGap p x) ∧ (∀ i, spend (p i) (x i) = B i) ∧
       (∀ i, 0 < ∑ k, p i k) := by
@@ -79,9 +80,10 @@ theorem demand_iff (hp : ∀ i, 0 ≤ p i) (hx : ∀ i, 0 ≤ x i) :
     exact add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos (hs i).le
       (sub_nonpos.mpr affordable))
 
-/-- For nonnegative finite purchase data with at least one observation and a
-positive price somewhere in every row, a common budget and locally nonsatiated
-concave utility exist exactly when GARP holds and all expenditures coincide. -/
+/-- For a finite nonempty sample of nonnegative prices and quantities of finitely many
+divisible goods with a positive price at each observation, a common budget and one locally
+nonsatiated concave utility explain demand exactly when all bills are equal and no cycle of
+switches at the successive starting prices lowers some costs without raising any. -/
 theorem common_budget_iff (hp : ∀ i, 0 ≤ p i) (hx : ∀ i, 0 ≤ x i)
     (pos : ∀ i, 0 < ∑ k, p i k) :
     (∃ b : ℝ, Rational p x (fun _ => b)) ↔

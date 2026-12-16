@@ -31,7 +31,8 @@ def K (c : I → Cell) := {i | c i = C ∨ c i = V ∨ c i = W}
 def Allowed (b : R → Ranking X) (x y z : X) (c : I → Cell) :=
   ∀ t, t ∈ Set.range c → ∃ p, fits (b p) x y z t
 
-/-- Each strict ranking of three distinct alternatives fits one of the six cells. -/
+/-- Any strict ranking of three distinct alternatives fits one of the six possible orders in
+Figure 2.1. -/
 theorem one (r : Ranking X) (e : x ≠ y) (f : y ≠ z) (g : x ≠ z) :
     ∃ c : Cell, fits r x y z c := by
   rcases r.total e with a | a
@@ -46,8 +47,8 @@ theorem one (r : Ranking X) (e : x ≠ y) (f : y ≠ z) (g : x ≠ z) :
     exact ⟨W, b, c⟩
   exact ⟨C, b, a⟩
 
-/-- If every strict ballot fits its label, the three cyclic support sets are the displayed unions
-of cells. -/
+/-- If each voter’s strict ballot matches its label in Figure 2.1, the groups supporting x
+over y, y over z and z over x are respectively A ∪ U ∪ V, B ∪ U ∪ W and C ∪ V ∪ W. -/
 theorem signs {c : I → Cell} (P : I → Ranking X) (h : ∀ i, fits (P i) x y z (c i)) :
     votes id P x y = H c ∧ votes id P y z = J c ∧ votes id P z x = K c := by
   have all (i : I) :
@@ -61,8 +62,10 @@ theorem signs {c : I → Cell} (P : I → Ranking X) (h : ∀ i, fits (P i) x y 
   exact ⟨Set.ext (fun i => (all i).1), Set.ext (fun i => (all i).2.1),
     Set.ext (fun i => (all i).2.2)⟩
 
-/-- For distinct alternatives on any joint domain of strict rankings, testing each profile is
-equivalent to testing (2.8) on partitions realized by a single admissible profile. -/
+/-- For three distinct alternatives and nonnegative integer scores by pair and exact
+supporters, the three cyclic scores sum to at most two on every allowed strict voter profile
+exactly when they do on every partition into six orders realized by one allowed profile (2.8).
+-/
 theorem joint_iff (b : R → I → Ranking X) (d : Decisions I X)
     (e : x ≠ y) (f : y ≠ z) (g : x ≠ z) :
     (∀ P, d x y (votes id (b P) x y) + d y z (votes id (b P) y z) +
@@ -79,8 +82,10 @@ theorem joint_iff (b : R → I → Ranking X) (d : Decisions I X)
   rw [u, v, w]
   exact h c ⟨P, hc⟩
 
-/-- For three distinct alternatives and independent choices of ballots from a common strict
-domain, testing each profile is equivalent to testing (2.3) on every partition allowed by [*]. -/
+/-- For three distinct alternatives and nonnegative integer scores by pair and exact
+supporters, the three cyclic scores sum to at most two on every combination of strict ballots
+from a common set exactly when they do on every partition into six orders with an allowed
+ballot for each occupied group (2.3). -/
 theorem common_iff (b : R → Ranking X) (d : Decisions I X)
     (e : x ≠ y) (f : y ≠ z) (g : x ≠ z) :
     (∀ P, d x y (votes b P x y) + d y z (votes b P y z) +
@@ -97,9 +102,11 @@ theorem common_iff (b : R → Ranking X) (d : Decisions I X)
   rintro _ ⟨i, rfl⟩
   exact ⟨P i, hp i⟩
 
-/-- On any joint domain of strict rankings, a strict welfare rule is unanimous and pairwise
-independent exactly when represented by a table satisfying (2.1) and (2.2) on attainable votes and
-(2.8) on jointly attainable partitions. -/
+/-- On any set of strict voter profiles, a strict social ranking respects unanimity and uses
+only each pair’s votes exactly when a table of nonnegative integers by pair and exact
+supporters represents it, respects unanimity, picks one side per attainable split and rules
+out cycles of three for each partition into six orders realized by one profile (2.1.5 and
+2.8). -/
 theorem joint_program_iff (b : R → I → Ranking X) (F : R → Ranking X) :
     Domain.Arrovian b F ↔ ∃ d : Decisions I X,
       (∀ P x y, x ≠ y → (∀ i, (b P i).pref x y) → d x y Set.univ = 1) ∧

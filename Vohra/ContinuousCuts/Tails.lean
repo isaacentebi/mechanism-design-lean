@@ -61,9 +61,10 @@ theorem maximal_tail (mono : MonotoneOn A (Icc a b)) {S : Set ℝ} (hS : Measura
     mass, sub_le_sub_iff_right] at cmp
   exact cmp
 
-/-- For finitely many i.i.d. bids with a density on a compact interval and a common
-nondecreasing interim allocation there, the common-set Border inequalities hold
-exactly when the upper-tail bound holds at every cutoff in the interval. -/
+/-- For finitely many independent bids from one density on a compact interval with common
+nondecreasing interim winning chances for one item, total promises on each common measurable set
+never exceed the probability of at least one bid in it exactly when the same bound holds above
+every cutoff in the interval. -/
 theorem tails_iff (n : ℕ) (mono : MonotoneOn A (Icc a b)) :
     Inequalities F n A ↔ ∀ s ∈ Icc a b,
       (n : ℝ) * (∫ t in s..b, F.pdf t * A t) ≤ 1 - F.cdf s ^ n := by

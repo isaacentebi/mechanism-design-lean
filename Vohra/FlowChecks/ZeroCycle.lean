@@ -41,7 +41,9 @@ private theorem lower_bound (x : Flow Vertex) (hx : x ∈ unitPoly (arcs Vertex)
 private theorem amounts (c : ℝ) : shipment c s u = c ∧ shipment c u s = c := by
   simp [shipment, direct, cycle, forget, pulse]
 
-/-- With a cost-one arc from s to t and free arcs both ways between s and u, every positive real circulation added to the direct unit shipment gives a cheapest nonnegative uncapacitated flow that is not extreme. -/
+/-- With only arcs s→t, s→u and u→s costing 1, 0 and 0 respectively and no capacity limits,
+one unit on s→t plus any positive real circulation around s→u→s minimizes cost at 1 among
+nonnegative real unit flows from s to t yet fails to be extreme. -/
 theorem optimal_with_cycle (c : ℝ) (hc : 0 < c) :
     cost w cycle = 0 ∧ shipment c ∈ unitPoly (arcs Vertex) s t ∧
     shipment c s u = c ∧ shipment c u s = c ∧ expense w (shipment c) = 1 ∧
@@ -65,7 +67,9 @@ theorem optimal_with_cycle (c : ℝ) (hc : 0 < c) :
   have h := he.2 (hf 0 le_rfl) (hf (2 * c) (by linarith)) hmid
   exact hc.ne ((amounts 0).1.symm.trans ((congrFun (congrFun h s) u).trans (amounts c).1))
 
-/-- With a cost-one arc from s to t and free arcs both ways between s and u, the walk s → u → s → t is shortest but its incidence vector is not an extreme nonnegative uncapacitated unit flow. -/
+/-- With only arcs s→t, s→u and u→s costing 1, 0 and 0 respectively and no capacity limits,
+s→u→s→t repeats a vertex and is shortest at cost 1, yet sending one unit along it fails to
+be extreme among nonnegative real unit flows from s to t. -/
 theorem nonsimple_walk :
     ¬ detour.vertices.Nodup ∧ cost w detour = 1 ∧
     (∀ p : Path s t, cost w detour ≤ cost w p) ∧

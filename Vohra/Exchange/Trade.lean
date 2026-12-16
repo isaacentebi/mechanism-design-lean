@@ -24,7 +24,10 @@ def Printed (x y : Sheet S B) : Prop :=
 def Possible (x y : Sheet S B) : Prop :=
   ∀ s b, 0 ≤ y s b ∧ y s b ≤ x s b ∧ x s b ≤ 1
 
-/-- With one initial owner, a single buyer and possible disposal, the two probabilities are physically possible exactly when they arise by randomizing over keeping, trading and discarding the object. -/
+/-- When one seller owns one object and faces one buyer, lotteries over keeping, trading and
+discarding the object can realize two probabilities at each pair of reports exactly when the
+buyer’s chance of receiving it lies between zero and the seller’s chance of giving it up, which
+cannot exceed one. -/
 theorem possible_iff {x y : Sheet S B} :
     Possible x y ↔ ∃ keep trade discard : Sheet S B, ∀ s b,
       0 ≤ keep s b ∧ 0 ≤ trade s b ∧ 0 ≤ discard s b ∧
@@ -48,7 +51,10 @@ theorem Possible.bounds {x y : Sheet S B} (h : Possible x y) :
   ⟨fun s b => ⟨(h s b).1.trans (h s b).2.1, (h s b).2.2⟩,
    fun s b => ⟨(h s b).1, (h s b).2.1.trans (h s b).2.2⟩⟩
 
-/-- With one seller and one buyer and no disposal, a physical lottery is exactly a single trade probability used for both giving up and receiving the good. -/
+/-- When one seller owns one object and faces one buyer, lotteries over keeping and trading
+without disposal can realize two probabilities at each pair of reports exactly when the seller’s
+chance of giving it up and the buyer’s chance of receiving it are equal and lie between zero and
+one. -/
 theorem trade_iff {x y : Sheet S B} :
     (∃ keep trade : Sheet S B, ∀ s b,
       0 ≤ keep s b ∧ 0 ≤ trade s b ∧ keep s b + trade s b = 1 ∧

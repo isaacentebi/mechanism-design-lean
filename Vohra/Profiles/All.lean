@@ -25,10 +25,10 @@ def Report.passes (R : Report m n k) : Bool :=
 
 variable (M : Market m n k) (p : Charges m n)
 
-/-- With finite rational private values and charges, quasilinear utility
-and a zero outside option, all three checks pass exactly when honesty is
-weakly dominant, truthful participation is voluntary at every profile
-and total value is maximized over the declared outcomes at every profile. -/
+/-- For a finite table listing every combination of a shared report set and all feasible
+outcomes, with rational private values and charges, payoff equal to value minus charge and a
+zero outside option, all three checks pass exactly when honesty is weakly dominant, truthful
+participation is voluntary and total value excluding transfers is maximized at every profile. -/
 theorem grade_correct :
     (grade M p).passes = true ↔ IC.DSIC M.realValue M.give (realCharges p) ∧
       Participates M (realCharges p) ∧ Efficiency.Efficient M.realValue M.give := by
@@ -39,19 +39,20 @@ test, even with negative values, because the pivot schedule is truthful. -/
 theorem efficient_prices (h : inefficient M = none) : obstruction M = none :=
   obstruction_none_of_dsic (pivot_truthful M h)
 
-/-- On a finite rational private-value table a rule passes all three
-checks at its highest truthful voluntary charges exactly when it already
-maximizes total value, with signed transfers and a zero outside option. -/
+/-- For a finite table listing all combinations of a shared report set and all feasible
+outcomes, with rational private values, payoff equal to value minus charge and a zero outside
+option, the computed charges allowing subsidies pass all three checks exactly when the submitted
+rule already maximizes total value at every profile. -/
 theorem highest_passes_iff :
     (grade M (highest M)).passes = true ↔ Efficiency.Efficient M.realValue M.give := by
   rw [grade_correct]
   exact ⟨fun h => h.2.2, fun he => ⟨highest_dsic (efficient_prices M
     ((inefficient_iff M).mpr he)), highest_participates M, he⟩⟩
 
-/-- With finite rational private values and quasilinear utility, some
-unrestricted real schedule makes truth dominant and voluntary at every
-profile with efficient outcomes exactly when the computed highest
-charges pass all three checks for that fixed rule. -/
+/-- For a finite table listing all combinations of a shared report set and all feasible
+outcomes, with rational private values, payoff equal to value minus charge and a zero outside
+option, the computed charges pass all three checks exactly when some real charges or subsidies
+make the same allocation truthful, voluntary and efficient. -/
 theorem repair_iff :
     (∃ q, IC.DSIC M.realValue M.give q ∧ Participates M q ∧
       Efficiency.Efficient M.realValue M.give) ↔ (grade M (highest M)).passes = true := by
@@ -60,9 +61,11 @@ theorem repair_iff :
     exact (highest_passes_iff M).mpr he
   exact fun h => ⟨_,(grade_correct M _).mp h⟩
 
-/-- For any finite rational private values, retaining efficient choices,
-correcting the others and using the highest truthful voluntary charges
-passes the three checks at a zero outside option, allowing subsidies. -/
+/-- For a finite table listing all combinations of a shared report set and all feasible
+outcomes, with rational private values and payoff equal to value minus charge, the checker
+secures efficiency, weakly dominant truth and voluntary participation at zero by replacing only
+inefficient choices with welfare maximizers and applying the highest truthful voluntary charges,
+allowing subsidies. -/
 theorem repaired_passes :
     let E := efficientMarket M
     (grade E (highest E)).passes = true := by

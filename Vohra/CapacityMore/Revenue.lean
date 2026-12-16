@@ -23,7 +23,13 @@ theorem weighted_eq (hx : Feasible a b C Q x) (i : I) :
   simp only [update_self, integral_const_mul] at he
   exact he
 
-/-- For independent continuous value-capacity pairs with positive conditional densities almost everywhere, feasible measurable quantities and integrable charges, every Bayesian truthful auction earns expected conditional virtual surplus minus the sum of expected bottom rents. -/
+/-- For finitely many independent bidders with arbitrary capacity laws on [0, C], jointly
+measurable conditional densities of private unit value positive almost everywhere on a common
+compact interval for almost every capacity, risk-neutral quasilinear payoffs up to capacity and no
+overstating capacity, any auction that is Bayesian truthful for every type with measurable
+nonnegative divisible deliveries within supply and reported capacity and payments integrable
+overall and at each fixed report earns expected conditional virtual surplus minus the sum of each
+bidder’s lowest-value utility averaged over capacities. -/
 theorem revenue_identity (hf : ∀ i, (F i).Positive)
     (hx : Feasible a b C Q x) (hp : IntegrablePayments F p) (h : BIC F x p) :
     expected F p = surplus F x -
@@ -38,7 +44,13 @@ theorem revenue_identity (hf : ∀ i, (F i).Positive)
   rw [ep,eq]
   exact (F i).revenue_eq (hf i) (h i) ip iq
 
-/-- Under the same independent laws, interim participation at zero bounds revenue by conditional virtual surplus, without any restriction on competitors' capacity monotonicity. -/
+/-- For finitely many independent bidders with arbitrary capacity laws on [0, C], jointly
+measurable conditional densities of private unit value positive almost everywhere on a common
+compact interval for almost every capacity, risk-neutral quasilinear payoffs up to capacity and no
+overstating capacity, Bayesian truthfulness and interim participation at zero for every type bound
+expected revenue by expected conditional virtual surplus for measurable nonnegative divisible
+deliveries within supply and reported capacity and payments integrable overall and at every fixed
+report. -/
 theorem revenue_bound (hf : ∀ i, (F i).Positive)
     (hx : Feasible a b C Q x) (hp : IntegrablePayments F p) (h : BIC F x p)
     (hi : InterimIR F x p) : expected F p ≤ surplus F x := by

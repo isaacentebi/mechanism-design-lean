@@ -17,8 +17,9 @@ def Decomposes (S : Set E) (v : E → A → ℝ) (g : E → A) :=
   ∀ s ∈ S, ∀ t ∈ S, ∀ m ∈ segment ℝ s t,
     arc (table v g) s m + arc (table v g) m t ≤ arc (table v g) s t
 
-/-- Pairwise monotonicity of an allocation with affine private values on a
-convex type domain forces decomposition monotonicity. -/
+/-- For private values affine on a convex set of types in a real vector space, if no two types
+gain in total by swapping outcomes, splitting a report-to-truth step at any point on its segment
+never increases the total gross loss. -/
 theorem Pairwise.decomposes (h : Pairwise S v g) (hS : Convex ℝ S) (hv : AffineValues S v) :
     Decomposes S v g := by
   intro s hs t ht m hm

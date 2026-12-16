@@ -111,6 +111,10 @@ theorem priority_choice (m : A → I → B) (e : B) (v : I → B → ℝ) (i : I
   obtain ⟨K, hK, miss⟩ := all
   exact ⟨K, hK, fun hi => (miss hi).elim⟩
 
+/-- In a finite bundle market allowing any buyer’s bundle to be discarded, with at least one
+assignment, nonnegative integer values and personalized prices, the empty bundle free and worth
+zero and undemanded bundles free, a buyer in every minimally undersupplied group has best net
+payoff above their welfare contribution whenever such a group exists. -/
 theorem priority_protects (env : Market m e v) (i : I) :
     Protected m e v (priority m e v i) i := by
   intro p K hp h rule hi
@@ -173,16 +177,20 @@ theorem Protected.payoff (env : Market m e v) (guard : Protected m e v rule i)
   exact (show v i (m a i) - p i (m a i) = _ from done.2.2 i).trans
     (le_antisymm (optimal_upper env.values.nonneg (done.optimal env).2 i) (guard.lower env path))
 
-/-- Theorem 5.4.4. With normalized nonnegative integer values and free
-disposal, avoiding bidder i whenever possible gives i their marginal product. -/
+/-- (Theorem 5.4.4) In a finite bundle market with at least one assignment, freedom to discard
+any buyer’s bundle and nonnegative integer values (zero for nothing), unit raises from zero on
+every demanded bundle of a minimally undersupplied group chosen to exclude a designated buyer
+whenever possible give that buyer a payoff at clearing equal to the welfare lost by removing
+them. -/
 theorem priority_payoff (env : Market m e v)
     (done : Finished m e v (priority m e v i) p a) :
     v i (m a i) - p i (m a i) = marginal m v i :=
   (priority_protects env i).payoff env done
 
-/-- With normalized nonnegative integer values and free disposal, if
-each bidder's last contribution is smallest then every allowed sequence
-of minimal shortages ends in the actual Clarke pivot charges. -/
+/-- In a finite bundle market with at least one assignment, freedom to discard any buyer’s
+bundle and nonnegative integer values (zero for nothing), if each buyer adds least to welfare
+when joining last, every run clearing after unit raises from zero on every demanded bundle of a
+minimally undersupplied group charges each buyer the welfare their presence costs the others. -/
 theorem vickrey (env : Market m e v) (low : ∀ i, LastContribution m v i)
     (done : Finished m e v rule p a) (i : I) :
     p i (m a i) = value m v (univ.erase i) - ∑ j ∈ univ.erase i, v j (m a j) := by

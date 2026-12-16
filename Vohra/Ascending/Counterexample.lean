@@ -92,9 +92,11 @@ theorem same_others (j : Buyer) (h : j ≠ 3) : lie j = truth j := by
 
 theorem desired : wants 3 (held split 3) := by decide
 
-/-- Counterexample to 5.4.5. With four normalized monotone unit bidders,
-two goods and (5.4), legal choices from zero charge bidder 3 one although
-their Vickrey payment is zero. -/
+/-- (Counterexample to Theorem 5.4.5) When buyer 0 needs both goods, buyers 1 and 2 need the
+second and buyer 3 needs the first, with success worth one and failure zero, each group’s
+removal costs at least its members’ separate welfare losses combined, yet unit raises from zero
+on all demanded bundles for buyers 0 and 3 then 1 and 2 can give buyer 3 the first good for one
+instead of the VCG charge of zero. -/
 theorem asc_insufficient :
     Market held ∅ truth ∧ (∀ i, Monotone (truth i)) ∧ ASC held truth ∧
     Finished held ∅ truth (select truth) truth split ∧
@@ -104,10 +106,10 @@ theorem asc_insufficient :
   · rw [true_marginal]
     simp [truth, offers, desired]
 
-/-- Counterexample to 5.4.6. Under identical coalition priorities and
-a tie rule favoring the same clearing split, bidder 3 can win the first
-object free by bidding consistently with value zero, despite (5.4) at
-both normalized monotone integer profiles. -/
+/-- (Counterexample to Lemma 5.4.6) When buyer 0 needs both goods, buyers 1 and 2 need the
+second and buyer 3 needs the first, with success worth one and failure zero, two unit rounds
+from zero with fixed group priorities and final split let buyer 3 bid zero, keep the first good
+and raise payoff from zero to one despite the group removal inequality (5.4) at both profiles. -/
 theorem profitable_lie :
     Market held ∅ truth ∧ Market held ∅ lie ∧
     (∀ i, Monotone (truth i) ∧ Monotone (lie i)) ∧ ASC held truth ∧ ASC held lie ∧
@@ -122,8 +124,10 @@ theorem profitable_lie :
     simp [lie, offers, absent]
   · simp [truth, lie, offers, absent, desired]
 
-/-- The same truthful market has another legal outcome giving buyers
-strictly more total surplus, so the first run does not maximize it. -/
+/-- When buyer 0 needs both goods, buyers 1 and 2 need the second and buyer 3 needs the first,
+with success worth one and failure zero, raising all demanded prices of different minimally
+undersupplied groups by one from zero can give truthful buyers more total value minus charges
+than raising first for buyers 0 and 3 and then for 1 and 2. -/
 theorem higher_surplus :
     ∃ p a, Finished held ∅ truth unrestricted p a ∧
       (∑ i, (truth i (held split i) - truth i (held split i))) <

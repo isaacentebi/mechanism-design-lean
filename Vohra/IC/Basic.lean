@@ -46,13 +46,17 @@ theorem honest_iff : Honest U p ↔ Potential (arc U) p := by
     unfold arc at this
     linarith
 
-/-- 4.2.1, one agent with all other reports fixed. For any set of types and real private values, unrestricted charges make value minus payment weakly highest at the truth exactly when every finite report-to-truth cycle has nonnegative cost. -/
+/-- For one agent with any private types and other reports fixed, some real charges make honesty
+maximize value minus charge exactly when the gross losses from lying sum to at least zero around
+every finite cycle of types (4.2.1). -/
 theorem rochet (U : Table T ℝ) : Implementable U ↔ NoNegative (arc U) := by
   unfold Implementable
   simp_rw [honest_iff]
   exact feasible_iff (connected_complete T)
 
-/-- §4.4. For arbitrary types, private real values and utility equal to value less the charge, some unrestricted charges make honesty optimal exactly when the allocation is cyclically monotone. -/
+/-- For one agent with any private types and other reports fixed, real charges can make honesty
+maximize value minus charge exactly when passing each outcome to the preceding type in any finite
+cycle never increases total value (§4.4). -/
 theorem cyclic_iff (U : Table T ℝ) : Implementable U ↔ CyclicallyMonotone U := by
   rw [CyclicallyMonotone, ← feasible_iff (connected_complete T)]
   constructor
@@ -89,7 +93,8 @@ theorem profitable {i : T} {r : Route i i} (hn : cost (arc U) r < 0) (p : T → 
 theorem Honest.two_cycle (h : Honest U p) (s t : T) :
     U t s + U s t ≤ U s s + U t t := by linarith [h s t, h t s]
 
-/-- 4.2.3. If value depends only on the private type and outcome and honesty maximizes value minus the charge, two reports giving the same outcome must pay the same charge. -/
+/-- With other reports fixed and private values determined by type and outcome, if honesty
+maximizes value minus charge then reports giving the same outcome pay the same price (4.2.3). -/
 theorem taxation {v : T → A → ℝ} {g : T → A} (h : Honest (table v g) p)
     {s t : T} (he : g s = g t) : p s = p t := by
   have a := h s t
@@ -97,7 +102,9 @@ theorem taxation {v : T → A → ℝ} {g : T → A} (h : Honest (table v g) p)
   simp only [table, he] at a b
   linarith
 
-/-- With private real values and unrestricted transfers, an honest payment schedule on a nonempty finite type space can be shifted by a common amount so every type weakly prefers participation to zero. -/
+/-- On a nonempty finite set of private types, if honesty maximizes value minus charge, shifting
+all charges by one common amount can preserve honesty and bring the lowest truthful payoff to
+zero. -/
 theorem normalize_IR [Fintype T] [Nonempty T] (h : Honest U p) :
     ∃ c : ℝ, Honest U (fun t => p t + c) ∧ IR U (fun t => p t + c) ∧
       ∃ s, U s s - (p s + c) = 0 := by
@@ -116,7 +123,10 @@ def slice (v : I → T → A → ℝ) (g : (I → T) → A) (i : I) (r : I → T
 def DSIC (v : I → T → A → ℝ) (g : (I → T) → A) (P : I → (I → T) → ℝ) : Prop :=
   ∀ i r, Honest (slice v g i r) (fun s => P i (Function.update r i s))
 
-/-- 4.2.1. For a direct mechanism with any agents, a common nonempty type space, private real values and quasilinear utility, unrestricted profile-dependent charges implement the allocation in dominant strategies exactly when no agent at any fixed reports of the others has a negative finite type cycle. -/
+/-- For any number of agents sharing a nonempty type space and earning private value minus charge,
+real charges based on all reports can make honesty dominant exactly when each agent’s gross losses
+from lying sum to at least zero around every finite cycle of own types with others’ reports fixed
+(4.2.1). -/
 theorem dominant_iff [Nonempty T] (v : I → T → A → ℝ) (g : (I → T) → A) :
     (∃ P, DSIC v g P) ↔ ∀ i r, NoNegative (arc (slice v g i r)) := by
   constructor

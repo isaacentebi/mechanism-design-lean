@@ -52,8 +52,8 @@ theorem read_entry (he : Function.Injective e) (z : Fin n → ℝ) (a : Fin n) :
     table e z (e a).1 (e a).2 = z a := by
   simp [table_apply,he.eq_iff]
 
-/-- For a list of distinct ordered arcs the arc vector determines the entire flow table
-uniquely, with zero flow on every missing arc. -/
+/-- For a finite list of distinct ordered pairs, reading the listed entries and rebuilding
+the table recovers any real flow table with zero flow on all unlisted pairs. -/
 theorem table_entries (he : Function.Injective e) (hx : OnArcs e x) :
     table e (entries e x) = x := by
   funext i j
@@ -86,8 +86,9 @@ private theorem balance_sum (f : Fin n → Flow V) (s : Finset (Fin n)) :
   | empty => simp
   | @insert a s h ih => rw [sum_insert h,sum_insert h,balance_add,ih]
 
-/-- In a finite network the product of the node-arc matrix and any real arc vector is
-exactly net inflow at every node. -/
+/-- In a finite directed network, multiplying the vertex–arc incidence matrix by any real
+vector of arc flows gives inflow minus outflow at every vertex, with repeated columns
+counted separately. -/
 theorem balance_table (e : Fin n → V × V) (z : Fin n → ℝ) :
     balance (table e z) = (matrix e).mulVec z := by
   unfold table
@@ -102,8 +103,9 @@ private theorem expense_sum (w : Flow V) (f : Fin n → Flow V) (s : Finset (Fin
   | empty => simp [expense]
   | @insert a s h ih => rw [sum_insert h,sum_insert h,expense_add,ih]
 
-/-- The dot product of the arc costs and real arc quantities is the expense of the
-corresponding flow table, including arcs with zero flow. -/
+/-- For any finite list of directed arcs on a finite vertex set and one real cost per
+ordered pair, the sum of each arc’s real flow times its cost equals the cost of the flow
+table obtained by adding quantities with the same endpoints. -/
 theorem expense_table (w : Flow V) (e : Fin n → V × V) (z : Fin n → ℝ) :
     expense w (table e z) = dotProduct (entries e w) z := by
   unfold table

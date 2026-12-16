@@ -15,7 +15,9 @@ noncomputable section
 variable {T A S Q : Type} [Fintype S] [LinearOrder T]
 variable {μ : S → ℝ} {v : T → Q → ℝ} {θ : T → ℝ}
 
-/-- For any finite common state law and strictly increasing type coefficients, values of the form θ(t)g(q) + b(q) + c(t) give an index equal to the expected transformed quantity. -/
+/-- For ordered private types with value θ(t)g(q) + b(q) + c(t) and strictly increasing θ, averaging
+any report lotteries with common finite state weights gives strict increasing differences in type
+and the weighted mean of g(q) after removing a report term common to all types. -/
 theorem indexed_transform (μ : S → ℝ) (hθ : StrictMono θ) (g b : Q → ℝ) (c : T → ℝ)
     (x : T → S → Q) :
     Indexed (interim μ (gross (fun t q => θ t * g q + b q + c t) x)) (mean μ g x) := by
@@ -28,7 +30,9 @@ theorem indexed_transform (μ : S → ℝ) (hθ : StrictMono θ) (g b : Q → �
     intro s _
     ring
 
-/-- With ordered private types, a common finite state law, strictly increasing coefficients and value θ(t)g(q) less the payment, Bayesian implementation is equivalent to monotonicity of the mean of g(q). -/
+/-- When ordered private types maximize expected θ(t)g(q) minus payment, θ is strictly increasing
+and all types share the same finite state probabilities, unrestricted contingent charges can make
+honesty optimal exactly when the mean of g(q) never falls with type. -/
 theorem transformed_iff (nn : ∀ s, 0 ≤ μ s) (one : ∑ s, μ s = 1)
     (hθ : StrictMono θ) (g : Q → ℝ) (x : T → S → Q) :
     (∃ P, Bayesian μ (gross (fun t q => θ t * g q) x) P) ↔ Monotone (mean μ g x) := by
@@ -79,7 +83,11 @@ theorem Coupled.increasing (h : Coupled μ L) (nn : ∀ s, 0 ≤ μ s)
   simp only [mean, mul_sub, sum_sub_distrib] at k ⊢
   linarith
 
-/-- With ordered types, strict increasing differences in quantity and a strictly ordered coupling under a common finite law, Bayesian implementation is equivalent to a nondecreasing mean of any strictly increasing quantity statistic. -/
+/-- If ordered private types maximize expected value minus payment, higher types value every
+quantity increase strictly more and higher lottery labels never lower quantity on the common finite
+distribution’s support and raise it with positive probability, then for any strictly increasing g,
+unrestricted contingent charges can make honesty optimal exactly when the mean of g(q) never falls
+with type. -/
 theorem Coupled.bayesian_iff (h : Coupled μ L) (nn : ∀ s, 0 ≤ μ s)
     (one : ∑ s, μ s = 1) (hv : IncreasingDifferences v) (a : T → A)
     {g : Q → ℝ} (hg : StrictMono g) :

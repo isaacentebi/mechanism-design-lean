@@ -68,7 +68,10 @@ theorem independent_regular {g : Fin (r + 1) → ℝ} {a : Fin (k + 1) → ℝ}
   simp only [tailMass, column, ← sum_mul, mul_div_mul_right _ _ (ha _).ne']
   exact h hst.1
 
-/-- For any quantities and positive joint weights, normalized expected charges equal the sum of quantity times the corrected conditional virtual value times the joint weight. -/
+/-- On finite grids of integer unit values and capacities starting at 1 with positive joint
+weights, any quantity table gives the same weighted total for discrete envelope charges as for
+quantities times conditional virtual values, which count only higher values at the same capacity
+in the upper tail. -/
 theorem revenue_identity (hf : ∀ t, 0 < f t) (A : Menu r k) :
     ∑ t, f t * tariff A t = ∑ t, f t * score f t * A t := by
   rw [Fintype.sum_prod_type_right, Fintype.sum_prod_type_right]
@@ -77,14 +80,22 @@ theorem revenue_identity (hf : ∀ t, 0 < f t) (A : Menu r k) :
   simp only [score_eq]
   exact virtual_identity (f := column f j) (fun i => hf (i,j)) level (column A j)
 
-/-- 6.5.12. For positive joint weights and quantities bounded by capacity, adjacent horizontal downward comparisons and participation at the lowest value in every column bound revenue by conditional virtual surplus, without any monotonicity assumption. -/
+/-- On finite grids of private integer unit values and capacities starting at 1 with positive
+joint weights, risk-neutral quasilinear payoffs up to true capacity and interim quantities at most
+reported capacity, deterring one-step value understatements and giving value 1 at least zero
+payoff at each capacity bounds weighted revenue by conditional virtual surplus even when
+quantities fall (6.5.12). -/
 theorem revenue_bound (hf : ∀ t, 0 < f t) (ha : Bounded A)
     (hd : HDown A P) (h0 : ∀ j, P (0,j) ≤ A (0,j)) :
     ∑ t, f t * P t ≤ ∑ t, f t * score f t * A t := by
   rw [← revenue_identity hf]
   exact sum_le_sum fun t _ => mul_le_mul_of_nonneg_left (tariff_upper ha hd h0 t) (hf t).le
 
-/-- In the relaxation (6.63), with quantities between zero and capacity, positive joint weights and outside option zero, the normalized charges attain the virtual surplus bound for every fixed allocation. -/
+/-- On finite grids of private integer unit values and capacities starting at 1 with positive
+joint weights and risk-neutral quasilinear payoffs up to true capacity, for any fixed nonnegative
+interim quantities within reported capacity, the largest weighted payment under only one-step
+downward value checks and participation at zero equals virtual surplus computed using only higher
+values at the same capacity in each upper tail (6.63). -/
 theorem relaxed_optimum (hf : ∀ t, 0 < f t) (ha : Bounded A) (hn : ∀ t, 0 ≤ A t) :
     IsGreatest {z : ℝ | ∃ P, HDown A P ∧ Voluntary A P ∧ z = ∑ t, f t * P t}
       (∑ t, f t * score f t * A t) := by
@@ -93,7 +104,11 @@ theorem relaxed_optimum (hf : ∀ t, 0 < f t) (ha : Bounded A) (hn : ∀ t, 0 �
   rintro _ ⟨P,hd,hp,rfl⟩
   exact revenue_bound hf ha hd (first_participation ha hp)
 
-/-- For positive joint weights and monotone quantities bounded above by capacity, the normalized charges are the unique optimum under the two downward constraint families and the bottom participation constraint. -/
+/-- On finite grids of private integer unit values and capacities starting at 1 with positive
+joint weights, risk-neutral quasilinear payoffs up to true capacity and interim quantities within
+reported capacity that never fall in either coordinate, maximizing weighted revenue subject only
+to one-step downward checks on both coordinates and participation at zero for type (1, 1) uniquely
+fixes every charge at its discrete envelope price (6.5.10). -/
 theorem unique_maximizer (hf : ∀ t, 0 < f t) (ha : Bounded A)
     (hm : Monotone A) (hh : HDown A P) (hv : VDown A P) (h0 : P (0,0) ≤ A (0,0))
     (opt : ∀ p, HDown A p → VDown A p → p (0,0) ≤ A (0,0) →

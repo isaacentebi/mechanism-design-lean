@@ -11,9 +11,11 @@ noncomputable section
 variable {I T : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype T] [LinearOrder T]
     {F : Prior I T} {f a v : T → ℝ}
 
-/-- In a finite i.i.d. full-support auction with strictly increasing values, every feasible monotone
-interim vector has a dominant, ex-post voluntary implementation earning the bidder count times its
-per-bidder virtual payoff. -/
+/-- For n ≥ 1 bidders with independent draws from one finite ordered distribution with positive
+probabilities and common strictly increasing private values, every feasible nondecreasing common
+vector of interim chances for one object admits an anonymous allocation with charges making honesty
+and participation at zero optimal for expected value minus payment at every profile and earning n
+times the per-bidder virtual surplus. -/
 theorem implement_payoff (law : Common F f) (hv : StrictMono v)
     (h : a ∈ region (Fintype.card I) f) :
     ∃ x p, Feasible x ∧ Anonymous x ∧ F.interim x = (fun _ => a) ∧
@@ -26,9 +28,12 @@ theorem implement_payoff (law : Common F f) (hv : StrictMono v)
   rw [revenue_identity, Prior.weighted_eq, eq]
   simp [scores, same, payoff]
 
-/-- With nonempty finite i.i.d. full-support bidders, strictly increasing values and quasilinear
-payoffs, a Bayesian truthful auction with interim participation at zero can reach a revenue target
-precisely when a monotone vector in the corrected program reaches it. -/
+/-- For n ≥ 1 bidders maximizing expected private value minus payment with common strictly
+increasing values and independent full-support draws from one finite ordered type distribution, a
+Bayesian truthful one-object lottery with unrestricted payments, optional withholding and interim
+participation at zero can reach a revenue target exactly when common nonnegative nondecreasing
+interim chances yield that much total expected virtual surplus or more while their
+probability-weighted sum on each type set stays within its chance of appearing divided by n (OPT6). -/
 theorem revenue_program (law : Common F f) (hv : StrictMono v) (r : ℝ) :
     (∃ x p, Feasible x ∧ BIC F (fun _ => v) x p ∧ InterimIR F (fun _ => v) x p ∧
       r ≤ F.expected p) ↔

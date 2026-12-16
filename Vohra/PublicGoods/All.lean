@@ -26,21 +26,23 @@ structure Counterexample (B : Set ℝ) : Prop where
     (∀ a b, BddBelow (differences (aggregate (value (B := B)) w) choose a b)) ∧
     NoNegative (outcomeArc (aggregate (value (B := B)) w) choose)
 
-/-- For two quasilinear agents with all nonnegative weakly monotone values on
-the four bundles, the same counterexample works for every set of allowed
-empty-set values containing zero. -/
+/-- For two quasilinear agents with all nonnegative private values that never fall as public goods
+are added and any set of allowed empty-bundle values containing zero, a rule reaches all four
+subsets of two goods and makes truth a dominant strategy, yet no nonnegative weights summing to one
+support fixed bundle prices or give finite arc costs with no negative cycle. -/
 theorem counterexample {B : Set ℝ} (z : 0 ∈ B) : Counterexample B :=
   ⟨four, three, onto z, truthful, not_affine z, no_weighted_network z⟩
 
-/-- With two quasilinear agents and all nonnegative weakly monotone
-private values on all subsets of two public goods, the rule is onto and
-truthful in dominant strategies yet has neither an affine representation nor
-the weights required by the page 59 extension of Theorem 4.2.15. -/
+/-- For two quasilinear agents with all nonnegative private values that never fall as either public
+good is added, including any nonnegative value for neither, a rule reaches all four bundles and
+makes truth a dominant strategy, yet no nonnegative weights summing to one support fixed bundle
+prices or give finite arc costs with no negative cycle as proposed on page 59. -/
 theorem page59 : Counterexample Set.univ := counterexample (Set.mem_univ _)
 
-/-- With two quasilinear agents and all nonnegative weakly monotone private
-values on the four bundles normalized to zero at the empty set, the same
-onto and truthful rule still fails both conclusions. -/
+/-- For two quasilinear agents with all nonnegative private values that start at zero for neither
+public good and never fall as goods are added, a rule reaches all four bundles and makes truth a
+dominant strategy, yet no nonnegative weights summing to one support fixed bundle prices or give
+finite arc costs with no negative cycle. -/
 theorem normalized : Counterexample {0} := counterexample rfl
 
 end Vohra.PublicGoods

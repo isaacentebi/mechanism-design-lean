@@ -29,15 +29,20 @@ theorem QuasiDemand.comparison (h : QuasiDemand p x B u) (i j : I)
   unfold costGap
   linarith [h.best i _ (h.feasible j).1 a]
 
-/-- A concave quasilinear utility explaining the choices with nonnegative
-unspent money rules out negative cycles of affordable comparisons. -/
+/-- If purchases of finitely many divisible goods maximize one concave gross utility plus
+change over affordable nonnegative bundles, every cycle of switches to observed bundles
+affordable at each starting budget has a nonnegative sum of cost changes measured at each
+step’s starting prices. -/
 theorem QuasiDemand.test (h : QuasiDemand p x B u) : AffordableTest p x B := by
   let : Quiver I := graph fun i j => spend (p i) (x j) ≤ B i
   exact Potential.noNegative (w := costGap p x) (u := fun i => u (x i))
     fun i j e => h.comparison i j e.down
 
-/-- Concavity constrains every affordable mixture even if one of its two
-component bundles cannot be bought on its own. -/
+/-- If purchases of finitely many divisible goods maximize one concave gross utility plus
+change over affordable nonnegative bundles and two observed bundles have an affordable
+weighted average at current prices with nonnegative weights of positive sum, their weighted
+utility gains over the current purchase total at most their weighted cost changes at those
+prices. -/
 theorem QuasiDemand.mix (h : QuasiDemand p x B u) (i j k : I) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (ht : 0 < a + b)
     (cap : a * costGap p x i j + b * costGap p x i k ≤
@@ -68,8 +73,10 @@ theorem QuasiDemand.mix (h : QuasiDemand p x B u) (i j k : I) {a b : ℝ}
   linarith [congrArg (fun c => c * spend (p i) (x i)) sum,
     congrArg (fun c => c * u (x i)) sum]
 
-/-- If the chosen bundle leaves money over, a small affordable mixture forces
-the full utility inequality even against an unaffordable bundle. -/
+/-- If purchases of finitely many divisible goods maximize one concave gross utility plus
+change over affordable nonnegative bundles, then wherever money remains the gain in gross
+utility from switching to any observed bundle, even an unaffordable one, is at most the cost
+change at current prices. -/
 theorem QuasiDemand.slack (h : QuasiDemand p x B u) (i j : I)
     (sl : spend (p i) (x i) < B i) : u (x j) - u (x i) ≤ costGap p x i j := by
   by_cases k : spend (p i) (x j) ≤ B i

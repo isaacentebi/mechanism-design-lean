@@ -113,7 +113,11 @@ theorem weighted_eq (hx : Feasible a b x) (i : I) {w : ℝ → ℝ}
   simp only [update_self, integral_const_mul]
   rfl
 
-/-- For finitely many independent linear private values with densities positive almost everywhere on a compact interval, a feasible Bayesian truthful auction with integrable charges earns expected virtual surplus minus the sum of the bidders' bottom interim utilities. -/
+/-- For finitely many risk-neutral bidders with quasilinear payoffs and independent linear
+private values with densities positive almost everywhere on a common compact interval, a
+Bayesian truthful auction with a measurable allocation of at most one item and payments
+integrable jointly and at each own report earns expected virtual surplus minus the sum of the
+bidders’ expected payoffs at their lowest types. -/
 theorem revenue_identity (hf : ∀ i, (F i).Positive) (hx : Feasible a b x)
     (hp : IntegrablePayments F p) (h : BIC F x p) :
     expected F p = surplus F x - ∑ i, (a * interim F x i a - interim F p i a) := by
@@ -125,7 +129,11 @@ theorem revenue_identity (hf : ∀ i, (F i).Positive) (hx : Feasible a b x)
   rw [resample F i (hp.1 i), weighted_eq F hx i ((F i).virtual_integrable (hf i))]
   exact (F i).revenue_eq (hf i) (h i)
 
-/-- For independent linear private values with densities positive almost everywhere on a compact interval, feasible Bayesian truthful auctions with integrable charges and interim participation earn at most expected virtual surplus. -/
+/-- For finitely many risk-neutral bidders with quasilinear payoffs and independent linear
+private values with densities positive almost everywhere on a common compact interval, expected
+virtual surplus bounds revenue from above if the auction assigns at most one item measurably,
+payments are integrable jointly and at each own report, and truthful bidding maximizes each
+type’s expected payoff and gives at least zero. -/
 theorem revenue_bound (hf : ∀ i, (F i).Positive) (hx : Feasible a b x)
     (hp : IntegrablePayments F p) (h : BIC F x p) (hr : InterimIR F x p) :
     expected F p ≤ surplus F x := by

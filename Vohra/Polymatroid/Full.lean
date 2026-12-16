@@ -45,9 +45,10 @@ end
 
 variable [dec : DecidableEq T]
 
-/-- For nonempty finite i.i.d. full-support bidders, the extreme points of the full mass-weighted
-Border polymatroid correspond exactly to strict type priorities with a cutoff and equal sharing
-among bidders of the winning type. -/
+/-- For n ≥ 1 bidders drawing independently from one finite type distribution with positive
+probabilities, the extreme feasible common interim chances weighted by type probabilities are
+exactly those obtained by ranking types strictly, sharing one object equally among bidders of the
+highest eligible type and withholding if no type meets the cutoff. -/
 theorem full_extreme_iff (law : Common F f) (i : I) {x : T → ℝ} :
     x ∈ (poly (rank (Fintype.card I) f)).extremePoints ℝ ↔
       ∃ w : T → ℝ, Function.Injective w ∧ scaled f (chances F w i) = x := by
@@ -65,8 +66,10 @@ theorem full_extreme_iff (law : Common F f) (i : I) {x : T → ℝ} :
     rw [Subsingleton.elim dec l.toDecidableEq]
     exact @ordered_extreme I T _ _ _ F f l law i w m
 
-/-- Without monotonicity, every feasible common interim vector under i.i.d. full-support draws is
-still realized by a finite anonymous lottery over strict type priorities and cutoffs. -/
+/-- For n ≥ 1 bidders drawing independently from one finite type distribution with positive
+probabilities, every feasible common interim vector for one object, even without monotonicity, comes
+from a finite anonymous lottery over strict type rankings with cutoffs, equal shares among bidders
+of the winning type and withholding if none qualify. -/
 theorem full_lottery (law : Common F f) (i : I) {a : T → ℝ}
     (h : Reduced F (fun _ => a)) :
     ∃ (J : Type) (_ : Fintype J) (p : J → ℝ) (w : J → T → ℝ),

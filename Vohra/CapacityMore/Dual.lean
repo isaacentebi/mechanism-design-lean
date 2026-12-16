@@ -31,7 +31,12 @@ theorem upper (law : Common F f) (hq : 0 ≤ Q) (hm : 0 ≤ m) (v : Menu r k)
     objective F v x ≤ bound F Q f v m :=
   ((objective_bound law hm v (total_monotone hi)).1).trans (weighted_best F hq _ hx)
 
-/-- In the finite i.i.d. full-support model, a nonnegative transfer vector minimizes the expected value of descending fill at the adjusted scores exactly when some choice of profile maximizers is anonymous, monotone in interim quantities and pools every pair with positive transfer. -/
+/-- For a positive finite number of independent bidders with a common full-support law on finite
+grids of integer values and capacities starting at 1, any initial scores and nonnegative divisible
+supply, nonnegative shifts of score weight to types no lower in either coordinate minimize
+expected surplus from serving the highest nonnegative adjusted scores first exactly when some
+anonymous choice among profile optima gives nondecreasing interim quantities in both coordinates
+and equal interim quantities to each pair linked by a positive shift. -/
 theorem minimize_iff (law : Common F f) (hq : 0 ≤ Q) :
     (0 ≤ m ∧ ∀ n, 0 ≤ n → bound F Q f v m ≤ bound F Q f v n) ↔
       ∃ x, Certificate F f v Q m x := by
@@ -52,7 +57,12 @@ theorem minimize_iff (law : Common F f) (hq : 0 ≤ Q) :
   rw [← h.value law hq]
   exact upper law hq hn v h.feasible h.monotone
 
-/-- With finite i.i.d. positive joint masses, nonnegative divisible supply, no capacity inflation and zero outside option, the optimal monotone auction's revenue equals the attained minimum of the expected adjusted knapsack values over nonnegative transfers on comparable pairs. -/
+/-- For a positive finite number of independent bidders with a common full-support law on finite
+grids of private integer unit values and capacities starting at 1, risk-neutral quasilinear
+payoffs up to capacity, no overstating capacity and nonnegative divisible supply, maximum revenue
+under Bayesian truthfulness, interim participation at zero and interim quantities nondecreasing in
+both coordinates equals the minimum expected surplus from serving nonnegative scores in descending
+order after shifting conditional virtual score weight from lower to higher comparable types. -/
 theorem minimum_revenue_bound (law : Common F f) (hq : 0 ≤ Q) :
     ∃ (m : Pair r k → ℝ) (x : Rule I (Bid r k)), Certificate F f (score f) Q m x ∧
       MonotoneOptimum F Q x (prices F x) ∧ F.expected (prices F x) = bound F Q f (score f) m ∧

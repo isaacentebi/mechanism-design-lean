@@ -106,7 +106,9 @@ theorem polar_integrable (f : ℝ × ℝ → ℝ) :
     (polarCoord.symm.injOn.mono subset_target)]
   exact integrableOn_congr_fun (jacobian f) box_measurable
 
-/-- Every area-integrable real payoff on the quarter disk can be integrated first along each ray with the radius weight and then over angles from zero to π/2. -/
+/-- For any real payoff integrable by area on the closed unit quarter disk, its area integral
+equals the integral over angles from 0 to π/2 of the payoff along a ray integrated from radius 0
+to 1 with weight equal to the radius. -/
 theorem polar_integral {f : ℝ × ℝ → ℝ} (hf : IntegrableOn f domain) :
     (∫ t in domain, f t) = ∫ a in angles, ∫ r in Ioc (0 : ℝ) 1, r * f (ray a r) := by
   rw [← setIntegral_congr_set image_ae, integral_image_eq_integral_abs_det_fderiv_smul

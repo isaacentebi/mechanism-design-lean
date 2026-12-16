@@ -12,9 +12,11 @@ namespace Vohra.DomainChecks.Signals
 open IC IC.Interdependent Function Finset
 noncomputable section
 
-/-- For finitely many bidders on a nonempty signal line with strictly
-increasing own marginal values, all highest-value selections are ex-post
-implementable exactly when raising a weak leader makes it strictly best. -/
+/-- For a finite nonempty group of quasilinear bidders with a common nonempty linearly ordered
+signal set, zero value for losing and winning values that may depend on all signals but rise
+strictly in each bidder’s own signal, every rule awarding one object to a highest-valued bidder
+admits ex-post truthful prices exactly when raising a weak leader’s signal alone always makes that
+bidder the sole leader. -/
 theorem every_tie_rule {I T : Type} [Fintype I] [Nonempty I] [DecidableEq I]
     [LinearOrder T] [Nonempty T] {v : Marginal I T} (hv : Increasing v) :
     TopCrossing v ↔ ∀ w, Highest v w → ∃ p, EPIC (utility v) (award w) p := by
@@ -52,9 +54,9 @@ theorem every_tie_rule {I T : Type} [Fintype I] [Nonempty I] [DecidableEq I]
   have same : pick b = i := (wins_iff hv pick).mp (all pick highest) i r s t st.le self
   exact hk (by simpa [pick,ne] using same)
 
-/-- For the same three strictly interdependent values, always awarding
-to bidder two is efficient and ex-post truthful, while giving bidder one
-priority at ties makes ex-post truthfulness impossible. -/
+/-- For three quasilinear bidders with signals s, t and u in [0,1], winning values s+2t+u+1, s+t+u+2
+and s+t+u respectively and losing value zero, awarding one object to a highest-valued bidder admits
+ex-post truthful prices when bidder two wins ties at t = 1 but fails when bidder one wins them. -/
 theorem priority_matters :
     Highest Three.worth (fun _ => 1) ∧
     (∃ p, EPIC (utility Three.worth) (award (fun _ => 1)) p) ∧

@@ -27,8 +27,9 @@ private theorem cell_eq (ha : a ∈ range g) :
   ext
   simp only [cell, mem_ofPred_eq, ha, true_and, mem_iInter]
 
-/-- With finitely many offered outcomes, each offered outcome's cell is a
-closed convex polyhedron cut out by one linear inequality per offered rival. -/
+/-- With finitely many attainable outcomes, the region for each attainable outcome a is a closed
+convex polyhedron defined by requiring a’s value minus each attainable rival’s value to be at
+least the cost of the step from that rival to a (4.10). -/
 theorem polyhedron (hf : (range g).Finite) (ha : a ∈ range g) :
     (range g \ {a}).Finite ∧
     cell v g a = ⋂ b ∈ range g \ {a}, {x : A → ℝ | outcomeArc v g b a ≤ x a - x b} ∧
@@ -104,9 +105,9 @@ theorem interior_nonempty_iff (hf : (range g).Finite) (h : Geometry.Pairwise uni
     rw [Function.update_self, Function.update_of_ne (show b ≠ a from hb.2)]
     linarith [(assigned_mem h hs).2 b hb]
 
-/-- On any set of private value vectors passing the pairwise
-test, each outcome's assigned types lie in its cell and every feasible type
-in that cell's ambient interior must be assigned that outcome. -/
+/-- On any set of real private value vectors where no two types gain in total by swapping
+outcomes, all types assigned an outcome lie in its region of value differences and every feasible
+type in the region’s interior in the full vector space must receive that outcome (corrected 4.10). -/
 theorem regions {S : Set (A → ℝ)} {f : (A → ℝ) → A}
     (h : Geometry.Pairwise S (fun y i => y i) f) (a : A) :
     let Q := cell (fun y : S => y.val) (S.domRestrict f) a

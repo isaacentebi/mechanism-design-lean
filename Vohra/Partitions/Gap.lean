@@ -75,9 +75,10 @@ private theorem upper : Z₁ v ≤ 8 := by
   simp only [worth]
   linarith [row true,row false]
 
-/-- With two buyers and four goods, normalized nonnegative monotone
-integer submodular values give whole welfare seven and both relaxed
-optima eight, contradicting the sufficiency claim on p. 85. -/
+/-- If two buyers of four goods in a square favor rows and columns respectively and each values
+the empty bundle at zero, singles at two, favorite pairs and larger bundles at four and other
+pairs at three, these submodular values give maximum whole welfare seven and maximum fractional
+welfare eight under both item and partition supply limits. -/
 theorem gap : Standard v ∧ (∀ i, Submodular (v i)) ∧ value held v univ = 7 ∧
     Z₂ v = 8 ∧ Z₁ v = 8 ∧ value held v univ < Z₂ v := by
   have lo := fractional_welfare.symm.trans_le (le_Z₂ v feasible)
@@ -85,8 +86,10 @@ theorem gap : Standard v ∧ (∀ i, Submodular (v i)) ∧ value held v univ = 7
   have z₁ := le_antisymm upper (lo.trans (dominance v))
   exact ⟨standard,submodular,whole,z₂,z₁,by rw [whole,z₂]; norm_num⟩
 
-/-- In the submodular square example, CAP2 has no optimal zero-one
-solution and neither anonymous bundle prices nor item prices support a sale. -/
+/-- If two buyers of four goods in a square favor rows and columns respectively, value the empty
+bundle at zero, singles at two, favorite pairs and larger bundles at four and other pairs at
+three and maximize value minus price, fractional CAP2 has no zero-one optimum and neither common
+bundle prices nor item prices can clear the market. -/
 theorem no_prices : ¬ IntegerOptimum v ∧ (¬∃ a p, Supports v a p) ∧
     (¬∃ p, Clears v univ p) := by
   rw [anonymous_iff standard.empty, integer_iff standard.empty, item_iff standard.empty,

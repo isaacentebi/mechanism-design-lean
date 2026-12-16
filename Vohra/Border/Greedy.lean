@@ -117,11 +117,11 @@ def Chain (a b x : T → ℝ) :=
 def greedy (a b c : T → ℝ) (i : T) :=
   if 0 < c i then drop b i / a i else 0
 
-/-- Theorem 6.2.7. For finite ordered indices, positive weights,
-nonnegative nonincreasing tail bounds and nondecreasing objective per
-unit of weight, taking each successive difference divided by weight at
-positive coefficients and zero elsewhere is optimal and fills every
-tail beginning at a positive coefficient. -/
+/-- For finitely many ordered nonnegative variables with positive weights, nonnegative nonincreasing
+upper bounds on weighted tails and nondecreasing objective coefficients per unit of weight, an
+optimum fills each tail starting at a positive coefficient by taking successive bound differences
+divided by weight, using zero after the last bound and setting variables with nonpositive
+coefficients to zero (6.2.7). -/
 theorem triangular {a b c : T → ℝ} (ha : ∀ i, 0 < a i) (bn : ∀ i, 0 ≤ b i)
     (dec : Antitone b) (mono : Monotone (fun i => c i / a i)) :
     Chain a b (greedy a b c) ∧

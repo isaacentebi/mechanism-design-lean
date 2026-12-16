@@ -61,9 +61,9 @@ theorem bound_continuous (v : I → Val G) (s : Finset I) : Continuous (bound v 
   exact (continuous_finsetSum _ (fun x _ => continuous_apply x)).add
     (continuous_finsetSum _ (fun i _ => one i))
 
-/-- Finitely many active buyers with gross-substitutes values on finite
-goods admit nonnegative item prices whose price bound equals maximum
-welfare. No integer-price or unique-demand hypothesis is needed. -/
+/-- For finitely many goods and buyers, if every participant has real gross-substitutes values
+for all bundles, some nonnegative item prices plus the participants’ best payoffs from value
+minus price sum to the maximum total value achievable with each item sold at most once. -/
 theorem exact_prices (gs : ∀ i ∈ s, Substitutes (v i)) :
     ∃ p : Prices G, 0 ≤ p ∧ bound v s p = value held v s := by
   let ceiling : Prices G := fun _ => ∑ i ∈ s, (indirect (v i) 0 - v i ∅)
@@ -85,8 +85,10 @@ theorem exact_prices (gs : ∀ i ∈ s, Substitutes (v i)) :
     (best (inside z pos.le)).trans (approximation z pos.le done)
   linarith
 
-/-- At tight item prices every efficient assignment spends the whole
-price total and gives each participating bidder a demanded bundle. -/
+/-- For finitely many buyers and goods with real bundle values, if nonnegative item prices plus
+the participants’ best payoffs from value minus price sum to maximum welfare, every assignment
+maximizing the participants’ total value with each item sold at most once gives them best
+bundles and leaves only free goods outside the group. -/
 theorem equilibrium (hp : 0 ≤ p) (tight : bound v s p = value held v s)
     (best : value held v s = ∑ i ∈ s, v i (held r i)) :
     bill r p s = ∑ x, p x ∧ ∀ i ∈ s, Demand (v i) p (held r i) := by

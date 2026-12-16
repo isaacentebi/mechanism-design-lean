@@ -45,7 +45,9 @@ theorem upper_feasible {b : ℝ} (l : 7/5 ≤ b) (u : b ≤ 41/20) : BOPT 2 f v 
   repeat' apply And.intro
   all_goals linarith
 
-/-- For the same two independent bidders with values 1, 2, 3 and masses 2/5, 7/20, 1/4, budgets from 7/5 to 41/20 give a unique BOPT solution excluding the low type and shifting winning probability from the middle to the high type as the budget grows. -/
+/-- For two bidders independently drawing values 1, 2 and 3 with probabilities 2/5, 7/20 and 1/4,
+the unique BOPT optimum at any common budget from 7/5 through 41/20 excludes value 1 and shifts
+winning chances from value 2 to value 3 as the budget grows. -/
 theorem upper_unique {b : ℝ} (l : 7/5 ≤ b) (u : b ≤ 41/20) (q : T → ℝ) :
     Solves 2 f v b q ↔ q = upper b := by
   have feasible := upper_feasible l u
@@ -79,7 +81,10 @@ theorem rate_iff (η : ℝ) :
   obtain ⟨z, s⟩ := (solves_iff positive total inc pos (by norm_num)).mp opt
   exact ⟨only η, fun e => (show z = η from (only z s).trans e.symm) ▸ s⟩
 
-/-- Despite strictly decreasing masses and increasing hazards, two bidders of values 1, 2, 3 with probabilities 2/5, 7/20, 1/4 and budget 13/10 have a unique BOPT optimum giving the lowest type chance 1/10, with first binding value 2 and a unique supporting multiplier 1/5 instead of 3/7 from (6.28). -/
+/-- For two bidders independently drawing values 1, 2 and 3 with probabilities 2/5, 7/20 and 1/4 and
+a common budget of 13/10, the unique one-item BOPT optimum gives value 1 a chance of 1/10, first
+charges the full budget at value 2 and has sole supporting multiplier 1/5, although (6.28) gives
+3/7. -/
 theorem multiplier_fails :
     StrictAnti f ∧ StrictAnti (fun i => tailMass f i / f i) ∧ StrictMono (virtual f v) ∧
     (∀ q, Solves 2 f v (13/10) q ↔ q = lower (13/10)) ∧
@@ -104,7 +109,10 @@ theorem multiplier_fails :
     rw [(opt q).mp h] at e
     norm_num [lower] at e
 
-/-- With the same strictly regular three-point law and budget 83/50, the unique optimum first binds at value 3 and awards value 2 probability 13/20, strictly above its efficient 23/40, even though (6.28) gives a valid supporting multiplier. -/
+/-- For two bidders independently drawing values 1, 2 and 3 with probabilities 2/5, 7/20 and 1/4 and
+a common budget of 83/50, the unique one-item BOPT optimum charges only value 3 the full budget and
+gives value 2 a winning chance of 13/20, exceeding the efficient 23/40 even though (6.28) gives a
+valid multiplier of 3/26. -/
 theorem middle_fails :
     (∀ q, Solves 2 f v (83/50) q ↔ q = upper (83/50)) ∧
     (∀ t, price v (upper (83/50)) t = 83/50 ↔ t = 2) ∧

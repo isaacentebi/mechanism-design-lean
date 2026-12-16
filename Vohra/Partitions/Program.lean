@@ -138,8 +138,10 @@ theorem free_dual (v : I → Val G) : Dual v (fun i => max 0 (indirect (v i) 0))
   intro i b
   simpa [net] using (net_le (v i) 0 b).trans (le_max_right 0 _)
 
-/-- For finite buyers and goods with arbitrary real bundle values,
-the CAP2 primal and its anonymous-price dual attain equal objectives. -/
+/-- For finitely many buyers and goods with real bundle values, when nonnegative quantities
+total at most one per buyer and each bundle’s supply is covered by nonnegative partition weights
+totaling at most one, maximum welfare equals the minimum sum of nonnegative bounds on buyers’
+net values and the seller’s partition receipts at common nonnegative bundle prices. -/
 theorem strong (v : I → Val G) :
     ∃ y z u r p, Feasible y z ∧ Dual v u r p ∧ LP.dot (worth v) y = (∑ i, u i) + r := by
   have ok : ∃ q : Column I G → ℝ, LP.Primal matrix rhs q := by

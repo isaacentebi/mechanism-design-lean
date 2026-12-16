@@ -14,7 +14,10 @@ variable {T A : Type} [LinearOrder T] [Fintype T]
 
 def tailMass (f : T → ℝ) (s : T) : ℝ := ∑ t with s < t, f t
 
-/-- Chapter 6, p. 117. For any finite ordered support, allocation, real private values and type weights, total weighted zero-bottom-rent charges equal weighted gross value less the sum of each value increment times the weight above that type. -/
+/-- For any allocation, real private values and real weights on a finite ordered type set, total
+weighted envelope charges with zero rent at the bottom equal weighted gross value minus the sum of
+each change in value from one type to the next at the lower type’s allocation times the weight of
+all higher types (page 117). -/
 theorem payment_identity (v : T → A → ℝ) (q : T → A) (f : T → ℝ) :
     ∑ t, f t * charge v q t =
       ∑ t, (f t * v t (q t) - tailMass f t * increment v q t) := by
@@ -37,7 +40,10 @@ theorem linear_dd (hv : StrictMono v) : IncreasingDifferences (linear v) := by
   intro s t hst a b hab
   exact linear_increasing (hv hst) hab
 
-/-- P. 120, discrete payment formula. On any finite ordered grid with linear value, the normalized charge is own value times quantity less the sum of lower quantities times their next value gaps. -/
+/-- For any quantities and private unit values on a finite ordered type set, the discrete envelope
+charge with zero rent at the bottom equals the type’s unit value times its quantity minus the sum
+over lower types of their quantities times the change in unit value from each to the next type (page
+120). -/
 theorem price_eq (v q : T → ℝ) (t : T) :
     price v q t = v t * q t - ∑ s with s < t, (v (nextType s) - v s) * q s := by
   simp [price, charge, rent, increment, linear, sub_mul]
@@ -53,7 +59,9 @@ theorem price_IR (hv : StrictMono v) (hq : ∀ t, 0 ≤ q t) :
   rw [← sub_mul]
   exact mul_nonneg (sub_nonneg.mpr (hv.monotone (le_next t))) (hq t)
 
-/-- Myerson’s identity. With finite ordered types, positive weights, linear private value and the normalized discrete charge, weighted payments equal weighted virtual value times allocation. -/
+/-- For arbitrary quantities and private unit values on finitely many ordered types with positive
+weights, the sum of weighted discrete envelope charges with zero rent at the bottom equals the sum
+of weighted virtual values times quantities (Myerson’s identity). -/
 theorem virtual_identity (hf : ∀ t, 0 < f t) (v q : T → ℝ) :
     ∑ t, f t * price v q t = ∑ t, f t * virtual f v t * q t := by
   rw [price, payment_identity]

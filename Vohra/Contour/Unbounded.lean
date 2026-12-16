@@ -86,8 +86,9 @@ theorem rent_after {r : ℝ} (hr : r ≠ 0) : rent dot allocation price (curve r
   field_simp
   ring
 
-/-- On this compact convex set of two-dimensional types, truthful utility
-jumps at the top of the parabola despite quasilinear dot-product preferences. -/
+/-- For a quasilinear buyer with private dot-product values on the part of [0,1]² where x² + y ≤ 1,
+assigning (2q,q²) at price q² with q = x/(1 − y) and q = 0 at (0,1) makes truthful utility jump from
+0 to 1 as the type leaves (0,1) along the parabola y = 1 − x². -/
 theorem discontinuous : ¬ ContinuousOn (rent dot allocation price) domain := by
   intro hu
   have e : EqOn (rent dot allocation price ∘ curve) (fun _ => 1) (Ioo (0 : ℝ) 1) :=
@@ -112,8 +113,9 @@ theorem curve_density : density allocation curve = fun _ => 0 := by
     field_simp
     ring
 
-/-- Between (0,1) and (1,0) both smooth paths have integrable velocity
-pairings, with integral one on the chord and zero on the parabola. -/
+/-- For a quasilinear buyer with private dot-product values on the part of [0,1]² where x² + y ≤ 1,
+the allocation (2q,q²) with q = x/(1 − y) and q = 0 at (0,1) has line integral 1 along the chord
+from (0,1) to (1,0) and 0 along the parabola y = 1 − x² between the same endpoints. -/
 theorem path_values :
     IntervalIntegrable (density allocation chord) volume 0 1 ∧
     IntervalIntegrable (density allocation curve) volume 0 1 ∧
@@ -135,8 +137,10 @@ theorem chord_density {r : ℝ} (hr : r ≠ 0) : density allocation chord r = 1 
   rw [chord, density_line]
   norm_num [direction, line, dot, quantity, allocation, curve, hr]
 
-/-- The two unequal integrals in this truthful example exist even as
-ordinary tagged Riemann integrals on the unit interval. -/
+/-- For a quasilinear buyer with private dot-product values on the part of [0,1]² where x² + y ≤ 1,
+the allocation (2q,q²) with q = x/(1 − y) and q = 0 at (0,1) has tagged Riemann line integral 1
+along the chord from (0,1) to (1,0) and 0 along the parabola y = 1 − x² between the same
+endpoints. -/
 theorem riemann_values :
     HasRiemannIntegral (density allocation chord) 1 ∧
     HasRiemannIntegral (density allocation curve) 0 := by
@@ -158,9 +162,10 @@ theorem riemann_values :
     · rw [curve_density]
       exact Filter.Eventually.of_forall fun _ _ => continuousAt_const
 
-/-- On a compact convex set of nonnegative two-dimensional types, unbounded
-nonnegative allocations can be truthfully priced and pass every two-cycle
-while two smooth paths with the same endpoints have different integrals. -/
+/-- For a quasilinear buyer with private dot-product values on the part of [0,1]² where x² + y ≤ 1,
+the unbounded nonnegative allocation (2q,q²) with q = x/(1 − y) and q = 0 at (0,1) is truthful at
+price q² and passes every pairwise swap test, yet its smooth line integrals from (0,1) to (1,0) are
+1 along the chord and 0 along the parabola y = 1 − x². -/
 theorem counterexample :
     IsCompact domain ∧ Convex ℝ domain ∧ (∀ t ∈ domain, 0 ≤ allocation t) ∧
     ¬ BoundedOnCompacts domain allocation ∧ Implementable (restricted domain dot allocation) ∧

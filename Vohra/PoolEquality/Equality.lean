@@ -75,10 +75,10 @@ end Equality
 
 variable [IsProbabilityMeasure μ] {v w : ℝ → ℝ}
 
-/-- Under a probability law, an integrable raw value and a bounded nonnegative
-nondecreasing score with equal integrals above every nonnegative score cutoff give
-equal expected surplus for every bounded nonnegative nondecreasing allocation that
-treats equal scores alike and gives nothing at a zero score. -/
+/-- Under any probability law on real types, if for every nonnegative cutoff an integrable raw
+value and a bounded nonnegative nondecreasing score have equal integrals over types scoring
+strictly above it, they give equal expected surplus for every bounded nonnegative nondecreasing
+allocation that treats equal scores alike and gives nothing at zero scores. -/
 theorem Above.pools (ha : Above μ v w) (hv : Integrable v μ) (hw : Score w)
     (q : ℝ → ℝ) (hq : Score q) (tie : Pooled w q) : residual μ v w q = 0 := by
   have hi : Integrable w μ := by

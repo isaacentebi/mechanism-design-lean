@@ -61,9 +61,11 @@ theorem same_perturbation (u v : Bundle → ℝ) {a z : ℝ} (h : a < z + ε) (h
 
 namespace Page107
 
-/-- Two distinct perturbations from page 107 defeat every nondecreasing path satisfying
-Equation 5.6 on those profiles and starting with a nonnegative price of nothing for bidder
-three on the first profile. -/
+/-- For three buyers with payoff equal to value minus price, zero value for nothing and values
+for (a, b, both) of (2, 3, 8), (1, 5, 6) and (4+ε, 1+ε, 4+ε) at any two distinct ε in [−1/2,
+1/2], nondecreasing personalized prices cannot implement VCG on both profiles if matching full
+demands along one path force identical paths and buyer 3’s opening quote for nothing is
+nonnegative on the first profile. -/
 theorem incompatible (h : ε ∈ Set.Icc (-(1 / 2)) (1 / 2))
     (h' : ε' ∈ Set.Icc (-(1 / 2)) (1 / 2)) (hne : ε ≠ ε')
     (hP : PathOn D P) (hv : bids ε ∈ D) (hv' : bids ε' ∈ D)
@@ -86,9 +88,11 @@ namespace Page108
 
 variable {x y : ℝ}
 
-/-- The page 108 perturbation proof works with ε=0 and any admissible negative ε greater than
-−y, provided bidder three's price of nothing starts nonnegative on the zero-perturbation path.
--/
+/-- For three buyers with payoff equal to value minus price, zero value for nothing and values
+for (a, b, both) of (1, x, 1+x+y), (1, x+y, x+y) and (1+y+ε, 1+ε, 1+y+ε) with x ≥ 0, y > 0, x+y
+≥ 1 and ε first zero then negative with ε ≥ −1/2 and ε > −y, nondecreasing personalized prices
+cannot implement VCG on both profiles if matching full demands along one path force identical
+paths and buyer 3’s opening quote for nothing is nonnegative on the first profile. -/
 theorem incompatible (h : Parameters x y ε) (he : ε < 0) (hgap : 0 < y + ε)
     (hP : PathOn D P) (hv : bids x y 0 ∈ D) (hv' : bids x y ε ∈ D)
     (ht : 0 ≤ P (bids x y 0) start 2 noneB) :

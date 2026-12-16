@@ -179,8 +179,9 @@ theorem lift_prices (h : Pairwise quadrant value f) {p : Bid → ℝ}
     rw [eq]
     exact hp t ht s hs
 
-/-- For one unit-demand buyer with all nonnegative item values, a deterministic
-two-good rule admits truthful quasilinear charges exactly when every pair passes. -/
+/-- For one buyer with any nonnegative private values for two indivisible goods, zero for neither
+and the larger value for both, a deterministic rule admits real charges making honesty maximize
+value minus charge exactly when no pair of types gains in total by swapping bundles (Example 4). -/
 theorem example4 (F : (Bundle → ℝ) → Bundle) :
     Implementable (restricted types (fun u c => u c) F) ↔
       Pairwise types (fun u c => u c) F := by
@@ -196,8 +197,9 @@ theorem example4 (F : (Bundle → ℝ) → Bundle) :
   rintro _ ⟨t, ht, rfl⟩ _ ⟨s, hs, rfl⟩
   exact lift_prices pair hp t ht s hs
 
-/-- For a deterministic rule defined only on the valid four-coordinate
-unit-demand types of Example 4, every pair passes exactly when truthful charges exist. -/
+/-- For a deterministic rule defined on just the four-coordinate types (0,x,y,max(x,y)) for all
+nonnegative private item values x and y, real charges can make honesty maximize value minus charge
+exactly when no two types gain in total by swapping their assigned bundles (Example 4). -/
 theorem example4_on_types (F : ↥types → Bundle) :
     Implementable (table (fun (t : ↥types) c => t.val c) F) ↔
       ∀ s t : ↥types, s.val (F t) + t.val (F s) ≤ s.val (F s) + t.val (F t) := by
@@ -218,8 +220,9 @@ theorem example4_on_types (F : ↥types → Bundle) :
 def efficient (t : Bid) : Bundle :=
   if max t.1 t.2 = 0 then .neither else if t.2 ≤ t.1 then .both else .b
 
-/-- Even for a zero-price efficient unit-demand rule on the full quadrant,
-the two arcs through a bundle can cost one before projection and three after it. -/
+/-- For nonnegative item values, zero for nothing and the larger value for both goods, a truthful
+free rule assigning nothing, both and the second good along (0,0) → (1,0) → (0,2) can raise this
+path’s cost from 1 to 3 when each bundle is replaced by the reported favorite item. -/
 theorem printed_step_fails :
     Obeys quadrant value efficient (fun _ => 0) ∧
     Pairwise quadrant value efficient ∧

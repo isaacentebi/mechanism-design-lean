@@ -57,8 +57,9 @@ theorem ByScore.corner {c y : E → ℝ} (h : ByScore g c y) : y ∈ corners g :
   exact fun _ hi _ ij =>
     mem_filter.mpr ⟨mem_univ _, lt_of_lt_of_le (mem_filter.mp hi).2 (mono ij)⟩
 
-/-- On any normalized finite polymatroid a greedy vector in decreasing coefficient order exists,
-is feasible and maximizes the given linear objective. -/
+/-- For finitely many nonnegative quantities whose subset sums are bounded by a nondecreasing
+submodular rank that is zero on the empty set, filling in decreasing order of positive coefficients
+by successive rank gains and leaving all other quantities zero maximizes any linear objective. -/
 theorem greedy_by_score (h : IsRank g) (c : E → ℝ) :
     ∃ y, ByScore g c y ∧ y ∈ poly g ∧
       ∀ x ∈ poly g, ∑ i, c i * x i ≤ ∑ i, c i * y i := by
@@ -88,8 +89,9 @@ theorem poly_hull (h : IsRank g) : poly g = convexHull ℝ (corners g) := by
   obtain ⟨y, hy, _, best⟩ := greedy_optimum h c
   exact ⟨y, hy, best x hx⟩
 
-/-- For a normalized finite polymatroid rank the extreme points are exactly the successive rank
-gains from all priority orders and cutoffs. -/
+/-- For finitely many nonnegative quantities whose subset sums are bounded by a nondecreasing
+submodular rank that is zero on the empty set, filling by successive rank gains in every priority
+order and stopping at any cutoff gives exactly the extreme points. -/
 theorem poly_extreme (h : IsRank g) : (poly g).extremePoints ℝ = corners g := by
   refine Set.Subset.antisymm ?_ (corners_extreme h)
   conv_lhs => rw [poly_hull h]

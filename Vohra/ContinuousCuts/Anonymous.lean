@@ -79,9 +79,10 @@ theorem average_interim (F : Law a b) (hx : Feasible a b x)
       simp only [same, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       exact inv_mul_cancel_left₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero) _
 
-/-- For finitely many i.i.d. bids drawn from a density on a compact interval, any
-feasible measurable one-object rule with common interim chances has an anonymous
-feasible measurable counterpart with the same chances at every allowed report. -/
+/-- For finitely many independent bids drawn from one density on a compact interval, averaging a
+measurable lottery awarding at most one item over all permutations of bidder names makes it
+anonymous and preserves feasibility and every interim winning chance if those chances are
+identical across bidders at every allowed report. -/
 theorem anonymous (F : Law a b) (hx : Feasible a b x)
     (h : ∀ i, EqOn (interim (fun _ => F) x i) A (Icc a b)) :
     ∃ y : Rule I ℝ, Feasible a b y ∧ Border.Anonymous y ∧

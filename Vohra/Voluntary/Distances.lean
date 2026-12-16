@@ -46,7 +46,10 @@ private theorem tight_moves {q : Fin n → ℝ} (h : Honest (realTable U) q)
       linarith
     exact ih eq m hm
 
-/-- On a finite rational table with nonnegative final Floyd diagonal, every highest voluntary price equals a binding source's assigned value plus its shortest distance, with zero gain from each recorded lie along the certifying walk. -/
+/-- For a finite rational value table with nonnegative final Floyd diagonal and zero outside
+option, each highest truthful charge equals a starting type’s assigned value plus the cost of a
+shortest walk from it, with zero truthful payoff at the start and no gain in value minus charge
+from any listed lie (page 111). -/
 theorem highest_shortest (h : Regular (paths (arc U))) (i : Fin n) :
     ∃ j, highest U j = U j j ∧
       (highest U i : ℝ) = (U j j : ℝ) + dist (arc (realTable U)) j i ∧

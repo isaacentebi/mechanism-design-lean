@@ -36,7 +36,10 @@ theorem virtual (t : Bid 2 0) : score law t = if t.1 = 2 then 3 else 1/2 := by
   obtain ⟨i,j⟩ := t
   fin_cases i <;> norm_num [score, level, law, tailMass, sum_filter, three, column]
 
-/-- With two independent capacity-one bidders and one unit, favoring value one over value two at their common positive score always serves a highest score, yet gives the lower type a strictly greater winning chance and precludes truthful charges. -/
+/-- For one unit and two independent risk-neutral bidders with capacity 1, quasilinear payoffs and
+private values 1, 2 and 3 of probabilities 2/3, 2/15 and 1/5, awarding the unit to the highest
+score among 1/2, 1/2 and 3, splitting identical reports equally and favoring value 1 over 2 gives
+those two values winning chances of 7/15 and 1/15, so no prices can make honesty optimal. -/
 theorem wrong_tie :
     (∀ t, 0 < law t) ∧ ∑ t, law t = 1 ∧ Monotone (score law) ∧
     (∀ s t, 0 ≤ win s t ∧ win s t + win t s = 1 ∧ (0 < win s t → score law t ≤ score law s)) ∧

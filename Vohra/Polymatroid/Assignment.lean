@@ -82,9 +82,11 @@ theorem mix_monotone (nn : ∀ j, 0 ≤ p j) (hy : ∀ j, MonotoneRule (y j)) :
   intro i r s t st
   exact sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hy j i r st) (nn j)
 
-/-- In a finite single-object auction with independent identical full-support draws and strictly
-increasing private values, an anonymous lottery among the highest positive priorities implements
-each extreme point of (6.11) in dominant strategies with ex-post participation. -/
+/-- For n ≥ 1 bidders maximizing expected private value minus payment with common strictly
+increasing values and independent draws from one finite ordered distribution with positive type
+probabilities, each extreme feasible nondecreasing common interim vector is realized anonymously by
+sharing one object equally at the highest strictly positive chance, withholding if none qualify and
+charging envelope prices that make honesty and participation at zero optimal at every profile. -/
 theorem extreme_assignment [Nonempty I] (law : Common F f)
     (h : a ∈ (region (Fintype.card I) f).extremePoints ℝ)
     {v : T → ℝ} (hv : StrictMono v) :
@@ -98,9 +100,11 @@ theorem extreme_assignment [Nonempty I] (law : Common F f)
     charges_dominant (fun _ => hv) (award_monotone fun _ => priority_mono ha.1.2),
     charges_IR (fun _ => hv) (award_feasible _)⟩
 
-/-- Every solution of (6.11) for finite nonempty i.i.d. full-support bidders is realized by an
-anonymous lottery over extreme priority rules that is nondecreasing in each bidder's own report at
-every profile. -/
+/-- For n ≥ 1 bidders drawing independently from one finite ordered type distribution with positive
+probabilities, every feasible nondecreasing common interim vector for one object comes from a finite
+anonymous lottery over extreme vectors that shares equally at the highest strictly positive chance,
+withholds if none qualify and never lowers a bidder’s chance as their report rises with rivals’
+reports fixed. -/
 theorem assignment_lottery [Nonempty I] (law : Common F f)
     (h : a ∈ region (Fintype.card I) f) :
     ∃ (K : Type) (_ : Fintype K) (q : K → ℝ) (z : K → T → ℝ),

@@ -120,7 +120,11 @@ theorem values_step {m : ℕ} : UnitSteps (value (m := m)) := by
   have e : (nextType i).val = i.val + 1 := by change (nextType i).val ≤ i.val + 1 at le; omega
   simp [value, e]
 
-/-- On values 1 through m, with nonempty finite i.i.d. full-support bidders, nonincreasing masses and nonincreasing tail-to-mass ratios, every nonnegative common budget has a revenue-optimal Bayesian truthful interim-voluntary anonymous sale that respects the budget at every profile, never serves excluded types, and shares the object equally among the highest reports whenever their positive corrected score is below the pool. -/
+/-- For n ≥ 1 independent draws of values 1 through m with common positive nonincreasing masses and
+nonincreasing ratios of mass strictly above each type to its own mass, an anonymous one-item optimum
+under Bayesian truthfulness, nonnegative interim payoffs and a common nonnegative hard budget
+excludes negative corrected scores and splits the item equally among the highest bids if their score
+is positive and their type precedes the first maximizer of the adjusted upper-tail average. -/
 theorem vohra_6_3_1 {m : ℕ} [NeZero m] [Nonempty I] {F : Prior I (Fin m)} {f : Fin m → ℝ}
     (law : Common F f) (dec : Antitone f) (hazard : Antitone (fun t => tailMass f t / f t))
     {b : ℝ} (hb : 0 ≤ b) :

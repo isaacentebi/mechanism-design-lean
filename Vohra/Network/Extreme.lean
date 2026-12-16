@@ -69,7 +69,9 @@ private theorem fixed {y : Flow V} (he : x ∈ (unitPoly E s t).extremePoints �
   have hd : d = 0 := add_left_cancel ((he.2 hp hm hmid).trans (add_zero x).symm)
   exact sub_eq_zero.mp ((smul_eq_zero.mp hd).resolve_left hk.ne')
 
-/-- 3.4.1. With distinct source and sink on a finite directed network, every extreme nonnegative real unit flow without capacities sends exactly one unit on a simple source-to-sink path. -/
+/-- In a finite directed network without capacity limits, every extreme point of the
+nonnegative real unit flows between distinct endpoints sends one unit along a path with no
+repeated vertex and zero on every other arc (Theorem 3.4.1). -/
 theorem extreme_path (hst : s ≠ t) (he : x ∈ (unitPoly E s t).extremePoints ℝ) :
     ∃ p : Route s t, p.vertices.Nodup ∧ x = incidence p := by
   obtain ⟨hx, hb, _⟩ := he.1
@@ -91,7 +93,9 @@ theorem extreme_path (hst : s ≠ t) (he : x ∈ (unitPoly E s t).extremePoints 
       (by simp)
     simp [hh] at huv
 
-/-- 3.4.1. In a finite directed network without capacities, every extreme nonnegative real flow of one unit between distinct endpoints is zero or one on every arc. -/
+/-- In a finite directed network without capacity limits, every extreme point of the
+nonnegative real unit flows between distinct endpoints carries zero or one on every arc
+(Theorem 3.4.1). -/
 theorem extreme_integral (hst : s ≠ t) (he : x ∈ (unitPoly E s t).extremePoints ℝ) :
     ∀ i j, x i j = 0 ∨ x i j = 1 := by
   obtain ⟨p,hn,rfl⟩ := extreme_path hst he

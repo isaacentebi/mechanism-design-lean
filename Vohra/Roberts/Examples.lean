@@ -55,9 +55,10 @@ theorem veto (j : Bool) : choose (profile j) = false := by
   have bad := (yes _).mp k j
   norm_num [profile] at bad
 
-/-- Example 7 with two agents. Choosing the first alternative only by
-unanimous weak preference is onto and truthful for free on unrestricted
-nonnegative private values, yet it is not an affine maximizer. -/
+/-- In Example 7, with two quasilinear agents and all nonnegative private values for two outcomes,
+choosing the first exactly when both weakly prefer it and charging nothing reaches both outcomes and
+makes truth a dominant strategy, yet no nonnegative agent weights summing to one and fixed outcome
+offsets make the rule maximize weighted value minus the offset. -/
 theorem binary_counterexample :
     Surjective choose ∧ DSIC (full Bool Bool) choose (fun _ _ => 0) ∧
       ¬AffineMaximizer (full Bool Bool) choose := by
@@ -134,9 +135,11 @@ theorem no_sale : sale bothHigh = none := by norm_num [sale, bothHigh]
 theorem sold (i : Bool) : sale (single i) = some i := by
   cases i <;> norm_num [sale, single]
 
-/-- Example 8. Two buyers value only their own win in [0,1] and pay a half
-when they win. Selling to the high bidder when the bids straddle a half
-is onto and truthful but no nonnegative normalized affine weights work. -/
+/-- In Example 8, for two quasilinear buyers with private values in [0,1] for winning one good and
+zero otherwise, selling to the higher bidder exactly when 1/2 lies between the bids inclusively,
+giving ties at 1/2 to buyer one and charging only the winner 1/2 reaches all three outcomes and
+makes truth a dominant strategy, yet no nonnegative agent weights summing to one and fixed outcome
+offsets explain the choices. -/
 theorem restricted_counterexample : Surjective sale ∧ DSIC value sale fee ∧
     ¬AffineMaximizer value sale := by
   refine ⟨?_, truthful, ?_⟩

@@ -44,7 +44,10 @@ theorem welfare_update (v : I → T → A → ℝ) (i : I) (r : I → T) (a : A)
     welfare v (update r i t) a = v i t a + others v i r a := by
   rw [split_welfare v i, update_self, others_update]
 
-/-- 5.1.1, Groves. For finitely many agents with private real values and quasilinear payoffs, any rule maximizing reported total value makes honesty weakly dominant when each agent pays a term independent of their own report less the others’ reported value for the chosen outcome. -/
+/-- (Theorem 5.1.1) For finitely many agents with real private values and payoff equal to value
+minus charge, honesty is weakly dominant if the rule maximizes reported total value over fixed
+outcomes and each agent pays a term independent of their own report minus the others’ reported
+value for the chosen outcome. -/
 theorem groves_truthful (hg : Efficient v g) (hH : Independent H) :
     DSIC v g (groves v g H) := by
   intro i r t s
@@ -54,7 +57,9 @@ theorem groves_truthful (hg : Efficient v g) (hH : Independent H) :
   simp only [slice, table, groves, hH, others_update]
   linarith
 
-/-- 5.1.1. Any reported welfare maximizer among a fixed set of outcomes is implementable with unrestricted charges for finitely many quasilinear agents with private real values. -/
+/-- (Theorem 5.1.1) For finitely many agents with real private values and payoff equal to value
+minus charge, any rule maximizing reported total value over fixed outcomes admits unrestricted
+real charges that make honesty weakly dominant. -/
 theorem efficient_implementable (hg : Efficient v g) : ∃ P, DSIC v g P :=
   ⟨_, groves_truthful hg (H := fun _ _ => 0) (fun _ _ _ => rfl)⟩
 
@@ -69,7 +74,11 @@ theorem Pivot.independent (h : Pivot v H) : Independent H := by
   rw [he] at hh
   exact hh.unique (h i r)
 
-/-- 5.1, Clarke pivot. For finitely many agents with private real values and quasilinear payoffs, if total and others-only welfare maxima are attained, VCG is truthful, charges are nonnegative and each truthful payoff is total welfare less the others-only maximum. -/
+/-- (Clarke pivot, §5.1) For finitely many agents with real private values and payoff equal to
+value minus charge, choosing a reported welfare maximum over fixed outcomes and charging each
+agent the others’ attainable maximum minus their value at that choice makes honesty weakly
+dominant, charges nonnegative and truthful payoffs equal to each agent’s contribution to maximum
+welfare. -/
 theorem vcg (hg : Efficient v g) (hh : Pivot v H) :
     DSIC v g (groves v g H) ∧ ∀ i r, 0 ≤ groves v g H i r ∧
       v i (r i) (g r) - groves v g H i r = welfare v r (g r) - H i r := by
@@ -79,7 +88,10 @@ theorem vcg (hg : Efficient v g) (hh : Pivot v H) :
   unfold groves
   ring
 
-/-- 5.1, participation. Under VCG with a fixed set of outcomes, attained maxima and nonnegative private real values for finitely many quasilinear agents, truthful participation pays at least the outside option zero. -/
+/-- (Participation, §5.1) For finitely many agents with nonnegative real private values and
+payoff equal to value minus charge, truthful payoff is at least zero when the rule maximizes
+reported welfare over fixed outcomes and each agent pays the others’ attained maximum welfare
+minus their welfare at the chosen outcome. -/
 theorem vcg_IR (hg : Efficient v g) (hh : Pivot v H) (hv : ∀ i t a, 0 ≤ v i t a) :
     ∀ i r, 0 ≤ v i (r i) (g r) - groves v g H i r := by
   intro i r
@@ -89,7 +101,9 @@ theorem vcg_IR (hg : Efficient v g) (hh : Pivot v H) (hv : ∀ i t a, 0 ≤ v i 
   rw [split_welfare v i r a] at hs
   linarith [hv i (r i) a]
 
-/-- For finite agents, finite nonempty outcomes, private nonnegative real values and quasilinear payoffs, an efficient truthful VCG mechanism with nonnegative charges and voluntary participation exists. -/
+/-- For finitely many agents with nonnegative real private values, payoff equal to value minus
+charge and a finite nonempty set of outcomes, a welfare-maximizing VCG rule exists with
+nonnegative charges, weakly dominant truth and truthful payoffs at least zero. -/
 theorem vcg_exists [Fintype A] [Nonempty A] (v : I → T → A → ℝ)
     (hv : ∀ i t a, 0 ≤ v i t a) :
     ∃ g H, Efficient v g ∧ Pivot v H ∧ DSIC v g (groves v g H) ∧

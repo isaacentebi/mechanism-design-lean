@@ -34,9 +34,9 @@ theorem halving (hS : Convex ℝ S) (hv : AffineValues S v) (g : E → A) (a b :
     rw [← k, ← hp, ← hq]
     ring
 
-/-- Lemma 4.2.6. For private values affine on a convex type set, any two
-reports can be joined by a finite walk whose total incentive cost in both
-directions is smaller than any prescribed positive tolerance. -/
+/-- For any rule on a convex set of types in a real vector space with affine private values,
+including expected values for lotteries, any two types admit a finite walk out and back along the
+same steps whose total gross loss falls below any given positive bound (4.2.6 and 4.2.9). -/
 theorem cheap_round_trip (hS : Convex ℝ S) (hv : AffineValues S v) (g : E → A) (a b : S)
     {ε : ℝ} (pos : 0 < ε) : ∃ p : Route a b, cost (both (restricted S v g)) p < ε := by
   obtain ⟨n, large⟩ := pow_unbounded_of_one_lt

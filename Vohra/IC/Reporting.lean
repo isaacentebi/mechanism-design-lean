@@ -66,7 +66,10 @@ private theorem pad_cycle (U : Table T ℝ) {i : T} (p : Route i i) (h : cost (a
   rw [gross_eq, expense_add, expense_smul, hdex, add_zero, expense_inc]
   exact neg_pos.mpr (mul_neg_of_pos_of_neg hr h)
 
-/-- 4.2.2, with both probability sums imposed. On a finite private-value table, unrestricted quasilinear charges make honesty optimal exactly when no nonnegative reporting matrix with all row and column sums one yields positive total gross gain. -/
+/-- For one risk-neutral agent with finitely many equally weighted private types and other reports
+fixed, real charges can make honesty maximize value minus charge exactly when no random reporting
+plan with nonnegative probabilities summing to one in each row and column raises total gross value
+(corrected 4.2.2). -/
 theorem balanced_iff (U : Table T ℝ) :
     Implementable U ↔ ¬ ∃ x, Balanced x ∧ 0 < grossGain U x := by
   constructor
@@ -82,7 +85,9 @@ theorem balanced_iff (U : Table T ℝ) :
     intro i p
     exact not_lt.mp fun hn => h (pad_cycle U p hn)
 
-/-- A two-type counterexample to using only the displayed column sums on page 42. The high report is worth one to the low type and two to the high type. -/
+/-- For two equally weighted types who value the low outcome at zero and the high one at 1 and 2
+respectively, prices of 0 and 3/2 make truth maximize value minus price even though both reporting
+high raises total gross value by 1 (page 42). -/
 theorem columns_insufficient :
     ∃ U : Table (Fin 2) ℝ, Implementable U ∧ ∃ x, Stochastic x ∧ 0 < grossGain U x := by
   let U : Table (Fin 2) ℝ := fun i j => if j = 0 then 0 else if i = 0 then 1 else 2

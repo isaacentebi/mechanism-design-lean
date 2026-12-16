@@ -101,9 +101,10 @@ theorem Dual.support (d : Dual v u r p) (free : p ∅ = 0)
   exact ⟨⟨d.prices,free,fun i b => (d.cover i b).trans_eq (profit i).symm,
     fun σ => (d.revenue σ).trans_eq full.symm⟩, profit, full⟩
 
-/-- For finite buyers and goods with zero value for nothing, the same
-anonymous prices support every efficient assignment exactly when the
-whole and fractional CAP2 optima agree. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing, one
+common nonnegative bundle price list with the empty bundle free gives every buyer a best bundle
+by value minus price and the seller maximum partition receipts in every efficient assignment
+exactly when fractional CAP2 cannot beat whole assignments. -/
 theorem cap2_iff (empty : ∀ i, v i ∅ = 0) :
     (∃ p, ∀ a : Assignment I G, value held v univ = ∑ i, v i (held a i) → Supports v a p) ↔
       value held v univ = Z₂ v := by
@@ -116,9 +117,10 @@ theorem cap2_iff (empty : ∀ i, v i ∅ = 0) :
     refine ⟨fun b => if b = ∅ then 0 else p b, fun a best => ?_⟩
     exact ((d.normalize empty).support (by simp) (e.trans (eq.symm.trans best))).1
 
-/-- With finite buyers and goods and zero value for nothing, an assignment
-admits supporting anonymous bundle prices exactly when it attains the
-fractional CAP2 optimum. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing, a
+whole assignment allowing unsold goods admits common nonnegative bundle prices with the empty
+bundle free that maximize each buyer’s value minus price and match the seller’s best partition
+receipts exactly when the assignment attains the fractional CAP2 maximum. -/
 theorem supports_iff (empty : ∀ i, v i ∅ = 0) (a : Assignment I G) :
     (∃ p, Supports v a p) ↔ (∑ i, v i (held a i)) = Z₂ v := by
   constructor
@@ -130,9 +132,10 @@ theorem supports_iff (empty : ∀ i, v i ∅ = 0) (a : Assignment I G) :
     obtain ⟨p,s⟩ := (cap2_iff empty).mpr e
     exact ⟨p,s a (e.trans eq.symm)⟩
 
-/-- With finite buyers and goods and zero value for nothing, anonymous
-bundle prices support some assignment exactly when fractional CAP2 has
-an optimal zero-one solution. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing, some
+assignment at common nonnegative bundle prices with the empty bundle free gives buyers their
+best values minus prices and the seller maximum partition receipts exactly when fractional CAP2
+has an optimum with all quantities and partition weights zero or one. -/
 theorem anonymous_iff (empty : ∀ i, v i ∅ = 0) :
     (∃ a p, Supports v a p) ↔ IntegerOptimum v := by
   rw [integer_iff empty]

@@ -38,10 +38,10 @@ theorem Rule.offsets (h : Rule v g) (o : A) :
   simp only [ite_eq_right ao, ite_eq_right bo]
   linarith
 
-/-- With finitely many agents, at least three outcomes and unrestricted
-private value differences, an onto rule satisfying every unilateral pair
-inequality maximizes a weighted sum of values minus fixed outcome offsets,
-with nonnegative weights adding to one. -/
+/-- For finitely many agents who can each report any private value vector up to a constant, if every
+outcome can win and swapping two types’ outcomes for one agent with other reports fixed never raises
+their combined value, a rule with at least three outcomes maximizes weighted total value minus a
+fixed offset per outcome for fixed nonnegative agent weights summing to one. -/
 theorem Rule.affine (h : Rule v g) (three : Arrow.Three A) : AffineMaximizer v g := by
   obtain ⟨o, _⟩ := id three
   obtain ⟨w, hw, one, eval⟩ := h.weights three
@@ -61,10 +61,11 @@ theorem Rule.affine (h : Rule v g) (three : Arrow.Three A) : AffineMaximizer v g
   unfold aggregate
   linarith
 
-/-- Theorem 4.2.15. With finite agents, at least three outcomes, unrestricted
-private value differences and an onto dominant-strategy quasilinear mechanism,
-some nonnegative weights summing to one give finite lower bounds and no
-negative cycles in the weighted outcome network. -/
+/-- For finitely many quasilinear agents who can each report any private value vector up to a
+constant, if truth is a dominant strategy and the rule reaches every outcome in a set of at least
+three, some nonnegative agent weights summing to one give finite arc costs and no negative finite
+cycle, with each arc costing the infimum of its destination’s weighted advantage when it wins
+(Theorem 4.2.15). -/
 theorem weighted_network (three : Arrow.Three A) (hv : Rich v) (hg : Surjective g)
     {P : I → (I → T) → ℝ} (hp : DSIC v g P) :
     ∃ w : I → ℝ, (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧
@@ -85,10 +86,10 @@ theorem full_rich [Finite A] : Rich (full I A) := by
   have := hb (Set.mem_range_self a)
   linarith
 
-/-- Roberts's theorem 4.2.14. For finite agents with all nonnegative private
-value vectors over finitely many outcomes, at least three, every onto
-dominant-strategy quasilinear rule maximizes weighted value minus outcome
-offsets for some nonnegative weights summing to one. -/
+/-- For finitely many quasilinear agents who can each report any nonnegative private value vector
+over a finite set of at least three outcomes, if every outcome is attainable and truth is a dominant
+strategy, the rule always maximizes weighted total value minus a fixed offset per outcome for fixed
+nonnegative agent weights summing to one (Roberts’s Theorem 4.2.14). -/
 theorem roberts [Finite A] (three : Arrow.Three A) {f : (I → Values A) → A} (onto : Surjective f)
     {P : I → (I → Values A) → ℝ} (hp : DSIC (full I A) f P) :
     AffineMaximizer (full I A) f := (of_dsic full_rich onto hp).affine three

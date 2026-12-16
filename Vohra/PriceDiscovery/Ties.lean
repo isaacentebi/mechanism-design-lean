@@ -43,16 +43,19 @@ theorem shift_marginal (v : Profile I) (d : I → ℝ) (i : I) :
 
 variable {v v' : Profile I} {c : Time → ℝ}
 
-/-- At each time and for each two-good bidder all four bundles are demanded, because the posted
-prices differ from the buyer's values by a common amount. -/
+/-- With two goods and finitely many buyers maximizing arbitrary real private value minus price,
+all four bundles tie for every buyer whenever each personalized price equals that buyer’s bundle
+value minus their contribution to maximum welfare plus a common offset. -/
 theorem all_demanded (c : Time → ℝ) (v : Profile I) (t : Time) (i : I) (x : Bundle) :
     Demand (v i) (ties c v t i) x := by
   intro y
   unfold ties
   linarith
 
-/-- At these personalized prices, two profiles give identical demand correspondences along the
-first path precisely when each bidder's values differ by a constant across bundles. -/
+/-- With two goods and finitely many buyers maximizing arbitrary real private value minus price,
+if each personalized quote equals the buyer’s bundle value minus their welfare contribution plus
+a common offset, two profiles give identical full demands along the first path exactly when each
+buyer’s values differ by a constant across bundles. -/
 theorem same_iff_shift :
     sameReports (ties c) v v' ↔ ∃ d, v' = shift v d := by
   constructor
@@ -72,8 +75,10 @@ theorem same_iff_shift :
     unfold shift ties
     linarith
 
-/-- When receiving nothing is worth zero, matching all demands on the first path forces the two
-original valuation profiles to be identical. -/
+/-- With two goods and finitely many buyers maximizing real private value minus price and
+valuing nothing at zero in both profiles, if each quote equals the first profile’s bundle value
+minus that buyer’s welfare contribution plus a common offset, matching all demands along that
+path forces the two profiles to be identical. -/
 theorem normalized_identical (h : sameReports (ties c) v v')
     (hv : ∀ i, v i noneB = 0) (hv' : ∀ i, v' i noneB = 0) : v' = v := by
   obtain ⟨d,rfl⟩ := same_iff_shift.mp h
@@ -100,25 +105,30 @@ theorem efficient_of_posted {r : Allocation I} (h : EfficientAt (ties c v finish
   simp only [ties, sum_add_distrib, sum_sub_distrib] at he
   linarith
 
-/-- With the common offset zero at the end, choosing a seller-revenue maximizer from the final
-prices alone allocates efficiently, gives each bidder a demanded bundle and charges exactly its
-VCG price for every real profile. -/
+/-- With two goods and finitely many buyers maximizing arbitrary real private value minus price,
+if each personalized price equals the buyer’s bundle value minus their welfare contribution plus
+a common offset ending at zero, maximizing final receipts allocates efficiently and gives every
+buyer a demanded bundle at its VCG charge. -/
 theorem ties_implement (hc : c finish = 0) (v : Profile I) :
     PostedVCG (ties c) v (sellerChoice (ties c v finish)) := by
   have h := efficient_of_posted (sellerChoice_efficient (ties c v finish))
   refine ⟨h, fun i => ⟨all_demanded _ _ _ _ _,?_⟩⟩
   rw [efficient_charge h, ties, hc, add_zero]
 
-/-- Under the printed rules, a constant path of real personalized bundle prices implements the
-VCG outcome simultaneously for all two-good profiles of any finite bidder set. -/
+/-- With two goods and finitely many buyers maximizing arbitrary real private value minus price,
+constant personalized prices that may be negative can ensure matching full demands along one
+path force identical paths and implement VCG on every profile by maximizing final receipts. -/
 theorem constant_path :
     ∃ P : Auction I, PathOn Set.univ P ∧ (∀ v t, P v t = P v finish) ∧
       ∀ v, PostedVCG P v (sellerChoice (P v finish)) := by
   exact ⟨ties (fun _ => 0), path_on _ monotone_const, fun _ _ => rfl,
     fun v => ties_implement rfl v⟩
 
-/-- Even requiring each bundle price to increase strictly and continuously does not repair the
-printed claim when negative prices are allowed. -/
+/-- (Counterexample to Theorem 5.6.1) With two goods and finitely many buyers maximizing
+arbitrary real private value minus price, continuous strictly rising personalized prices with
+unrestricted starting quotes and possible subsidies can implement VCG on every profile by
+maximizing final receipts while ensuring that matching full demands along one path force
+identical paths. -/
 theorem increasing_path :
     ∃ P : Auction I, PathOn Set.univ P ∧
       (∀ v i x, StrictMono (fun t => P v t i x) ∧ Continuous (fun t => P v t i x)) ∧
@@ -135,9 +145,11 @@ theorem increasing_path :
     exact add_lt_add_right (h hab) _
   exact continuous_const.add (continuous_subtypeVal.sub continuous_const)
 
-/-- The negation of the claimed obstruction in 5.6.1 holds for every valid nonsubstitutes
-bidder and any class of substitutes opponents, since the same auction rule works on the whole
-domain. -/
+/-- (Theorem 5.6.1 under equation 5.6) With two goods and finitely many buyers maximizing
+arbitrary real private value minus price, fixing one buyer’s values and restricting all others
+to gross substitutes cannot rule out VCG if personalized prices may start anywhere and be
+negative, must never fall and must follow identical paths whenever full demands agree along one
+path. -/
 theorem no_obstruction (i : I) (bad : Bundle → ℝ) :
     ¬ ∃ D : Set (Profile I),
       (∀ v ∈ D, v i = bad ∧ ∀ j, j ≠ i → Substitutes (v j)) ∧

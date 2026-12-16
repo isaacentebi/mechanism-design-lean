@@ -11,10 +11,12 @@ noncomputable section
 variable {I T : Type} [Fintype I] [DecidableEq I] [Fintype T] [LinearOrder T]
   {F : Prior I T} {f v : T → ℝ}
 
-/-- In a finite i.i.d. single-object sale with strictly increasing
-private values, the same ironed scores solve the interim program,
-its partial Lagrange dual and the actual truthful revenue problem.
-The seller's expected revenue is bidder count times the interim optimum. -/
+/-- For n ≥ 1 bidders maximizing expected private value minus payment with common strictly
+increasing values and independent draws from one finite ordered distribution with positive type
+probabilities, the same ironed scores solve OPT6 and its partial dual and yield a one-object auction
+that is truthful and voluntary at every profile and earns n times the per-bidder optimum, the
+maximum among Bayesian truthful lotteries with unrestricted charges, optional withholding and
+interim participation at zero. -/
 theorem opt6_myerson (law : Common F f) (i : I) (hv : StrictMono v) :
     ∃ w, let raw := virtual f v
          let x := sale I w
@@ -49,9 +51,10 @@ theorem top_score {m : T} (greatest : ∀ t, t ≤ m) (pos : 0 < f m)
   simp [x, mul_ite, virtual, last] at h
   exact le_of_mul_le_mul_left h pos
 
-/-- Theorem 6.2.8 with a strictly positive top value. The optimal
-multipliers for a finite i.i.d. full-support auction have a first
-strictly positive ironed score and no decrease above it. -/
+/-- For one object and n ≥ 1 independent draws from one finite ordered distribution with positive
+type probabilities, if the greatest type has positive private value then some optimal multipliers
+for nonnegative nondecreasing common interim chances subject to upper-tail bounds make the ironed
+virtual values nondecreasing and strictly positive exactly from a cutoff onward (6.2.8). -/
 theorem positive_dual (law : Common F f) (i : I) {m : T}
     (greatest : ∀ t, t ≤ m) (pos : 0 < v m) :
     ∃ w k, Ironed f (virtual f v) w ∧
@@ -63,7 +66,7 @@ theorem positive_dual (law : Common F f) (i : I) {m : T}
   · exact (pos.not_ge ((top_score greatest (law.positive m) h).trans (no m))).elim
   exact ⟨w, k, h, above, below, best⟩
 
-/-- Even one nonnegative variable of unit weight cannot meet a negative upper bound. -/
+/-- One nonnegative variable with weight 1 cannot satisfy a tail bound of −1. -/
 theorem negative_capacity : ¬∃ x : Fin 1 → ℝ, Chain (fun _ => 1) (fun _ => -1) x := by
   rintro ⟨x, n, b⟩
   have e := b 0
@@ -72,9 +75,9 @@ theorem negative_capacity : ¬∃ x : Fin 1 → ℝ, Chain (fun _ => 1) (fun _ =
   norm_num at *
   linarith
 
-/-- Three equal positive coefficients and equal unit capacities admit
-an optimal vector that puts all its mass on the first coordinate.
-Moving a unit from the second to the third would make the second negative. -/
+/-- With three nonnegative variables, unit weights, unit objective coefficients and all weighted
+tail bounds equal to 1, the vector (1, 0, 0) is optimal but moving one unit from the second variable
+to the last makes the second variable negative. -/
 theorem move_fails :
     let a : Fin 3 → ℝ := fun _ => 1
     let x : Fin 3 → ℝ := fun i => if i = 0 then 1 else 0

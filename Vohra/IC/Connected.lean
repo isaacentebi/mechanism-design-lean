@@ -31,7 +31,9 @@ theorem continuous_surplus (hg : Function.Surjective g)
   rw [hh]
   exact Continuous.finset_sup' _ fun a _ => (hv a).sub continuous_const
 
-/-- 4.3.4. On a connected type space with finitely many offered outcomes and continuous private value for each, any two quasilinear truthful payment schedules for the same onto allocation differ by a constant. -/
+/-- With other reports fixed, if the type space is connected and a rule reaches every one of
+finitely many outcomes whose private values vary continuously with type, any two schedules making
+honesty maximize value minus charge differ by a constant (4.3.4). -/
 theorem connected_revenue [ConnectedSpace T] (hg : Function.Surjective g)
     (hv : ∀ a, Continuous (fun t => v t a)) : RevenueEquivalent (table v g) := by
   intro p q hp hq

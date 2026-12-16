@@ -104,15 +104,20 @@ theorem Trace.spent (h : Trace m v mode (fixed δ) 0 n p) : (n : ℝ) * δ ≤ t
     rw [Nat.cast_succ, add_mul, one_mul]
     exact (add_le_add_left ih _).trans u.total
 
-/-- At a fixed positive step, i-Bundle has a finite bound on the number
-of rounds for arbitrary nonnegative real values and either update order. -/
+/-- In a finite bundle market with at least one assignment and nonnegative real values (zero for
+nothing), if the seller maximizes receipts, buyers each bid for one best bundle by value minus
+price and each round raises a nonempty subset of unmatched positive-surplus bids by a fixed
+amount δ > 0 from prices starting at zero, the number of rounds cannot exceed the sum of (value
++ δ)/δ over all buyer and bundle pairs. -/
 theorem Trace.length (hv : Normal e v) (pos : 0 < δ)
     (h : Trace m v mode (fixed δ) 0 n p) :
     n ≤ ⌊total (fun i x => v i x + δ) / δ⌋₊ :=
   Nat.le_floor ((le_div_iff₀ pos).mpr (h.spent.trans (total_mono (h.ceiling hv pos))))
 
-/-- For any fixed positive step and any mode that can select a nonempty
-subset of conflicts, every prefix from zero can reach a stopping round. -/
+/-- In a finite bundle market with at least one assignment and nonnegative real values (zero for
+nothing), any run from zero can reach a stop if the seller maximizes receipts, buyers each bid
+for one best bundle by value minus price and the rule always allows a fixed positive raise on
+some nonempty subset of unmatched bids with positive surplus while any remain. -/
 theorem complete (hv : Normal e v) (sel : Selectable mode) (pos : 0 < δ)
     (prev : Trace m v mode (fixed δ) 0 n p) :
     ∃ t q a, Trace m v mode (fixed δ) p t q ∧ Halt m v q a := by
@@ -156,17 +161,21 @@ theorem Trace.unit (hv : Normal e v) (integer : Integral v)
       · rw [add_zero]
         exact ih.2 i x
 
-/-- Lemma 5.4.9. Starting at zero with unit raises and normalized
-nonnegative integer values, every stopping assignment maximizes welfare
-and the final personalized prices are optimal in DP3. -/
+/-- (Lemma 5.4.9) In a finite bundle market with at least one assignment and nonnegative integer
+values (zero for nothing), if the seller maximizes receipts, each buyer bids for one best bundle
+by value minus price and each round raises only a nonempty subset of unmatched bids with
+positive surplus by one starting at zero, every stopping assignment maximizes welfare and the
+final personalized prices minimize maximum receipts plus buyers’ best net payoffs. -/
 theorem efficient (hv : Normal e v) (integer : Integral v)
     (h : Trace m v mode (fixed 1) 0 n p) (done : Halt m v p a) :
     value m v univ = ∑ i, v i (m a i) ∧ Optimal m v (surplus v p) (revenue m p) p := by
   have hp := h.normal hv (normal_zero e)
   exact (done.clears hv hp (h.unit hv integer).2).optimal hv hp
 
-/-- Both the parallel and serial versions reach an efficient assignment
-from zero with unit steps on a normalized nonnegative integer market. -/
+/-- In a finite bundle market with at least one assignment and nonnegative integer values (zero
+for nothing), an efficient stop is reachable from zero if the seller maximizes receipts, buyers
+each bid for one best bundle by value minus price and the rule always permits raising a nonempty
+subset of unmatched bids with positive surplus by one while any remain. -/
 theorem termination (m : A → I → B) (hv : Normal e v) (integer : Integral v)
     (sel : Selectable mode) :
     ∃ n p a, Trace m v mode (fixed 1) 0 n p ∧ Halt m v p a ∧
@@ -175,9 +184,11 @@ theorem termination (m : A → I → B) (hv : Normal e v) (integer : Integral v)
     (Trace.refl (m := m) (start := 0))
   exact ⟨n, p, a, h, done, (efficient hv integer h done).1⟩
 
-/-- With a fixed positive increment and arbitrary normalized nonnegative
-real valuations, terminal welfare misses the optimum by at most one
-increment per buyer. -/
+/-- In a finite bundle market with at least one assignment and nonnegative real values (zero for
+nothing), if the seller maximizes receipts, each buyer bids for one best bundle by value minus
+price and each round raises only a nonempty subset of unmatched bids with positive surplus by a
+fixed positive amount from zero until none remain, final welfare falls short of its maximum by
+at most one increase per buyer. -/
 theorem approximate (hv : Normal e v) (pos : 0 < δ)
     (h : Trace m v mode (fixed δ) 0 n p) (done : Halt m v p a) :
     value m v univ ≤ (∑ i, v i (m a i)) + Fintype.card I * δ := by

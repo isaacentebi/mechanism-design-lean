@@ -82,9 +82,9 @@ theorem Positive.coherent (h : Positive f) : Coherent f := by
   rw [Set.pair_comm] at b
   exact a.symm.trans b
 
-/-- Theorem 2.2.1. With finitely many voters and unrestricted strict
-rankings, a strategy-proof choice must survive every change of ballots
-that preserves each voter's earlier comparisons in favor of the winner. -/
+/-- For finitely many voters and all strict ballot profiles, if a rule picks one winner and no
+voter can benefit by changing only their own report, that winner stays chosen whenever each
+voter preserves every earlier comparison in the winner’s favor (2.2.1). -/
 theorem strategyproof_positive [Finite I] (h : StrategyProof f) : Positive f := by
   classical
   let := Fintype.ofFinite I
@@ -147,6 +147,10 @@ def ranking (hp : Pareto f) (hc : Coherent f) (P : Profile I A) : Ranking A wher
   total := beats_total hp P
   trans := beats_trans hp hc
 
+/-- If a rule on all strict profiles picks one winner, rejects every unanimously beaten option
+and never switches between winners with unchanged votes on their pair, ranking x above
+distinct y whenever x can win with that split yields a strict social ranking respecting
+unanimity and using only each pair’s votes. -/
 theorem ranking_arrovian (hp : Pareto f) (hc : Coherent f) : Arrovian id (ranking hp hc) := by
   constructor
   · intro P x y e all
@@ -159,6 +163,9 @@ theorem ranking_arrovian (hp : Pareto f) (hc : Coherent f) : Arrovian id (rankin
     rw [joint_id, joint_id] at e
     simp only [ranking, Beats, e]
 
+/-- For finitely many voters and all strict profiles on at least three alternatives, a rule
+picking one winner, rejecting every unanimously beaten option and never switching between
+winners with unchanged votes on their pair always selects one fixed voter’s favorite. -/
 theorem dictator_of_coherent [Finite I] (t : Three A) (hp : Pareto f) (hc : Coherent f) :
     Dictator f := by
   obtain ⟨i, hi⟩ := (arrow t _).mp (ranking_arrovian hp hc)
@@ -166,16 +173,17 @@ theorem dictator_of_coherent [Finite I] (t : Three A) (hp : Pareto f) (hc : Cohe
   rw [← hi P]
   exact ⟨e, P, rfl, rfl⟩
 
-/-- Muller–Satterthwaite. With finitely many voters and all strict
-rankings of at least three alternatives, every Pareto and monotone
-choice rule always selects a fixed voter's top alternative. -/
+/-- For finitely many voters and all strict profiles on at least three alternatives, a rule
+picking one winner always selects one fixed voter’s favorite if it rejects every unanimously
+beaten option and keeps the winner whenever each voter preserves every comparison in its favor
+(Muller–Satterthwaite, 2.2.2). -/
 theorem muller_satterthwaite [Finite I] (t : Three A) (hp : Pareto f) (h : Positive f) :
     Dictator f :=
   dictator_of_coherent t hp h.coherent
 
-/-- Gibbard–Satterthwaite. With finitely many voters and all strict
-rankings of at least three alternatives, every Pareto and strategy-proof
-choice rule always selects a fixed voter's top alternative. -/
+/-- For finitely many voters and all strict profiles on at least three alternatives, a rule
+picking one winner always selects one fixed voter’s favorite if it rejects every unanimously
+beaten option and no voter can gain by misreporting alone (Gibbard–Satterthwaite, 2.2.3). -/
 theorem gibbard_satterthwaite [Finite I] (t : Three A) (hp : Pareto f)
     (h : StrategyProof f) : Dictator f :=
   muller_satterthwaite t hp (strategyproof_positive h)

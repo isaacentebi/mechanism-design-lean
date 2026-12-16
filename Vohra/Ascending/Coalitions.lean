@@ -128,8 +128,10 @@ theorem exists_minimal (sub : T ⊆ active v p) (no : ¬CanServe m e v p T) :
   exact (card_lt_card hs).not_ge (least S
     (mem_filter.mpr ⟨mem_powerset.mpr (hs.1.trans k), miss⟩))
 
-/-- Every finite overdemanded market contains a minimally undersupplied
-coalition of active bidders. -/
+/-- With finitely many buyers, bundles and assignments and real personalized prices, if some
+revenue maximizer gives each buyer a best bundle by value minus price or nothing but none serves
+all buyers with positive surplus, some group of these buyers cannot be served together even
+though each proper subgroup can. -/
 theorem Overdemand.minimal (h : Overdemand m e v p) : ∃ K, MinimalShortage m e v p K := by
   obtain ⟨K, _, ok⟩ := exists_minimal (Subset.refl _) h.2
   exact ⟨K, ok⟩

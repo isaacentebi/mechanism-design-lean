@@ -183,6 +183,9 @@ theorem dual (m : A → I → B) (hv : Normal e v) (hp : Normal e p) :
   ⟨surplus_nonneg hv hp, value_nonneg _ _ hp.nonneg _, hp.nonneg,
     fun i b => by linarith [net_le v p i b], sales_le _ _⟩
 
+/-- For finitely many buyers and bundles, a finite nonempty set of assignments and nonnegative
+real values and personalized prices with the empty bundle free and worth zero, maximum receipts
+plus the sum of buyers’ best values minus prices is at least the maximum total value. -/
 theorem weak (m : A → I → B) (hv : Normal e v) (hp : Normal e p) :
     value m v univ ≤ bound m v p := (dual m hv hp).coalition univ
 
@@ -200,8 +203,10 @@ theorem Clears.optimal (hv : Normal e v) (hp : Normal e p) (h : Clears m v p a) 
   have eq := le_antisymm (assignment_le m v univ a) ((weak m hv hp).trans_eq h.tight)
   exact ⟨eq.symm, (optimal_iff hv.nonneg).mpr ⟨dual _ hv hp, h.tight.trans eq⟩⟩
 
-/-- For nonnegative normalized valuations and prices, a clearing
-assignment exists exactly when the price bound equals efficient welfare. -/
+/-- For finitely many buyers and bundles, a finite nonempty set of assignments and nonnegative
+real values and personalized prices with the empty bundle free and worth zero, maximum receipts
+plus buyers’ best net payoffs equal maximum welfare exactly when some assignment maximizing
+receipts gives every buyer a bundle tied for best value minus price. -/
 theorem clears_iff (hv : Normal e v) (hp : Normal e p) :
     (∃ a, Clears m v p a) ↔ bound m v p = value m v univ := by
   constructor

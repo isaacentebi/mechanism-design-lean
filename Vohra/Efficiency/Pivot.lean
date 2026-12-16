@@ -38,8 +38,10 @@ theorem efficient_eq (hg : Efficient (privateValue m v) g) (r : I → T) :
   obtain ⟨a, ha⟩ := attains m (bids v r) univ
   exact le_antisymm (ha.trans_le (hg r a)) (assignment_le m _ _ _)
 
-/-- Finite private bundle values, an efficient choice and pivot charges
-give each buyer their marginal product and leave the seller the remainder. -/
+/-- For finitely many buyers with real private bundle values, when a rule maximizes reported
+welfare over a finite nonempty set of assignments and charges Clarke pivot prices, each buyer’s
+value minus charge equals the welfare lost by removing them and the seller receives the
+remainder. -/
 theorem pivot_shares (hg : Efficient (privateValue m v) g) (r : I → T) :
     (fun i => bids v r i (m (g r) i) - pivotCharge m v g i r) = marginal m (bids v r) ∧
     ∑ i, pivotCharge m v g i r = balance m (bids v r) (marginal m (bids v r)) := by
@@ -54,9 +56,10 @@ theorem pivot_shares (hg : Efficient (privateValue m v) g) (r : I → T) :
   rw [← e, sum_sub_distrib, efficient_eq hg r]
   ring
 
-/-- For nonnegative private bundle values and an efficient assignment,
-the VCG payoffs are in the core precisely under the agents-are-substitutes
-inequalities at that valuation profile. -/
+/-- For finitely many buyers reporting nonnegative real private bundle values over a finite
+nonempty set of assignments, if groups can share their best total value with the seller and earn
+zero alone, a welfare-maximizing assignment with Clarke pivot charges gives core payoffs exactly
+when removing any group costs at least the sum of its members’ separate welfare losses. -/
 theorem vcg_core_iff (hg : Efficient (privateValue m v) g) (r : I → T)
     (hv : ∀ i b, 0 ≤ bids v r i b) :
     Core m (bids v r) (fun i => bids v r i (m (g r) i) - pivotCharge m v g i r)
@@ -64,8 +67,10 @@ theorem vcg_core_iff (hg : Efficient (privateValue m v) g) (r : I → T)
   rw [(pivot_shares hg r).1, (pivot_shares hg r).2]
   exact marginal_core_iff hv
 
-/-- Under ASC with nonnegative private values, optimal personalized
-prices exist that agree with the VCG charges on all delivered bundles. -/
+/-- For finitely many buyers reporting nonnegative real private bundle values over a finite
+nonempty set of assignments, if removing each group costs at least the sum of its members’
+separate welfare losses, optimal nonnegative personalized prices can match every Clarke pivot
+charge on the bundles delivered by a welfare-maximizing rule. -/
 theorem vcg_prices (hg : Efficient (privateValue m v) g) (r : I → T)
     (hv : ∀ i b, 0 ≤ bids v r i b) (asc : ASC m (bids v r)) :
     ∃ p, Optimal m (bids v r) (marginal m (bids v r)) (∑ i, pivotCharge m v g i r) p ∧

@@ -55,9 +55,10 @@ theorem raise_ge (p : I → B → ℝ) (b : I → B) (K : Finset I) (pos : 0 ≤
   unfold raise
   split <;> simp [pos]
 
-/-- Lemma 5.4.7. For any positive increment applied to one chosen
-demanded bundle per selected bidder, the vector of lexicographic ranks
-weakly decreases. It changes exactly if some bidder was selected. -/
+/-- (Lemma 5.4.7) With finitely many possible bundles, at least one available, and real values
+and personalized prices, any positive increase on one chosen best bundle per selected buyer
+makes each such buyer’s best value minus price fall or stay fixed with fewer tied bundles and
+leaves everyone else’s choices unchanged. -/
 theorem rank_decreases (pos : 0 < δ) (d : ∀ i ∈ K, Demands v p i (b i)) :
     rank v (raise p b K δ) ≤ rank v p ∧ (rank v (raise p b K δ) ≠ rank v p ↔ K.Nonempty) := by
   have le := raise_ge p b K pos.le
@@ -136,6 +137,10 @@ theorem Step.mono (h : Step m v mode p q δ) : p ≤ q := by
   obtain ⟨a, b, K, move, rfl⟩ := h
   exact raise_ge _ _ _ move.positive.le
 
+/-- With finitely many buyers and bundles, a finite nonempty assignment set and real values and
+personalized prices, if the seller maximizes receipts and each buyer bids for one best bundle by
+value minus price, a positive raise on any nonempty subset of unmatched bids with positive
+surplus lowers each selected buyer’s surplus or leaves fewer ties at the same surplus. -/
 theorem Step.rank (h : Step m v mode p q δ) : Bundle.rank v q < Bundle.rank v p := by
   obtain ⟨a, b, K, move, rfl⟩ := h
   have both := rank_decreases (K := K) move.positive (fun i _ => move.buyers i)
@@ -162,9 +167,11 @@ theorem Trace.mono (h : Trace m v mode allowed p n q) : p ≤ q := by
   | refl => exact le_rfl
   | step _ u _ ih => exact ih.trans u.mono
 
-/-- Lemma 5.4.8. Along any nonempty sequence of actual price rounds,
-each with at least one active conflict and a positive increment, the
-product of the bidders' lexicographic ranks strictly decreases. -/
+/-- (Lemma 5.4.8) In a finite bundle market with at least one assignment and real values and
+personalized prices, if the seller maximizes receipts, each buyer bids for one best bundle by
+value minus price and each round raises only a nonempty subset of unmatched bids with positive
+surplus by a positive amount, over any nonempty run at least one buyer loses surplus or keeps it
+with fewer ties and nobody improves by that comparison. -/
 theorem Trace.rank (h : Trace m v mode allowed p n q) (pos : 0 < n) :
     Bundle.rank v q < Bundle.rank v p := by
   cases h with

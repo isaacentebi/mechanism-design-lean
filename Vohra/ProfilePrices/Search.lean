@@ -36,7 +36,10 @@ def obstruction (M : Market m n k) :
 
 variable {M : Market m n k}
 
-/-- For a finite market, the scan succeeds exactly when the original checker returns charges for every bidder and every fixed set of opponents’ reports. -/
+/-- For a fixed allocation on all combinations of a shared finite report set, with finitely many
+bidders and rational private values, the full scan finds no negative cycle exactly when the
+single-bidder checker returns charges for every bidder at every fixed combination of opposing
+reports. -/
 theorem obstruction_none_iff_payments :
     obstruction M = none ↔ ∀ i r, ∃ p, Checker.solve (M.input i r) = .payments p := by
   simp only [obstruction,List.findSome?_eq_none_iff,List.mem_finRange,mem_profiles,

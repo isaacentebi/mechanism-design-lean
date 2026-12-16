@@ -33,8 +33,9 @@ theorem IP.changeLeft (h : IP id d) (e : x ≠ y) (f : u ≠ y)
   · exact k.symm ▸ a
   exact h.compose k e f Set.inter_subset_right Set.subset_union_right (h.full k) a
 
-/-- If every strict ranking of at least three alternatives is available, a group
-that prevails on one ordered pair prevails on every ordered pair. -/
+/-- With all strict profiles on at least three alternatives, if 0–1 decisions by pair and
+exact supporters respect unanimity, pick one side per pair and avoid three-way cycles, any
+group winning on one ordered pair of distinct options wins on every such pair. -/
 theorem IP.neutral (h : IP id d) (t : Three A) (e : x ≠ y) (f : u ≠ v)
     (a : d x y S = 1) : d u v S = 1 := by
   by_cases k : u = y
@@ -69,8 +70,9 @@ theorem IP.upward (h : IP id d) (t : Three A) (e : x ≠ y)
   have no : S ∩ Tᶜ = ∅ := Set.eq_empty_of_forall_notMem fun _ k => k.2 (sub k.1)
   exact h.empty t e (no ▸ b)
 
-/-- With finitely many voters and unrestricted strict orders on at least three
-alternatives, every integer solution awards each pair to the side of one fixed voter. -/
+/-- For finitely many voters and all strict profiles on at least three alternatives, any 0–1
+decisions by pair and exact supporters that respect unanimity, pick one side per pair and
+avoid three-way cycles give a win precisely to groups containing one fixed voter. -/
 theorem IP.dictator [Finite I] (h : IP id d) (t : Three A) :
     ∃ i : I, ∀ (x y : A), x ≠ y → ∀ S : Set I, (d x y S = 1 ↔ i ∈ S) := by
   classical
@@ -97,9 +99,9 @@ theorem IP.dictator [Finite I] (h : IP id d) (t : Three A) :
 
 def Dictatorial (F : (I → Ranking A) → Ranking A) := ∃ i, ∀ P, F P = P i
 
-/-- Arrow's theorem for finite electorates and at least three alternatives with all
-strict rankings allowed says unanimity and pairwise independence hold exactly
-when the social ranking always copies a single fixed voter. -/
+/-- With finitely many voters and all strict ranking profiles on at least three alternatives,
+a strict social ranking respects unanimous preferences and uses only each pair’s own votes
+exactly when it always copies one fixed voter’s ranking (Arrow’s theorem, 2.1.4). -/
 theorem arrow [Finite I] (t : Three A) (F : (I → Ranking A) → Ranking A) :
     Arrovian id F ↔ Dictatorial F := by
   constructor

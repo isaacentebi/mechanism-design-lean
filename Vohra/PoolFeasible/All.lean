@@ -91,8 +91,9 @@ theorem mass_below (F : Law) (hn : 0 < n) (hs : 0 ≤ s) (hsr : s ≤ r)
       (fun t ht => by simp [chance, ht.2])]
   simp
 
-/-- For a continuous unit-interval density, positive bidder count and ordered cutoffs in the
-interval, every supply constraint from the reserve through the pooling cutoff binds. -/
+/-- For n ≥ 1 independent draws from one continuous density on [0,1] and cutoffs 0 ≤ r ≤ c ≤ 1, the
+rule giving nothing below r, efficient chances for r ≤ t < c and the pooled chance from c onward
+exhausts one-item supply on every upper tail starting between r and c inclusive. -/
 theorem tight (hf : ContinuousOn F.pdf unit) (hn : 0 < n)
     (hr : 0 ≤ r) (hc : c ≤ 1) (hs : s ∈ Icc r c) :
     (n : ℝ) * mass F (chance F n r c) s = 1 - F.cdf s ^ n := by
@@ -124,8 +125,9 @@ theorem tails (hf : ContinuousOn F.pdf unit) (hn : 0 < n)
     (pool_mono F n ⟨hr.trans hrc, hc⟩ hs hcs) (sub_nonneg.mpr (cdf_bounds F hs).2))
     (Nat.cast_nonneg n)
 
-/-- For a continuous density on [0,1], at least one bidder and ordered cutoffs in [0,1], the
-corrected rule (6.30) is feasible exactly when its top price fits the budget. -/
+/-- For n ≥ 1 independent draws from one continuous density on [0,1] and cutoffs 0 ≤ r ≤ c ≤ 1,
+giving nothing below r, efficient chances for r ≤ t < c and the pooled chance from c onward meets
+all one-item program constraints exactly when the top charge in (6.29) fits the budget. -/
 theorem feasible_iff {b : ℝ} (hf : ContinuousOn F.pdf unit) (hn : 0 < n)
     (hr : 0 ≤ r) (hrc : r ≤ c) (hc : c ≤ 1) :
     Feasible F n b (chance F n r c) ↔ price F n r c ≤ b := by
@@ -135,10 +137,10 @@ theorem feasible_iff {b : ℝ} (hf : ContinuousOn F.pdf unit) (hn : 0 < n)
     ⟨fun _ ht => (chance_mem F hn hc' ht r).1, chance_mono F hn r hc',
       hb, tails hf hn hr hrc hc⟩⟩
 
-/-- For at least one bidder, a positive continuous density on [0,1], strictly
-increasing virtual values and ordered cutoffs meeting the reserve and budget conditions, the
-corrected rule (6.30) is feasible with the stated top charge and tight supply bounds between the
-cutoffs. -/
+/-- For n ≥ 1 independent draws from a common positive continuous density on [0,1] with strictly
+increasing virtual values, if cutoffs 0 ≤ r ≤ c ≤ 1 give zero adjusted score at r and meet the
+budget with equality unless c = 1, the corrected rule (6.30) is feasible, has top charge (6.29) and
+exhausts supply on all tails starting in [r,c]. -/
 theorem candidate {F : Law} {n : ℕ} {b r c : ℝ} (h : Regular F) (hn : 0 < n)
     (cut : Cutoffs F n b r c) :
     Feasible F n b (chance F n r c) ∧ top (chance F n r c) = price F n r c ∧

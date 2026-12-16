@@ -65,7 +65,9 @@ theorem one_tail (F : Law) {A : ℝ → ℝ} (hm : MonotoneOn A unit)
   have h : t ∈ unit := ⟨hs.1.trans ht.1,ht.2⟩
   exact mul_le_of_le_one_right (F.nonneg _ h) (hu _ h)
 
-/-- With one bidder under the example density and budget 7/32, the two-threshold lottery satisfies every LR constraint with lower cutoff 3/16 and upper cutoff 1/4. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and budget
+7/32, choosing the threshold 3/16 or 1/4 with equal probability meets every one-item LR constraint,
+including the binding top charge. -/
 theorem lottery_LR : LR law 1 budget (3/16) (1/4) lottery := by
   refine ⟨by norm_num,by norm_num,by norm_num,lottery_mono.monotoneOn _,
     fun t _ => (lottery_bounds t).1,lottery_zero,?_,?_,?_⟩
@@ -78,7 +80,9 @@ theorem lottery_LR : LR law 1 budget (3/16) (1/4) lottery := by
   exact one_tail law (lottery_mono.monotoneOn _) (fun t _ => (lottery_bounds t).2)
     s ⟨by linarith [hs.1],hs.2⟩
 
-/-- For the example density the two-threshold lottery has virtual revenue 360/4096, the mean of the two posted-price revenues. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0), the equal
+lottery over thresholds 3/16 and 1/4 has virtual surplus 360/4096, the average revenue of the two
+posted prices. -/
 theorem lottery_revenue : revenue law lottery = 360/4096 := by
   have ha : (3/16:ℝ) ∈ unit := by norm_num [unit]
   have hb : (1/4:ℝ) ∈ unit := by norm_num [unit]
@@ -96,7 +100,8 @@ theorem lottery_revenue : revenue law lottery = 360/4096 := by
       rw [posted_revenue positive ha,posted_revenue positive hb,cdf ha,cdf hb]
       norm_num
 
-/-- At the exhibited feasible cutoffs the objective printed in LR for this one-bidder lottery is 360/4096. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and budget
+7/32, the LR objective for a fair lottery over the two cutoffs 3/16 and 1/4 equals 360/4096. -/
 theorem lottery_objective : objective law (3/16) (1/4) lottery = 360/4096 := by
   rw [← revenue_eq_objective positive lottery_LR,lottery_revenue]
 

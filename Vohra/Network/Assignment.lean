@@ -21,8 +21,9 @@ def needs : W ⊕ J → ℝ
 
 variable {x : W → J → ℝ}
 
-/-- The assignment network balances exactly when every worker sends
-one unit and every job receives one unit. -/
+/-- With finite sets of workers and jobs and real flows only from workers to jobs, the
+balances for unit supplies and unit demands hold exactly when every row and column of the
+flow table sums to one. -/
 theorem balanced :
     balance (net x) = needs ↔ (∀ w, ∑ j, x w j = 1) ∧ (∀ j, ∑ w, x w j = 1) := by
   constructor
@@ -46,9 +47,10 @@ private theorem one_entry {A : Type} [Fintype A] {f : A → ℝ}
   have cc : (univ.filter fun a => f a = 1).card = 1 := by exact_mod_cast c
   simpa using card_eq_one_iff_existsUnique.mp cc
 
-/-- Example 2. On finite workers and jobs, every integral feasible
-flow with unit supplies, demands and capacities and arcs only from
-workers to jobs gives a bijection, with a unit precisely on its pairs. -/
+/-- In Example 2, if each of finitely many workers supplies one unit, each of finitely many
+jobs demands one and only worker-to-job arcs carry flow, an integer flow meeting these
+balances with each entry between zero and one pairs each worker with exactly one job and
+vice versa. -/
 theorem assignment (h : Feasible (net x) needs 0 (net (fun _ _ => 1)))
     (integer : ∀ i j, ∃ z : ℤ, x i j = z) :
     ∃ e : W ≃ J, ∀ i j, x i j = 1 ↔ e i = j := by
@@ -71,8 +73,9 @@ theorem assignment (h : Feasible (net x) needs 0 (net (fun _ _ => 1)))
   rintro rfl
   exact hw i
 
-/-- In a finite assignment network a bijection sends a feasible
-integral unit flow along precisely the worker-job pairs it selects. -/
+/-- For finite sets of workers and jobs with every worker-to-job arc available, any
+one-to-one matching covering both sets yields a feasible integer flow for unit supplies,
+demands and capacities by sending one unit on matched pairs and zero elsewhere. -/
 theorem from_assignment [DecidableEq J] (e : W ≃ J) :
     let y (i : W) (j : J) := if e i = j then (1:ℝ) else 0
     Feasible (net y) needs 0 (net (fun _ _ => 1)) ∧ ∀ i j, ∃ z : ℤ, y i j = z := by

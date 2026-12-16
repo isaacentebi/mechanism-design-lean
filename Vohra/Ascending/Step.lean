@@ -40,8 +40,9 @@ theorem net_after (d : Demands v p i b) (K : Finset I) :
   unfold Demands at d
   split <;> linarith
 
-/-- With integral prices and values, every selected buyer's best surplus
-falls by exactly one, while every other buyer's surplus is unchanged. -/
+/-- For a finite nonempty set of bundles and integer values and personalized prices, raising by
+one the prices of all bundles tied for best value minus price for each selected buyer lowers
+each selected buyer’s best payoff by one and leaves all others’ payoffs unchanged. -/
 theorem surplus_after (hv : Integral v) (hp : Integral p) (K : Finset I) (i : I) :
     surplus v (adjust v p K) i = surplus v p i + buyerChange K i := by
   obtain ⟨b, d⟩ := demand_exists v p i
@@ -55,8 +56,9 @@ theorem surplus_after (hv : Integral v) (hp : Integral p) (K : Finset I) (i : I)
   unfold buyerChange
   split <;> linarith
 
-/-- Lemma 5.4.2. At integral prices with integral values every currently
-demanded bundle remains demanded after the simultaneous adjustment. -/
+/-- (Lemma 5.4.2) For a finite nonempty set of bundles and integer values and personalized
+prices, raising by one the prices of all bundles tied for best value minus price for any
+selected buyers preserves every buyer’s previous best choices. -/
 theorem demand_mono (hv : Integral v) (hp : Integral p) (K : Finset I) (i : I) :
     demand v p i ⊆ demand v (adjust v p K) i := by
   intro b d
@@ -110,8 +112,10 @@ theorem supply_count (d : Discardable m e) (hp : Prices e v p)
   obtain ⟨z, hz, sub⟩ := compatible_supply d hp.normal hp.fresh h
   exact lt_of_le_of_lt (card_le_card (inter_subset_inter (Subset.refl _) sub)) (count_lt bad hz)
 
-/-- For a minimally undersupplied set K at integral prices where only
-demanded bundles cost money, maximum revenue rises by exactly |K| − 1. -/
+/-- In a finite bundle market with at least one assignment and freedom to discard any buyer’s
+bundle, if personalized prices are nonnegative integers and the empty bundle and all undemanded
+bundles are free, a unit raise on every demanded bundle of a minimally undersupplied group of
+buyers with positive surplus increases maximum receipts by the group size minus one. -/
 theorem revenue_after (d : Discardable m e) (hp : Prices e v p)
     (h : MinimalShortage m e v p K) :
     revenue m (adjust v p K) = revenue m p + sellerChange K := by
@@ -175,8 +179,11 @@ theorem enters_supply (d : Discardable m e) (hp : Prices e v p)
     rw [count, inter_eq_left.mpr sub]
     linarith
 
-/-- A complete price adjustment decreases the DP3 objective by exactly
-one when valuations and prices are integral and unwanted bundles are free. -/
+/-- For finitely many buyers and bundles and a finite nonempty set of assignments allowing any
+buyer’s bundle to be discarded, with nonnegative integer values and personalized prices, the
+empty bundle free and worth zero and undemanded bundles free, a unit raise on every best bundle
+of a minimally undersupplied group of buyers with positive surplus lowers maximum receipts plus
+buyers’ best net payoffs by one. -/
 theorem progress (env : Market m e v) (hp : Prices e v p)
     (h : MinimalShortage m e v p K) :
     bound m v (adjust v p K) = bound m v p - 1 := by

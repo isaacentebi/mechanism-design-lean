@@ -46,7 +46,9 @@ theorem score_self (h : Regular F) (hc : c ∈ unit) :
   field_simp
   ring
 
-/-- For a regular law, the adjusted score has a zero between type zero and any chosen pooling cutoff in the unit interval. -/
+/-- If a continuous strictly positive density f on [0,1] has distribution function F and strictly
+increasing virtual values, every pooling cutoff c in [0,1] admits a reserve between zero and c where
+virtual value plus η divided by the density is zero for η = (1 − F(c))² / (c f(c) + 1 − F(c)). -/
 theorem exists_reserve (h : Regular F) (c : unit) :
     ∃ r : unit, (r : ℝ) ≤ c ∧ score F c r = 0 := by
   have hs : ContinuousOn (score F c) unit :=
@@ -67,7 +69,9 @@ theorem reserve_le (h : Regular F) (c : unit) : (reserve h c : ℝ) ≤ c :=
 theorem score_reserve (h : Regular F) (c : unit) : score F c (reserve h c) = 0 :=
   (exists_reserve h c).choose_spec.2
 
-/-- For a regular law and a pooling cutoff in the unit interval, the reserve is the only type in that interval with zero adjusted score. -/
+/-- For a continuous strictly positive density on [0,1] with strictly increasing virtual values and
+any pooling cutoff in [0,1], the reserve is the only type in [0,1] where virtual value plus the
+cutoff’s budget multiplier divided by the type’s density is zero. -/
 theorem reserve_eq_iff (h : Regular F) (c r : unit) : reserve h c = r ↔ score F c r = 0 := by
   refine ⟨fun e => e ▸ score_reserve h c, fun hr => Subtype.ext ?_⟩
   have he := (score_reserve h c).trans hr.symm
@@ -78,7 +82,9 @@ theorem reserve_eq_iff (h : Regular F) (c r : unit) : reserve h c = r ↔ score 
   · exact False.elim ((h.score_lt c.property r.property (reserve h c).property
       (gt.le.trans (reserve_le h c)) gt).ne he.symm)
 
-/-- For a regular law, the unique reserve varies continuously with the pooling cutoff on the full unit interval. -/
+/-- With a continuous strictly positive density on [0,1] and strictly increasing virtual values, the
+unique reserve where the adjusted score vanishes varies continuously as the pooling cutoff ranges
+from zero to one. -/
 theorem reserve_continuous (h : Regular F) : Continuous (reserve h) := by
   apply continuous_of_isClosed_graph
   have hg : Function.graph (reserve h) = {p : unit × unit | score F p.1 p.2 = 0} := by

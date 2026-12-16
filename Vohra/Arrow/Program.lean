@@ -74,8 +74,10 @@ theorem encode_eq (h : Arrovian b F) (P : R) (x y : A) [Decidable ((F P).pref x 
     rintro ⟨Q, e, a⟩
     exact k ((h.independent Q P x y e).mp a)
 
-/-- On any joint domain of strict rankings, every unanimous pairwise-independent
-social ranking gives a feasible integer solution with the same comparisons. -/
+/-- On any set of strict voter profiles, a strict social ranking that respects unanimity and
+uses only each pair’s own votes yields a 0–1 table indexed by the pair and its exact
+supporters that reproduces every comparison, picks one side per pair and rules out cycles of
+three. -/
 theorem Arrovian.toIP (h : Arrovian b F) : IP b (encode b F) ∧ Represents b (encode b F) F := by
   classical
   refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
@@ -115,8 +117,10 @@ def IP.rule (h : IP b d) (P : R) : Ranking A where
     have := h.complement P x z g
     exact ⟨g, by omega⟩
 
-/-- On any joint domain of strict rankings, every feasible integer solution
-determines a unanimous pairwise-independent strict social ranking. -/
+/-- On any set of strict voter profiles, a table of nonnegative integers indexed by pair and
+exact supporters that respects unanimity, picks exactly one side per pair and rules out
+three-way cycles on each allowed profile defines a strict social ranking using only each
+pair’s own votes. -/
 theorem IP.toArrovian (h : IP b d) : Arrovian b h.rule ∧ Represents b d h.rule := by
   refine ⟨⟨fun P x y e a => ⟨e, h.unanimous P x y e a⟩, ?_⟩, ?_⟩
   · intro P Q x y e
@@ -124,9 +128,10 @@ theorem IP.toArrovian (h : IP b d) : Arrovian b h.rule ∧ Represents b d h.rule
   · intro P x y e
     exact ⟨And.right, fun a => ⟨e, a⟩⟩
 
-/-- Theorem 2.1.5. On any set of admissible profiles, even if voters have
-different ballot sets or their rankings are linked, a unanimous independent
-social ranking is equivalent to feasible integer decisions on realizable comparisons. -/
+/-- On any set of strict voter profiles, including linked ballots, a strict social ranking
+respects unanimity and uses only each pair’s own votes exactly when a 0–1 table by pair and
+exact supporters reproduces it and respects unanimity, picks one side per pair and avoids
+three-way cycles on each allowed profile (2.1.5). -/
 theorem program_iff : Arrovian b F ↔ ∃ d, IP b d ∧ Represents b d F := by
   refine ⟨fun h => ⟨_, h.toIP⟩, ?_⟩
   rintro ⟨d, h, k⟩
@@ -156,9 +161,10 @@ abbrev Represents (b : R → Ranking A) (d : Decisions I A) (F : (I → R) → R
 
 variable {b : R → Ranking A} {d : Decisions I A} {F : (I → R) → Ranking A}
 
-/-- Theorem 2.1.3. On any common domain of strict rankings, a social ranking obeys
-unanimity and independence exactly when integer decisions satisfying
-(2.1)–(2.3) represent it. -/
+/-- When voters may freely combine strict ballots from one common set, a strict social ranking
+respects unanimity and uses only each pair’s own votes exactly when a 0–1 table by pair and
+exact supporters represents it and respects unanimity, picks one side per pair and avoids
+three-way cycles on all allowed profiles (2.1.3). -/
 theorem program_iff : Arrovian b F ↔ ∃ d, IP b d ∧ Represents b d F :=
   Domain.program_iff
 

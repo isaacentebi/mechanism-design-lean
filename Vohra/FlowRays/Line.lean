@@ -12,7 +12,9 @@ namespace Vohra.Network.Flow
 open scoped Pointwise
 noncomputable section
 
-/-- On a finite directed network no nonzero direction and its negative can both belong to the recession cone of a nonempty uncapacitated real unit-flow polyhedron. -/
+/-- If a finite directed network without capacity limits admits a nonnegative real unit
+flow between the given endpoints, no nonzero direction and its opposite both preserve every
+such flow at every nonnegative scale. -/
 theorem recession_salient {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop}
     {s t : V} (hne : (unitPoly E s t).Nonempty) :
     (recession (unitPoly E s t) : ConvexCone ℝ (Flow V)).Salient := by
@@ -22,7 +24,9 @@ theorem recession_salient {V : Type} [Fintype V] [DecidableEq V] {E : V → V �
   funext i j
   exact le_antisymm (neg_nonneg.mp (show 0 ≤ -d i j from hneg.1 i j)) (hd.1 i j)
 
-/-- Page 32, footnote 2, scope of the general assertion. With one vertex and one loop the signed balance equation alone defines a nonempty line with no extreme points, so the claimed representation by extreme points and extreme rays fails. -/
+/-- With one vertex and one loop, the balance equation alone allows every signed real flow
+and hence a whole line with no extreme points, so the representation by extreme points and
+extreme rays fails (page 32, footnote 2). -/
 theorem signed_line_counterexample :
     let P : Set (Flow Unit) := {x | balance x = 0}
     P = Set.univ ∧ P.Nonempty ∧ P.extremePoints ℝ = ∅ ∧

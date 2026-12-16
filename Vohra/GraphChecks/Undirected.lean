@@ -33,8 +33,9 @@ def path1234 : first.Walk one four :=
 def cycle123 : first.Walk one one :=
   .cons (v := two) (by decide) (.cons (v := three) (by decide) (.cons (by decide) .nil))
 
-/-- For the undirected graph in Figure 3.1, the stated degrees of 3 and
-2 are correct and the displayed path and triangle are both simple. -/
+/-- In the undirected graph with only edges 1–2, 1–3, 2–3 and 3–4, vertices 3 and 2 have
+degrees three and two respectively, 1–2–3–4 is a simple path and 1–2–3–1 is a simple cycle
+using distinct edges (Figure 3.1). -/
 theorem first_figure :
     first.degree three = 3 ∧ first.degree two = 2 ∧
     path1234.support = [one,two,three,four] ∧ path1234.IsPath ∧
@@ -67,8 +68,8 @@ private theorem tree_connected : tree.Connected := by
     | four => b.reachable.trans c.reachable
   exact ⟨fun i j => (walk i).symm.trans (walk j)⟩
 
-/-- In Figure 3.1 the three edges 12, 13 and 34 form a spanning tree
-and therefore the full undirected graph is connected. -/
+/-- In the undirected graph on vertices 1 through 4 with only edges 1–2, 1–3, 2–3 and 3–4,
+removing 2–3 leaves a spanning tree, so the original graph is connected (Figure 3.1). -/
 theorem spanning_tree : tree ≤ first ∧ tree.IsTree ∧ first.Connected := by
   have eq : tree.edgeSet = (treeEdges : Set (Sym2 Vertex)) := by
     ext e
@@ -81,7 +82,8 @@ theorem spanning_tree : tree ≤ first ∧ tree.IsTree ∧ first.Connected := by
   rw [eq, Finset.coe_sort_coe, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_coe]
   decide
 
-/-- In Figure 3.2 vertex 4 is isolated and the undirected graph is disconnected. -/
+/-- In the undirected graph on vertices 1 through 4 with only edges 1–2, 1–3 and 2–3,
+vertex 4 is isolated and the graph is disconnected (Figure 3.2). -/
 theorem second_figure : (∀ i, ¬second.Adj four i) ∧ ¬second.Connected := by
   have miss (i : Vertex) : ¬second.Adj four i := by cases i <;> decide
   refine ⟨miss, ?_⟩
@@ -92,8 +94,9 @@ theorem second_figure : (∀ i, ¬second.Adj four i) ∧ ¬second.Connected := b
 
 def turn : tree.Walk one one := .cons (v := two) (by decide) (.cons (by decide) .nil)
 
-/-- In the proposed undirected spanning tree, 1–2–1 repeats only its
-endpoint as a vertex but is excluded as a cycle because it reuses an edge. -/
+/-- The undirected graph with only edges 1–2, 1–3 and 3–4 on four vertices is a tree, and
+its walk 1–2–1 repeats only its endpoint yet fails the distinct-edge requirement for a
+trail or cycle. -/
 theorem backtrack :
     tree.IsTree ∧ turn.support = [one,two,one] ∧ turn.support.dropLast.Nodup ∧
     ¬turn.IsTrail ∧ ¬turn.IsCycle := by

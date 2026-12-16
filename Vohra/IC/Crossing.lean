@@ -13,6 +13,10 @@ noncomputable section
 
 variable {I S : Type} [LinearOrder S] [Nonempty S]
 
+/-- For one object, a common nonempty linearly ordered signal set, losing worth zero and winning
+values strictly increasing in own signal, real charges can make honesty maximize value minus
+charge against truthful opponents exactly when raising only a winner’s signal never changes the
+winner. -/
 theorem wins_iff [DecidableEq I] {v : Marginal I S} (hv : Increasing v)
     (winner : (I → S) → I) :
     (∃ p, EPIC (utility v) (award winner) p) ↔
@@ -52,10 +56,11 @@ omit [LinearOrder S] [Nonempty S] in
     priority v r = false ↔ v true r ≤ v false r := by
   simp [priority]
 
-/-- With two bidders on a signal line, strictly increasing own marginal
-values and the first bidder winning ties, the highest-value sale admits
-ex-post truthful charges exactly when raising the first signal and
-lowering the second preserves a weak lead of the first bidder. -/
+/-- For two bidders with common nonempty linearly ordered signals, zero value for losing and
+winning values strictly increasing in own signal, awarding one object to the higher-valued bidder
+with ties to the first allows truthful ex-post prices under quasilinear utility exactly when the
+first bidder’s weak lead survives any weak rise in the first signal and weak fall in the second
+(corrected 4.5.2). -/
 theorem crossing_iff (hv : Increasing v) :
     (∃ p, EPIC (utility v) (award (priority v)) p) ↔ Crossing v := by
   rw [wins_iff hv]
@@ -84,9 +89,10 @@ def PrintedCrossing (v : Marginal Bool S) :=
   ∀ r r', r false ≤ r' false → r true ≤ r' true →
     v true r < v false r → v true r' ≤ v false r'
 
-/-- The printed direction in Theorem 4.5.2 is not necessary. With private
-values equal to real signals, increasing the second signal from zero to
-two overturns a lead of one even though the sale is ex-post truthful. -/
+/-- For two bidders valuing a win at their own real signal and a loss at zero, awarding one object
+to the highest signal with ties to the first bidder admits charges making honesty maximize value
+minus charge against a truthful rival even though moving from (1,0) to (1,2) reverses the lead
+without either signal falling (4.5.2). -/
 theorem printed_crossing_counterexample :
     let own : Marginal Bool ℝ := fun i r => r i
     Increasing own ∧ Highest own (priority own) ∧
@@ -121,9 +127,10 @@ def worth : Marginal Bool Signal :=
 
 def win (r : Bool → Signal) := if r false = r true then true else false
 
-/-- Two incomparable signals satisfy the printed 'uniformly ordered'
-condition in Theorem 4.5.1. Both bidders value matching signals at one
-and different signals at zero. A monotone sale can still fail ex-post IC. -/
+/-- For two bidders with two incomparable signals, a win worth 1 on matches and zero otherwise and
+a loss worth zero, awarding one object to the second on matches and the first otherwise is
+monotone under dominance across rival signals, yet no prices make honesty maximize value minus
+price against a truthful rival (4.5.1). -/
 theorem partial_counterexample :
     (∀ i s t, s < t ↔ ∀ r, worth i (update r i s) < worth i (update r i t)) ∧
     (∀ i r, Monotone fun t => award win (update r i t) i) ∧

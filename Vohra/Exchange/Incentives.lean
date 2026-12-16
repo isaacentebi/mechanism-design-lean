@@ -124,7 +124,11 @@ theorem broker_bound (h : Bayesian F G c v x y p q) (hr : Participation F G c v 
 
 variable {a : S → ℝ} {d : B → ℝ}
 
-/-- Under independent finite full-support laws, strictly decreasing seller costs and strictly increasing buyer values, every schedule passing the corrected constraints has a common trade rule and report-only charges attaining virtual surplus with Bayesian truthfulness and interim participation at zero. -/
+/-- For one seller and one buyer with independent full-support finite private types, strictly
+decreasing costs and strictly increasing values in report order and risk-neutral quasilinear
+payoffs, any feasible interim trade probabilities for one object without disposal that never fall
+with own report admit charges based only on each party’s report that yield Bayesian truthfulness,
+interim participation relative to no trade and expected revenue equal to virtual gains from trade. -/
 theorem implement_trade (hc : StrictAnti c) (hv : StrictMono v) (h : Schedule F G a d) :
     ∃ x : Sheet S B, let p : Sheet S B := fun s _ => price (-c) a s
                      let q : Sheet S B := fun _ b => price v d b
@@ -144,7 +148,12 @@ theorem implement_trade (hc : StrictAnti c) (hv : StrictMono v) (h : Schedule F 
   · rw [revenue_eq, ep, eq, Law.mean, Law.mean, virtual_identity F.pos, virtual_identity G.pos]
     rfl
 
-/-- In bilateral trade without disposal, under independent finite full-support laws, strictly decreasing costs, strictly increasing values and quasilinear payoffs, the corrected interim constraints and a virtual surplus floor exactly characterize schedules achievable with Bayesian truthfulness, interim participation at zero and the same revenue floor. -/
+/-- For one seller and one buyer with independent full-support finite private types, strictly
+decreasing costs and strictly increasing values in report order and risk-neutral quasilinear
+payoffs, a broker with unrestricted transfers can achieve given interim trade probabilities and a
+revenue target under Bayesian truthfulness and interim participation relative to no trade exactly
+when the probabilities are feasible for one object without disposal, never fall with own report
+and yield expected virtual value minus expected virtual cost at least as large as the target. -/
 theorem broker_program (hc : StrictAnti c) (hv : StrictMono v) (R : ℝ) :
     (∃ x p q, Probability x ∧ G.rows x = a ∧ F.cols x = d ∧
       Bayesian F G c v x x p q ∧ Participation F G c v x x p q ∧ R ≤ revenue F G p q) ↔

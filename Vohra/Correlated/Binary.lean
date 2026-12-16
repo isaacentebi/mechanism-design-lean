@@ -124,7 +124,10 @@ theorem matching (L H : ℝ) {fee : ℝ} (pos : 0 < fee) :
   simp [p,Joint.average,perfect,matchCharge,value]
   ring
 
-/-- For two perfectly correlated fair nonnegative binary values, the truthful interim-voluntary revenue maximum with one object is the common mean. -/
+/-- When two bidders have perfectly correlated private values equally likely to be L or H with 0 ≤ L
+< H and maximize expected value minus payment, the maximum revenue from one object with optional
+withholding, unrestricted contingent charges, Bayesian truth and interim participation at zero is (L
++ H)/2. -/
 theorem perfect_max {L H : ℝ} (low : 0 ≤ L) (high : L < H) :
     IsMaximum perfect L H ((H+L)/2) := by
   obtain ⟨ok,_,_,eq⟩ := matching L H (show (0:ℝ) < 1 by norm_num)
@@ -218,7 +221,10 @@ theorem mandatory_bound (high : L < H) {x y p q : Bool → Bool → ℝ}
   exact (sum_le_sum fun t _ => sum_le_sum fun s _ =>
     mul_le_mul_of_nonneg_left (each t s) (iid.nonneg t s)).trans_eq e
 
-/-- For fair binary values 0 ≤ L < H, if sale is compulsory the same efficient rule attains the common mean under independence and perfect correlation, and neither prior permits higher revenue. -/
+/-- For two bidders maximizing expected private value minus payment with equiprobable values L and H
+satisfying 0 ≤ L < H, compulsory sale of one object to the highest report with fair ties attains the
+same maximum (L + H)/2 under independence and perfect correlation among mandatory sales with
+unrestricted contingent charges, Bayesian truth and interim participation at zero. -/
 theorem mandatory (low : 0 ≤ L) (high : L < H) :
     let a := share (1/2)
     (∀ t s, a t s + a s t = 1) ∧
@@ -244,7 +250,10 @@ theorem mandatory (low : 0 ≤ L) (high : L < H) :
     obtain ⟨ok,eq⟩ := iid_policy high (show (0:ℝ) ≤ 1/2 by norm_num) le_rfl
     exact ⟨⟨_,_,ok,eq.trans (by ring)⟩, fun _ _ _ _ => mandatory_bound high⟩
 
-/-- For two independent fair binary values with 0 ≤ L < H, selling in low ties exactly when 2L ≥ H attains the Bayesian truthful interim-voluntary revenue maximum. -/
+/-- For two bidders maximizing expected private value minus payment with independent equiprobable
+values 0 ≤ L < H, a one-object sale with fair highest ties and withholding only in low ties when H >
+2L attains the revenue maximum (3H + max(0, 2L − H))/4 under Bayesian truth, unrestricted contingent
+charges and interim participation at zero. -/
 theorem iid_max (low : 0 ≤ L) (high : L < H) :
     IsMaximum iid L H ((3*H + max 0 (2*L-H))/4) := by
   refine ⟨?_, fun _ _ _ _ h => iid_bound low high h⟩
@@ -254,7 +263,10 @@ theorem iid_max (low : 0 ≤ L) (high : L < H) :
   · obtain ⟨ok,eq⟩ := iid_policy high le_rfl (show (0:ℝ) ≤ 1/2 by norm_num)
     exact ⟨_,_,_,_,ok,eq.trans (by rw [max_eq_left (le_of_not_ge k)]; ring)⟩
 
-/-- For the book's two fair binary bidders with 0 ≤ L < H and optional withholding, independence never earns less than perfect correlation and earns strictly more exactly when 2L < H. -/
+/-- For two bidders each equally likely to value one object at L or H with 0 ≤ L < H and maximizing
+expected value minus payment, the Bayesian truthful revenue maximum with unrestricted contingent
+charges, optional withholding and interim participation at zero is (L + H)/2 under perfect
+correlation and also under independence unless H > 2L, when independence earns 3H/4. -/
 theorem comparison (low : 0 ≤ L) (high : L < H) :
     IsMaximum perfect L H ((H+L)/2) ∧ IsMaximum iid L H ((3*H + max 0 (2*L-H))/4) ∧
       (H+L)/2 ≤ (3*H + max 0 (2*L-H))/4 ∧

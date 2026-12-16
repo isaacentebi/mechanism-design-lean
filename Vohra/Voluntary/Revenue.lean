@@ -11,13 +11,18 @@ namespace Vohra.Checker
 open IC Finset
 variable {n : ℕ} {U : Input n} {q w : Fin n → ℝ} {p : Fin n → ℚ}
 
-/-- For any finite rational table, every truthful voluntary real payment schedule earns weakly less under any nonnegative prior than the computed highest charges for the fixed allocation. -/
+/-- For a fixed finite table of rational private values and any nonnegative type weights, no real
+charges making honesty maximize value minus charge and leaving every type at least zero payoff
+earn more weighted revenue than the computed highest charges. -/
 theorem highest_revenue (hw : ∀ i, 0 ≤ w i) (hq : Honest (realTable U) q)
     (hi : IR (realTable U) q) :
     ∑ i, w i * q i ≤ ∑ i, w i * (highest U i : ℝ) :=
   sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (highest_dominates hq hi i) (hw i)
 
-/-- Under a nonnegative prior on a fixed finite rational table, a truthful voluntary real schedule attains maximum revenue exactly when it agrees with the highest charges on every type of positive weight. -/
+/-- For a fixed finite table of rational private values and any nonnegative type weights, real
+charges that make honesty maximize value minus charge and give each type at least zero payoff earn
+the maximum weighted revenue exactly when they match the highest charges on every type of positive
+weight. -/
 theorem highest_revenue_eq_iff (hw : ∀ i, 0 ≤ w i) (hq : Honest (realTable U) q)
     (hi : IR (realTable U) q) :
     (∑ i, w i * q i) = (∑ i, w i * (highest U i : ℝ)) ↔
@@ -32,7 +37,9 @@ theorem highest_revenue_eq_iff (hw : ∀ i, 0 ≤ w i) (hq : Honest (realTable U
   · rw [← hz,zero_mul,zero_mul]
   rw [h i hp]
 
-/-- With a strictly positive prior on a finite rational table, only the computed highest prices can maximize revenue among truthful voluntary real charges for the fixed allocation. -/
+/-- For a fixed finite table of rational private values with strictly positive weight on every
+type, only the computed highest charges maximize weighted revenue among real charges making
+honesty maximize value minus charge and leaving every type at least zero payoff. -/
 theorem highest_revenue_unique (hw : ∀ i, 0 < w i) (hq : Honest (realTable U) q)
     (hi : IR (realTable U) q) :
     (∑ i, w i * q i) = (∑ i, w i * (highest U i : ℝ)) ↔
@@ -40,7 +47,9 @@ theorem highest_revenue_unique (hw : ∀ i, 0 < w i) (hq : Honest (realTable U) 
   rw [highest_revenue_eq_iff (fun i => (hw i).le) hq hi]
   exact ⟨fun h => funext fun i => h i (hw i),fun h i _ => congrFun h i⟩
 
-/-- Whenever the original checker returns charges, every nonnegative prior has a greatest attainable revenue under real truthful charges and participation at zero, attained by the new rational schedule. -/
+/-- When the checker returns prices for a fixed finite table of rational private values, its
+highest rational charges maximize revenue for every set of nonnegative type weights among real
+schedules that make honesty maximize value minus charge and leave every type at least zero payoff. -/
 theorem highest_revenue_of_solve (h : solve U = .payments p) (hw : ∀ i, 0 ≤ w i) :
     IsGreatest {z : ℝ | ∃ q : Fin n → ℝ, Honest (realTable U) q ∧ IR (realTable U) q ∧
       z = ∑ i, w i * q i} (∑ i, w i * (highest U i : ℝ)) := by
@@ -59,7 +68,10 @@ def HighestCorrect (U : Input n) : VoluntaryAnswer n → Prop
         ∑ i, w i * q i ≤ ∑ i, w i * (best i : ℝ)
   | .cycle i moves weight => Correct U (.cycle i moves weight)
 
-/-- For any finite rational table the combined checker either certifies a negative cycle excluding all real charges or returns truthful baseline prices and the greatest truthful voluntary real schedule, rational and optimal for every nonnegative prior. -/
+/-- For a fixed finite table of rational private values and payoffs equal to value minus charge,
+the combined checker returns a negative cycle ruling out truthful real charges or gives truthful
+baseline prices and the highest truthful prices consistent with a zero outside option, which are
+rational and maximize revenue for every set of nonnegative type weights. -/
 theorem solveWithHighest_correct (U : Input n) : HighestCorrect U (solveWithHighest U) := by
   rw [solveWithHighest_eq]
   have hc := solve_correct U

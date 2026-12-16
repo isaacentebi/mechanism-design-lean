@@ -30,7 +30,10 @@ private theorem unit_bound {A : Menu r k} (h : ∀ t, A t ≤ 1) : Bounded A := 
   intro t
   exact (h t).trans (le_add_of_nonneg_left (Nat.cast_nonneg _))
 
-/-- Page 151. Even with voluntary participation and quantities in [0,1], truthful reporting without capacity inflation does not force the allocation to increase with capacity. -/
+/-- For one bidder with unit value 1, capacity 1 or 2, payoff equal to the value of units up to
+capacity minus the charge and no overstating capacity, selling one unit for 1 at capacity 1 and
+nothing for zero at capacity 2 is truthful and voluntary at zero even though quantity falls with
+capacity. -/
 theorem falling_capacity :
     ∃ A P : Menu 0 1, (∀ t, 0 ≤ A t ∧ A t ≤ 1) ∧ Truthful A P ∧ Voluntary A P ∧
       A (0,1) < A (0,0) := by
@@ -45,7 +48,10 @@ theorem falling_capacity :
   unfold IC.table
   rw [value_eq ha le_rfl, small t.1, level_zero, one_mul, sub_self]
 
-/-- Pages 156–159. With one bidder of value one, two equally likely capacities and a unit sold in either case, voluntary truthful receipts are one but the displayed expression using one minus cumulative joint mass gives zero. -/
+/-- For one risk-neutral bidder who values each unit at 1 up to a private capacity equally likely
+to be 1 or 2, pays the charge and cannot overstate capacity, selling one unit for 1 at either
+report is truthful and voluntary at zero and earns 1 although the printed bound using one minus
+cumulative joint probability gives zero (6.5.12). -/
 theorem joint_tail_failure :
     let f : Menu 0 1 := fun _ => 1/2
     let A : Menu 0 1 := fun _ => 1
@@ -68,7 +74,10 @@ theorem joint_tail_failure :
     norm_num [Fintype.sum_prod_type, sum_two, sum_one, fun t => (he t).2, f, A]
   · simp [fun t => (he t).1]
 
-/-- 6.5.11. With one unit, one bidder of capacity one and values one and two of masses 1/4 and 3/4, the scores increase from −2 to 2, yet filling even the negative score earns only one instead of 3/2. -/
+/-- For one risk-neutral bidder with capacity 1, private values 1 and 2 of probabilities 1/4 and
+3/4, quasilinear payoffs and a zero outside option, the scores rise from −2 to 2 yet always
+selling one unit at 1 earns only 1 while selling only at the high value for 2 earns 3/2, with both
+rules truthful and voluntary (6.5.11). -/
 theorem negative_score_failure :
     let f : Menu 1 0 := fun t => if t.1 = 0 then 1/4 else 3/4
     let all : Menu 1 0 := fun _ => 1

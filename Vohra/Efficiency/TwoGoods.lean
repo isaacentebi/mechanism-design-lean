@@ -93,9 +93,9 @@ theorem menu_eq {v : Bundle → ℝ} (h : v noneB = 0) : v = menu (v left) (v ri
   · exact h
   all_goals rfl
 
-/-- On exactly two goods with zero value for receiving nothing, gross
-substitutes holds exactly when the pair is worth at most the sum of the
-singleton values, allowing arbitrary real item prices and all demand ties. -/
+/-- For one buyer with real values for two goods and zero for nothing, counting all bundles tied
+for best value less the sum of arbitrary real item prices, gross substitutes holds exactly when
+the pair is worth at most the sum of the two single goods. -/
 theorem substitutes_iff {v : Bundle → ℝ} (h : v noneB = 0) :
     Substitutes v ↔ v both ≤ v left + v right := by
   constructor

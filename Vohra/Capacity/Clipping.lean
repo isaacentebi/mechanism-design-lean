@@ -23,6 +23,10 @@ theorem clip_offer (x : Rule I (Bid r k)) (i : I) (b : I → Bid r k) (t : Bid r
     offers (clip x) i b t = min (offers x i b t) (level t.2) := by
   simp [offers, clip]
 
+/-- For finitely many independent risk-neutral bidders with full support on finite grids of
+private integer unit values and capacities starting at 1, who pay a charge and value units only up
+to true capacity, trimming deliveries to reported capacity without changing charges never raises
+the expected payoff from any report. -/
 theorem clip_payoff (F : Prior I (Bid r k)) (x p : Rule I (Bid r k)) (i : I)
     (t s : Bid r k) : payoff F (clip x) p i t s ≤ payoff F x p i t s := by
   apply sum_le_sum
@@ -32,11 +36,19 @@ theorem clip_payoff (F : Prior I (Bid r k)) (x p : Rule I (Bid r k)) (i : I)
   exact sub_le_sub (mul_le_mul_of_nonneg_left
     (min_le_min (min_le_left _ _) le_rfl) (level_pos _).le) le_rfl
 
+/-- For finitely many independent risk-neutral bidders with full support on finite grids of
+private integer unit values and capacities starting at 1, who pay a charge and value units only up
+to true capacity, trimming deliveries to reported capacity without changing charges preserves each
+type’s expected payoff from telling the truth. -/
 theorem clip_true (F : Prior I (Bid r k)) (x p : Rule I (Bid r k)) (i : I) (t : Bid r k) :
     payoff F (clip x) p i t t = payoff F x p i t t := by
   simp only [payoff, clip_offer, value, min_assoc, min_self]
 
-/-- For nonnegative deliveries within supply, truncating each delivery at reported capacity preserves charges and honest utilities, weakly reduces the payoff to every lie and preserves Bayesian truthfulness and voluntary participation. -/
+/-- For finitely many independent risk-neutral bidders with full support on finite grids of
+private integer unit values and capacities starting at 1, quasilinear payoffs up to true capacity
+and no overstating capacity, trimming nonnegative divisible deliveries within supply to reported
+capacity at unchanged prices preserves revenue, Bayesian truthfulness and interim participation at
+zero. -/
 theorem clip_implements (hs : ∀ b, (∀ i, 0 ≤ x b i) ∧ ∑ i, x b i ≤ Q)
     (ht : ∀ i t s, s.2 ≤ t.2 → payoff F x p i t s ≤ payoff F x p i t t)
     (hr : ∀ i t, 0 ≤ payoff F x p i t t) :

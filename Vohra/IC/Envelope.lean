@@ -52,7 +52,8 @@ private theorem refined (hS : OrdConnected S) (h : HonestOn S q p) (h' : HonestO
     unfold m at h1 h2
     linarith
 
-/-- On a real interval, including endpoints, any two truthful schedules for the same quantity and utility type times quantity minus price differ by a constant. -/
+/-- For a fixed quantity rule on any real interval of private types, any two prices making honesty
+maximize type times quantity minus price differ by the same constant throughout the interval. -/
 theorem interval_unique (hS : OrdConnected S) (h : HonestOn S q p) (h' : HonestOn S q p')
     (hs : s ∈ S) (ht : t ∈ S) : p t - p' t = p s - p' s := by
   have bound (s t : ℝ) (hs : s ∈ S) (ht : t ∈ S) : p t - p' t ≤ p s - p' s := by
@@ -85,7 +86,10 @@ theorem envelope_honest (hS : OrdConnected S) (ha : a ∈ S) (hq : MonotoneOn q 
   unfold envelope
   linarith [integral_interval_sub_left (hi ht) (hi hs), integral_lower hS hq hs ht]
 
-/-- Equation 6.16. On any real interval containing a reference type a, truth maximizes type times quantity minus price exactly when quantity is nondecreasing and each price equals type times quantity less the integral of quantity from a and less truthful utility at a. -/
+/-- For private types on a real interval containing a reference type a, using expected quantities
+for lotteries, honesty maximizes type times quantity minus price exactly when quantity is
+nondecreasing and each price equals gross value minus a’s truthful payoff minus the integral of
+quantity from a to the report (6.16). -/
 theorem payment_formula (hS : OrdConnected S) (ha : a ∈ S) :
     HonestOn S q p ↔ MonotoneOn q S ∧ ∀ t ∈ S,
       p t = t * q t - (∫ x in a..t, q x) - (a * q a - p a) := by

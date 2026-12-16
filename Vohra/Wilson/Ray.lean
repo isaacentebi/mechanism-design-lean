@@ -82,7 +82,12 @@ theorem ray_attains (hf : ∀ i, 0 < f i) (hw : Ironed f (virtual f r) w) (a : �
   simp only [rayProfit, rayBound, expense_ray, score, mul_sub, sum_sub_distrib,
     virtual_identity hf, ← mul_assoc, he]
 
-/-- Lemma 6.5.1. With positive masses, strictly increasing nonnegative radii, quadratic costs, voluntary participation and truth along one ray, the unique profit maximizer aligns every bundle with that ray and charges the discrete envelope of the positive ironed virtual values. -/
+/-- For one buyer whose private two-good values lie at finitely many strictly increasing
+nonnegative radii on one ray with positive weights, payoff equal to the dot product of type and
+bundle minus price and cost equal to half the squared bundle length, the unique profit maximum
+over signed bundles with honesty along the ray and participation at zero aligns each bundle with
+that ray, sets its length to the ironed virtual value floored at zero and charges the discrete
+envelope price (6.5.1). -/
 theorem ray_optimum (hr : StrictMono r) (hr0 : ∀ i, 0 ≤ r i) (hf : ∀ i, 0 < f i)
     (hw : Ironed f (virtual f r) w) (a : ℝ) (q : T → ℝ × ℝ)
     (hp : Honest (table (linear r) (project a ∘ q)) p)

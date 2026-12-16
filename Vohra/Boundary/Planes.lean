@@ -66,10 +66,10 @@ theorem no_prices : ¬ Implementable (restricted cube value give) := by
   norm_num [value, row] at a b c d
   linarith
 
-/-- Counterexample to the printed Theorem 4.2.12. On the full
-five-dimensional unit cube with five outcomes and quasilinear private
-values convex in type, every planar restriction is implementable and
-the entire rule is not. -/
+/-- For one quasilinear buyer on [0,1]⁵, if the first four unit reports get distinct outcomes worth
+2 each and value the next cyclically at 3, all other reports get a fifth outcome and all unlisted
+values are zero, private values are convex and every subset of affine dimension at most two admits
+truthful prices, yet no real prices work globally (Theorem 4.2.12). -/
 theorem plane_counterexample :
     Convex ℝ cube ∧ (∀ j, ConvexOn ℝ cube (fun t => value t j)) ∧
     Function.Surjective (fun t : cube => give t) ∧

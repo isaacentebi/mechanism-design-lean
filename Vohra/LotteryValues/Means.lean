@@ -34,7 +34,8 @@ def PreservesMeans (H : ℝ) (g : ℝ → ℝ) : Prop :=
   ∀ (S : Type) [Fintype S] (μ x : S → ℝ), (∀ s, 0 ≤ μ s) → ∑ s, μ s = 1 →
     (∀ s, x s ∈ Icc 0 H) → ∑ s, μ s * g (x s) = g (∑ s, μ s * x s)
 
-/-- On a nondegenerate interval from zero to H, expected value equals the value at the mean for every finite probability lottery exactly when the value function is affine on that interval. -/
+/-- For H > 0, expected value equals value at the mean quantity for every finite lottery on [0,H]
+exactly when value is a straight-line function of quantity on that interval. -/
 theorem preservesMeans_iff (pos : 0 < H) (g : ℝ → ℝ) :
     PreservesMeans H g ↔ ∀ z ∈ Icc 0 H, g z = (g H - g 0) / H * z + g 0 := by
   constructor
@@ -150,7 +151,10 @@ theorem AffineGaps.indexed (h : AffineGaps H v) (one : ∑ s, μ s = 1)
   change U t r = slope H v t * m r + v t 0 + _
   linarith
 
-/-- For ordered types with quasilinear payoffs, unrestricted contingent charges and arbitrary finite lotteries on [0,H] with H positive, monotone means characterize Bayesian implementation exactly when every higher-minus-lower value gap is affine with strictly positive slope. -/
+/-- For ordered private types maximizing expected value minus payment under common state
+probabilities, nondecreasing mean quantities characterize when unrestricted contingent charges can
+make honesty optimal for every menu of finite lotteries on [0,H] with H > 0 exactly when each higher
+type’s extra value over each lower type is a straight-line function of quantity with positive slope. -/
 theorem meanTest_iff (pos : 0 < H) (v : T → ℝ → ℝ) : MeanTest H v ↔ AffineGaps H v := by
   constructor
   · intro h

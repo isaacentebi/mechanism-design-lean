@@ -99,7 +99,10 @@ theorem moments :
   obtain ⟨rfl, rfl⟩ := bool_lt _ _ ij
   norm_num [raw, mean, fair, Fintype.sum_bool, quantity, rising]
 
-/-- For the fair five-unit quadratic example the low type requires the expected charge difference P₁ − P₂ to be at most 1/2 and the high type requires it to be at least 1. -/
+/-- When two agents independently draw private values q² or 2q² with equal chances and maximize
+expected value minus price, giving low reports 0 or 3 units against low or high rivals and high
+reports 2 units makes honesty require the low price minus the high price to be at most 1/2 for the
+low type and at least 1 for the high type. -/
 theorem price_bounds (p : Bool → ℝ) :
     (U rising false true - p true ≤ U rising false false - p false ↔
       p false - p true ≤ 1/2) ∧
@@ -108,7 +111,10 @@ theorem price_bounds (p : Bool → ℝ) :
   norm_num [U, interim, gross, fair, Fintype.sum_bool, value, quantity, rising]
   constructor <;> constructor <;> intro h <;> linarith
 
-/-- With independent fair types, anonymous five-unit awards and quadratic values, means can rise strictly even when no prices satisfy the neighbor constraints and no contingent charges make truth optimal. -/
+/-- For two agents with independent equally likely private values q² and 2q² who maximize expected
+value minus payment, giving low reports 0 or 3 units against low or high rivals and high reports 2
+units uses at most five units and raises mean awards from 3/2 to 2, yet no contingent charges make
+honesty optimal. -/
 theorem rising_impossible :
     FiveUnits rising ∧ Assumptions value ∧ StrictMono (raw rising) ∧
     (¬ ∃ p, Adjacent (U rising) p) ∧ (¬ ∃ P, Bayesian fair (gross value (quantity rising)) P) := by
@@ -143,7 +149,11 @@ theorem value_at_mean :
 
 def payment (r s : Bool) : ℝ := if r then (if s then 0 else 19/2) else 4
 
-/-- For the same fair types and quadratic values, reversing the report labels gives a feasible anonymous five-unit rule with falling means, Bayesian truth and nonnegative truthful payoffs in every state. -/
+/-- For two agents maximizing expected value minus payment with independent equiprobable values q²
+and 2q², giving low reports 2 units for 4 and high reports 3 units for 19/2 against low rivals or
+nothing for free against high rivals uses at most five units and makes honesty optimal in
+expectation with nonnegative truthful payoffs in every state despite mean awards falling from 2 to
+3/2. -/
 theorem falling_possible :
     FiveUnits falling ∧ Assumptions value ∧ raw falling false = 2 ∧ raw falling true = 3/2 ∧
     ¬ Monotone (raw falling) ∧ Bayesian fair (gross value (quantity falling)) payment ∧
@@ -161,14 +171,19 @@ theorem falling_possible :
   intro t s
   cases t <;> cases s <;> norm_num [payment, value, quantity, falling, rising]
 
-/-- For the reversed five-unit rule with fair types and quadratic values, every false report reduces expected net utility by exactly one quarter. -/
+/-- For two agents with independent equally likely private values q² and 2q², giving low reports 2
+units for 4 and high reports 3 units for 19/2 against a low rival or nothing for free against a high
+rival makes either lie reduce expected value minus payment by 1/4. -/
 theorem strict_loss (t r : Bool) (ne : t ≠ r) :
     gain (U falling) (expectedPay fair payment) t r = -(1/4) := by
   cases t <;> cases r <;> first | exact (ne rfl).elim |
     norm_num [gain, U, interim, expectedPay, gross, value, fair, Fintype.sum_bool,
       quantity, falling, rising, payment]
 
-/-- For the same fair quadratic types, replacing the low lottery by one or two units preserves both report means and restores Bayesian implementation within five units. -/
+/-- For two agents maximizing expected value minus payment with independent equiprobable values q²
+and 2q², replacing low awards of 0 or 3 by 1 or 2 against low or high rivals while high reports
+receive 2 keeps mean awards at 3/2 and 2 within five units and makes honesty optimal at prices 5/2
+and 11/2. -/
 theorem same_means :
     FiveUnits smoother ∧ raw smoother = raw rising ∧
     Bayesian fair (gross value (quantity smoother)) (fun r _ => if r then 11/2 else 5/2) := by
@@ -179,7 +194,10 @@ theorem same_means :
   cases t <;> cases r <;>
     norm_num [gross, value, fair, Fintype.sum_bool, quantity, smoother]
 
-/-- If the high type has zero weight, even a deterministic monotone allocation with quadratic values and participation at zero can have an optimal truthful price leaving the high type's downward constraint slack. -/
+/-- For two private types valuing q units at q² and 2q² and receiving 0 and 1 units respectively,
+with all revenue weight on the lower type, prices of 0 and 1 maximize revenue subject to honesty and
+participation at zero for both types even though the higher type gains 1 in value minus payment by
+reporting honestly instead of low. -/
 theorem zero_top :
     let a : Bool → ℝ := fun t => if t then 1 else 0
     let f : Bool → ℝ := fun t => if t then 0 else 1

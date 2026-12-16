@@ -64,7 +64,12 @@ theorem revenue_bounds (hreg : ∀ i, MonotoneOn (F i).virtual (Icc 0 1))
   apply integral_mono_ae (surplus_integrable F hf (lift_feasible hx)) (surplus_integrable F hf hc)
   exact (ae_box F).mono fun _ hr => upper_profile F (lift_feasible hx) hr
 
-/-- For finitely many independent unit-interval private values with densities positive almost everywhere and nondecreasing virtual values, optimal revenues on equal grids of right endpoints with exact bin probabilities converge to the continuous optimal auction's revenue, with no uniqueness assumption. -/
+/-- For finitely many bidders earning private value times winning chance minus payment, with
+independent values having densities positive almost everywhere and nondecreasing virtual values
+on [0,1], optimal revenues on shrinking equal grids with exact cell probabilities and
+right-endpoint values converge to Myerson’s continuous revenue for Bayesian truthful sales of at
+most one item with nonnegative interim payoffs, measurable allocations and payments integrable
+jointly and at each own report. -/
 theorem optimal_revenue_tendsto (hreg : ∀ i, MonotoneOn (F i).virtual (Icc 0 1))
     {R : ℕ → ℝ} (hR : ∀ n, Optimum F hf n (R n)) :
     Tendsto R atTop (𝓝 (expected F (charges 0 (auction F)))) := by

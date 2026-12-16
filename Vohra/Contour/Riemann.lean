@@ -57,9 +57,10 @@ theorem hasRiemannIntegral_of_ae_continuous (hi : IntervalIntegrable f volume 0 
 variable {K : Type} [Fintype K] {S : Set (K → ℝ)}
     {g : (K → ℝ) → K → ℝ} {p : (K → ℝ) → ℝ} {x : ℝ → K → ℝ}
 
-/-- With truthful dot-product prices and allocations bounded along a
-continuous piecewise C¹ path, ordinary tagged Riemann sums of the velocity
-pairing converge to the change in truthful utility. -/
+/-- For one quasilinear agent with finite-dimensional private dot-product values and truthful
+prices, if allocations stay bounded along a continuous piecewise C¹ path of types, tagged Riemann
+sums of the allocation dotted with the path’s velocity converge to the change in truthful
+utility. -/
 theorem riemann_envelope (hp : Obeys S dot g p) (hx : PiecewiseC1 x 0 1)
     (hs : MapsTo x (Icc (0 : ℝ) 1) S) {M : ℝ}
     (hb : ∀ r ∈ Icc (0 : ℝ) 1, ∀ k, |g (x r) k| ≤ M) :
@@ -71,10 +72,11 @@ theorem riemann_envelope (hp : Obeys S dot g p) (hx : PiecewiseC1 x 0 1)
   exact hasRiemannIntegral_of_ae_continuous hi (density_bounded hx hb)
     (density_ae_continuous h hx hs hb)
 
-/-- For convex finite-dimensional types with quasilinear dot-product values
-and allocations bounded on compact subsets, truthful prices exist exactly
-when every pair passes and one potential gives the Riemann line integral
-along every continuous piecewise C¹ path. -/
+/-- For one quasilinear agent with private dot-product values on a convex finite-dimensional type
+set and allocations bounded on compact subsets, real prices make truth optimal exactly when swapping
+any two types’ allocations never raises their combined value and the allocation’s tagged Riemann
+line integral along every continuous piecewise C¹ path exists and equals the change in one common
+potential. -/
 theorem riemann_iff (hS : Convex ℝ S) (hb : BoundedOnCompacts S g) :
     Implementable (restricted S dot g) ↔ Pairwise S dot g ∧
       ∃ u : (K → ℝ) → ℝ, ∀ x, PiecewiseC1 x 0 1 → MapsTo x (Icc (0 : ℝ) 1) S →

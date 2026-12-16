@@ -59,7 +59,10 @@ theorem upper {x : Rule Unit ℝ} (hx : Feasible 0 1 x) : Continuous.surplus F x
   have hq : x r () ∈ Icc (0 : ℝ) 1 := ⟨hx'.1 (), by simpa using hx'.2⟩
   simpa [F, offer] using best hc (hr ()) hq
 
-/-- For the single buyer with this positive regular density, each price between one half and three quarters gives a dominant-strategy voluntary optimum among randomized Bayesian truthful, interim-voluntary rules with integrable payments. -/
+/-- For one buyer earning private value t times winning chance minus payment, with density 1
+through ½, then 1/(4t²) through ¾ and 4/3 thereafter on [0,1], every posted price from ½ through
+¾ is truthful, gives every type nonnegative payoff and earns the maximum of ¼ among measurable
+truthful one-item lotteries with integrable charges and nonnegative payoffs. -/
 theorem offer_optimal {c : ℝ} (hc : c ∈ Icc (1 / 2 : ℝ) (3 / 4)) :
     OptimalAuction F (offer c) (charges 0 (offer c)) ∧
     expected F (charges 0 (offer c)) = 1 / 4 := by
@@ -118,7 +121,11 @@ private theorem half_values {n : ℕ} (hm : ∃ k : Fin (n + 1), low k = 1 / 2) 
   rw [h, offer_mean hc]
   norm_num
 
-/-- For this single buyer, any monotone normalized optimum on a right-endpoint grid with a cell boundary at one half has mean allocation error at least one sixth relative to the optimal price of three quarters. -/
+/-- For one buyer earning private value t times winning chance minus payment, with density 1
+through ½, then 1/(4t²) through ¾ and 4/3 thereafter on [0,1], every truthful voluntary one-item
+optimum with nondecreasing winning chances and normalized right-endpoint charges on an even
+number of equal cells with exact probabilities differs from the optimal price of ¾ by at least ⅙
+in mean absolute winning chance. -/
 theorem grid_separation {n : ℕ} (hm : ∃ k : Fin (n + 1), low k = 1 / 2)
     {x : Rule Unit (Fin (n + 1))} (hx : Optimal.MonotoneRule x)
     (ho : Optimal.OptimalAuction (prior F pos n) (fun _ => high) x
@@ -143,7 +150,11 @@ theorem grid_separation {n : ℕ} (hm : ∃ k : Fin (n + 1), low k = 1 / 2)
   rw [integral_sub (hi.integrable F ()) ((offer_feasible (3 / 4)).integrable F ())]
   linarith
 
-/-- For this single buyer with a strictly positive regular density, the revenues of all monotone normalized right-endpoint optima converge to one quarter but their allocations cannot converge in mean absolute error to the optimal three-quarter-price rule. -/
+/-- For one buyer earning private value t times winning chance minus payment, with density 1
+through ½, then 1/(4t²) through ¾ and 4/3 thereafter on [0,1], truthful voluntary one-item
+optima with nondecreasing winning chances and normalized right-endpoint charges on successive
+equal grids with exact cell probabilities earn revenue approaching ¼, yet their winning chances
+fail to converge in mean absolute error to those at the optimal price of ¾. -/
 theorem revenue_without_allocation
     {x : ∀ n, Rule Unit (Fin (n + 1))} (hm : ∀ n, Optimal.MonotoneRule (x n))
     (ho : ∀ n, Optimal.OptimalAuction (prior F pos n) (fun _ => high) (x n)

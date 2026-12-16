@@ -53,7 +53,10 @@ theorem mem_circulations :
 
 variable [DecidableEq V] {s t : V} {x : Flow V}
 
-/-- For a feasible uncapacitated real unit flow on a finite directed network, a direction stays feasible at every nonnegative distance from that flow exactly when it is a nonnegative circulation on the allowed arcs. -/
+/-- Given a nonnegative real unit flow on a finite directed network without capacity
+limits, adding every nonnegative multiple of a direction preserves feasibility exactly when
+the direction is nonnegative, vanishes off the allowed arcs and balances inflow and outflow
+at every vertex. -/
 theorem feasible_ray_iff (hx : x ∈ unitPoly E s t) :
     (∀ a : ℝ, 0 ≤ a → x + a • d ∈ unitPoly E s t) ↔ d ∈ circulations E := by
   constructor
@@ -76,14 +79,18 @@ theorem feasible_ray_iff (hx : x ∈ unitPoly E s t) :
       by simp [balance_add,balance_smul,hb,hx.2.1],
       fun i j h => by simp [hx.2.2 i j h,he i j h]⟩
 
-/-- In a finite directed network, the recession cone of a nonempty uncapacitated unit-flow polyhedron is exactly the cone of nonnegative circulations on its allowed arcs. -/
+/-- If a finite directed network without capacity limits admits a nonnegative real unit
+flow between the given endpoints, the directions that preserve every such flow at every
+nonnegative scale are precisely the nonnegative circulations on the allowed arcs. -/
 theorem recession_unitPoly (hne : (unitPoly E s t).Nonempty) :
     recession (unitPoly E s t) = circulations E := by
   obtain ⟨x,hx⟩ := hne
   exact PointedCone.ext fun _ =>
     ⟨fun h => (feasible_ray_iff hx).mp (h x hx), fun h _ hy => (feasible_ray_iff hy).mpr h⟩
 
-/-- The nonnegative unit flows with prescribed endpoints and allowed arcs on a finite directed network form a convex set. -/
+/-- On a finite directed network without capacity limits, every weighted average of two
+nonnegative real unit flows between the same endpoints on the allowed arcs is another such
+flow if the weights are nonnegative and sum to one. -/
 theorem convex_unitPoly (E : V → V → Prop) (s t : V) : Convex ℝ (unitPoly E s t) := by
   rintro x ⟨hx,hb,hs⟩ y ⟨hy,hc,ht⟩ a b ha hb' hab
   exact ⟨fun i j => add_nonneg (mul_nonneg ha (hx i j)) (mul_nonneg hb' (hy i j)),

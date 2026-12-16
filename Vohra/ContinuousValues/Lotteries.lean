@@ -38,7 +38,10 @@ theorem ConvexValues.of_lotteries (hS : Convex ℝ S) (hg : ∀ s ∈ S, ∀ z, 
     · exact (continuous_const_mul (g s z)).continuousAt.comp_lowerSemicontinuousWithinAt
         (hl s hs t ht z h) (fun _ _ hle => mul_le_mul_of_nonneg_left hle h.le)
 
-/-- For risk-neutral lotteries over finitely many convex private values continuous on closed segments of a convex domain, truthful quasilinear prices are unique up to a constant and exist exactly when every triangle admits them. -/
+/-- For one risk-neutral quasilinear agent on a convex set in a real vector space, if finitely many
+pure outcomes have convex private values continuous on every closed segment and the rule assigns
+nonnegative weights to them, truthful real prices are unique up to a constant and exist exactly when
+every triangle admits its own, including triangles that collapse to a segment or point. -/
 theorem lottery_prices (hS : Convex ℝ S) (hg : ∀ s ∈ S, ∀ z, 0 ≤ g s z)
     (hc : ∀ z, ConvexOn ℝ S (fun x => v x z))
     (h : ∀ s ∈ S, ∀ t ∈ S, ∀ z, ContinuousOn (fun r => v (line s t r) z) (Icc 0 1)) :

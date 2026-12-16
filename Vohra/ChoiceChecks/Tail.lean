@@ -21,16 +21,18 @@ def Ordered (k : ℕ) (P : Profile I (Fin n)) :=
 
 def restore (k : ℕ) (P : Profile I (Fin n)) := raise {a | a.val < k} P
 
-/-- With at least one voter, moving candidate c to last place violates T(c) whenever a candidate
-with a larger label exists. -/
+/-- With at least one voter and strict ballots on candidates labeled from 0 to n − 1, moving c
+to last on every ballot breaks the requirement that c precede every larger label whenever one
+exists. -/
 theorem bottom_breaks [Nonempty I] {c d : Fin n} (cd : c < d) (P : Profile I (Fin n)) :
     ¬ Ordered c.val (dropLast c P) := by
   intro h
   obtain ⟨i⟩ := ‹Nonempty I›
   exact (dropLast c P i).asymm (h i _ _ cd cd.le) (drop_bottom c P i cd.ne.symm)
 
-/-- The two ballots 01324 and 10324 lie in T(4) outside T(3), and moving 3 last preserves their
-split on the top pair while still missing T(3). -/
+/-- On strict ballots 01324 and 10324 listed best first, 4 is last and 3 precedes 2, so moving
+3 last preserves the split between the top two candidates but still fails to put 3 after all
+smaller labels and before 4. -/
 theorem counterexample :
     ∃ P : Profile Bool (Fin 5), TopPair {false} 0 1 P ∧ Ordered 4 P ∧ ¬ Ordered 3 P ∧
       TopPair {false} 0 1 (dropLast 3 P) ∧ ¬ Ordered 3 (dropLast 3 P) := by
@@ -66,15 +68,18 @@ theorem counterexample :
   · exact (raise_votes P (s := ({3} : Set (Fin 5))ᶜ) (x := 0) (y := 1)
       (by simp) (by simp)).trans top.2
 
-/-- If a strict profile is in T(k+1), raising its first k labels as a block puts it in T(k). -/
+/-- For strict ballots on candidates labeled from 0 to n − 1, if every label greater than k
+follows all smaller labels, moving the labels below k to the front in their original order
+makes every label at least k follow all smaller labels. -/
 theorem ordered_restore (t : Ordered (k + 1) P) : Ordered k (restore k P) := by
   intro i a b ab hb
   by_cases ha : a.val < k
   · exact .inl ⟨ha, not_lt_of_ge hb⟩
   exact .inr ⟨iff_of_false ha (not_lt_of_ge hb), t i a b ab (by omega)⟩
 
-/-- For a profile in T(c+1), restoring the first c labels above the rest changes only comparisons
-involving candidate c. -/
+/-- For strict ballots on candidates labeled from 0 to n − 1, if every label greater than c
+follows all smaller labels, moving the labels below c to the front in their original order
+changes only comparisons involving c. -/
 theorem agree_restore (c : Fin n) (t : Ordered (c.val + 1) P) :
     AgreeExcept P (restore c.val P) c := by
   intro i a b ha hb
@@ -85,8 +90,9 @@ theorem agree_restore (c : Fin n) (t : Ordered (c.val + 1) P) :
       ((restore c.val P i).asymm (.inl ⟨right, left⟩))
   · simp [restore, raise, Ranking.raise, left, right]
 
-/-- Raising the first k labels preserves a given top pair and its vote split whenever both labels
-belong to that block. -/
+/-- For strict ballots on candidates labeled from 0 to n − 1, if x and y have labels smaller
+than k and rank above every outsider on each ballot, moving the labels below k to the front in
+their original order preserves that lead and each vote between x and y. -/
 theorem restore_pair (hx : x.val < k) (hy : y.val < k) (a : TopPair S x y P) :
     TopPair S x y (restore k P) := by
   let s : Set (Fin n) := {u | u.val < k}
@@ -97,9 +103,12 @@ theorem restore_pair (hx : x.val < k) (hy : y.val < k) (a : TopPair S x y P) :
   · exact .inr ⟨iff_of_true left right, a.1 i u hu v hv⟩
   exact .inl ⟨left, right⟩
 
-/-- For a unanimous voter-only rule with eligible winners, independence of absent candidates and
-no profitable exit for any self-first candidate preferences, restoring T(c) from T(c+1) preserves
-the winner if everyone puts the same pair of smaller labels first. -/
+/-- For candidates labeled from 0 to n − 1, if all strict voter profiles are allowed, one
+eligible winner depends only on how voters rank those running, a unanimous favorite wins in
+the full field and no candidate can gain by leaving under any strict ranking that puts them
+first, moving labels below c to the front in their original order preserves the winner when
+each ballot ranks x and y with labels smaller than c above all outsiders and puts every label
+greater than c after all smaller labels. -/
 theorem stable_step (h : Stable f g) (c : Fin n) (hx : x.val < c.val) (hy : y.val < c.val)
     (t : Ordered (c.val + 1) P) (a : TopPair S x y P) : f P = f (restore c.val P) := by
   have loses {R : Profile I (Fin n)} (top : TopPair S x y R) : f R ≠ c := by
@@ -128,9 +137,11 @@ private theorem base (hx : x.val = 0) (hy : y.val = 1) (t : Ordered 2 P) (u : Or
     simp [Ranking.irrefl]
   rw [(P i).reverse rs.ne, (Q i).reverse rs.ne, forward s r rs]
 
-/-- For a unanimous voter-only rule with eligible winners, independence of absent candidates and
-no profitable exit for any self-first candidate preferences, all profiles with labels 0 and 1 at
-the top and the same split have the same winner. -/
+/-- For candidates labeled from 0 to n − 1, if all strict voter profiles are allowed, one
+eligible winner depends only on how voters rank those running, a unanimous favorite wins in
+the full field and no candidate can gain by leaving under any strict ranking that puts them
+first, any two profiles with 0 and 1 in the top two places on every ballot and the same voters
+preferring 0 to 1 give the same winner. -/
 theorem repaired_induction (h : Stable f g) (hx : x.val = 0) (hy : y.val = 1)
     (a : TopPair S x y P) (b : TopPair S x y Q) : f P = f Q := by
   have step (k : ℕ) (lo : 2 ≤ k) (hi : k ≤ n) {U V : Profile I (Fin n)}

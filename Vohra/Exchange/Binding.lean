@@ -36,7 +36,11 @@ theorem auction_binding (h : BIC F v x p) (hr : InterimIR F v x p) :
   exact ⟨fun e i => (payment_eq (F.pos i) (h i) (hr i)).mp (e i (mem_univ i)),
     fun e i _ => (payment_eq (F.pos i) (h i) (hr i)).mpr (e i)⟩
 
-/-- Under independent full-support finite ordered types and strictly increasing linear values, every revenue-maximizing Bayesian truthful interim-voluntary one-object auction has the normalized interim payment formula. -/
+/-- For one object that may be withheld and finitely many independent risk-neutral bidders with
+full support on a common finite ordered type set, strictly increasing private values and
+quasilinear payoffs, every auction maximizing revenue under Bayesian truthfulness, unrestricted
+transfers and interim participation at zero sets each type’s expected charge equal to the discrete
+envelope price for its interim winning chances. -/
 theorem optimal_auction_payments (hv : ∀ i, StrictMono (v i)) (hx : Feasible x)
     (h : BIC F v x p) (hr : InterimIR F v x p)
     (opt : ∀ y z, Feasible y → BIC F v y z → InterimIR F v y z → F.expected z ≤ F.expected p) :
@@ -64,7 +68,11 @@ theorem broker_binding (h : Bayesian F G c v x y p q) (hr : Participation F G c 
   · rintro ⟨e, k⟩
     rw [e, k]
 
-/-- With one good, independent full-support finite types, strictly decreasing costs and strictly increasing values, every Bayesian truthful interim-voluntary broker maximizing revenue without disposal uses the normalized interim charges on both sides. -/
+/-- For one object traded without disposal between a seller and a buyer with independent
+full-support finite private types, strictly decreasing costs and strictly increasing values in
+report order and risk-neutral quasilinear payoffs, every broker maximizing revenue under Bayesian
+truthfulness, unrestricted transfers and interim participation relative to no trade sets each
+type’s expected charge equal to the discrete envelope price for its interim trade probabilities. -/
 theorem optimal_broker_payments (hc : StrictAnti c) (hv : StrictMono v) (hx : Probability x)
     (h : Bayesian F G c v x x p q) (hr : Participation F G c v x x p q)
     (opt : ∀ z r t, Probability z → Bayesian F G c v z z r t → Participation F G c v z z r t →

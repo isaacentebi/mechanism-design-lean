@@ -12,9 +12,10 @@ noncomputable section
 
 variable {I K : Type} {A : I → I → ℝ}
 
-/-- If purchases of finitely many goods maximize a locally nonsatiated utility at
-given budgets, each edge on a cycle of weakly cheaper purchases joins bundles with
-equal utilities and equal costs at the initial vertex's prices. -/
+/-- If purchases of finitely many divisible goods maximize one locally nonsatiated utility
+over affordable nonnegative bundles and each switch around a cycle costs no more at its
+starting prices, then every switch preserves utility and costs exactly the same at those
+prices. -/
 theorem Demand.cycle_tie [Fintype K] {p x : I → Bundle K} {B : I → ℝ}
     {u : Bundle K → ℝ} (h : Demand p x B u) (hn : Nonsatiated u) {i j : I}
     (edge : costGap p x i j ≤ 0)
@@ -32,8 +33,9 @@ theorem Demand.cycle_tie [Fintype K] {p x : I → Bundle K} {B : I → ℝ}
   exact (h.strict hn i _ (h.feasible j).1 ((sub_neg.mp lt).trans_le (h.feasible i).2)).not_ge
     (along back)
 
-/-- For any real matrix with zero diagonal and fixed real row factors, the off-diagonal
-difference inequalities are feasible exactly when the scaled graph has no negative cycle. -/
+/-- For any square real matrix with zero diagonal and fixed real row factors, levels can be
+assigned so that every off-diagonal change from row to column is at most the scaled entry
+exactly when every cycle of scaled entries has nonnegative sum. -/
 theorem fixed_scale_iff (diag : ∀ i, A i i = 0) (s : I → ℝ) :
     (∃ y : I → ℝ, ∀ i j, i ≠ j → y j ≤ y i + s i * A i j) ↔
       @NoNegative I (complete I) (fun i j => s i * A i j) := by
@@ -54,8 +56,10 @@ variable [Fintype I]
 section
 attribute [local instance] complete
 
-/-- For a finite real matrix with strictly positive row factors and no negative scaled
-cycle, shortest simple path costs from any fixed source give Afriat levels zero at the source. -/
+/-- For a finite square real matrix with strictly positive row factors and no cycle of
+negative scaled sum, shortest path costs from any chosen source start at zero, are attained by
+paths without repeated vertices and give levels whose changes never exceed the corresponding
+scaled entries. -/
 theorem shortest_levels {s : I → ℝ} (hs : ∀ i, 0 < s i)
     (safe : NoNegative (fun i j => s i * A i j)) (r : I) :
     ∃ y, Afriat A y s ∧ y r = 0 ∧ ∀ j, ∃ q : Route r j, q.vertices.Nodup ∧
@@ -73,9 +77,9 @@ theorem shortest_levels {s : I → ℝ} (hs : ∀ i, 0 < s i)
 
 end
 
-/-- For a finite real matrix satisfying GARP, the nonpositive edges share a feasible
-potential for their original costs and for costs reset to minus one on strict decreases
-and zero on ties. -/
+/-- If the nonpositive entries of a finite square real matrix form no directed cycle with
+negative sum, one set of levels keeps every change along those edges at most the entry both
+before and after replacing all negative entries by −1. -/
 theorem GARP.auxiliary (h : GARP A) :
     ∃ φ : I → ℝ, ∀ i j, A i j ≤ 0 → φ j - φ i ≤ A i j ∧
       φ j - φ i ≤ if A i j < 0 then -1 else 0 := by
@@ -94,8 +98,9 @@ theorem GARP.auxiliary (h : GARP A) :
     linarith
   · linarith
 
-/-- For a finite real matrix, GARP is equivalent to absence of negative cycles on the
-nonpositive edges after every negative length is replaced by minus one. -/
+/-- For a finite square real matrix, the directed edges given by its nonpositive entries have
+no cycle of negative sum exactly when they have none after replacing each negative entry by
+−1. -/
 theorem auxiliary_iff : GARP A ↔
     @NoNegative I (graph fun i j => A i j ≤ 0) (fun i j => if A i j < 0 then -1 else 0) := by
   let : Quiver I := graph fun i j => A i j ≤ 0

@@ -50,9 +50,11 @@ theorem agrees (t r : Vec) :
     expected pureValue t (draw r) = value (t true) (give (r true)) := by
   simp [expected,draw,pureValue,Pi.single_apply]
 
-/-- On any convex subset of the square containing both axis endpoints,
-every lottery has convex expected value, both pure outcomes are attained,
-and the two voluntary truthful schedules disagree by more than a constant. -/
+/-- For one risk-neutral quasilinear buyer on any convex subset of the unit square containing both
+ends of the object axis, if the object is worth 1 exactly when its coordinate is 1, only reports
+with that coordinate at 1 win and all other values and losing charges are zero, every lottery has
+convex expected value yet every object price in [0,1] makes truth and participation optimal with a
+zero outside option. -/
 theorem lottery_counterexample {D : Set Vec} (hD : Convex ℝ D)
     (sub : D ⊆ square) (hl : point 0 ∈ D) (hh : point 1 ∈ D) :
     (∀ p, IsLottery p → ConvexOn ℝ D (fun t => expected pureValue t p)) ∧
@@ -88,8 +90,10 @@ theorem lottery_counterexample {D : Set Vec} (hD : Convex ℝ D)
     norm_num [bill,point,price,give] at l u
     linarith
 
-/-- Both the embedded interval and the full two-dimensional square have
-truthful lottery prices but violate revenue equivalence under convex values. -/
+/-- For one risk-neutral quasilinear buyer on the unit square or its object axis, if the object is
+worth 1 exactly when its coordinate is 1, only reports with that coordinate at 1 win and all other
+values and losing charges are zero, both 0 and 1 are truthful voluntary object prices with a zero
+outside option despite convex expected values for every lottery. -/
 theorem two_coordinates :
     Convex ℝ square ∧ finrank ℝ (vectorSpan ℝ square) = 2 ∧
     (∀ p, IsLottery p → ConvexOn ℝ square (fun t => expected pureValue t p)) ∧

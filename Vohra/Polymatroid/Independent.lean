@@ -66,9 +66,11 @@ theorem independent_assignment (fx : Feasible x) (mon : ∀ i, Monotone (F.inter
   simp only [← same] at e
   simpa [vector] using e
 
-/-- For one object, finite independent full-support types, strictly increasing private values and
-quasilinear payoffs, every feasible Bayesian truthful auction has a dominant-strategy counterpart
-with the same interim chances, payments and revenue, preserving participation ex post if imposed in
+/-- For finitely many bidders maximizing expected private value minus payment with strictly
+increasing values and independent full-support laws on a common finite ordered type set, every
+feasible Bayesian truthful one-object lottery with unrestricted charges and optional withholding
+admits a dominant-strategy truthful auction matching each type’s interim chance and payment and
+total expected revenue, with participation at zero at every profile if it held for each type in
 expectation. -/
 theorem independent_match {v : I → T → ℝ} (hv : ∀ i, StrictMono (v i))
     (fx : Feasible x) (hp : BIC F v x p) :

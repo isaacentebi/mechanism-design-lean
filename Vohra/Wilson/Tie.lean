@@ -31,7 +31,10 @@ private theorem center_inside : center ∈ interior square := by
   exact mem_interior_iff_mem_nhds.mpr (hn.mono fun _ hs =>
     ⟨fun i => (hs i).1.le,fun i => (hs i).2.le⟩)
 
-/-- Offering each type its preferred one of two free goods is truthful on the unit square, yet utility has no derivative at the interior tie where both goods are worth one half. -/
+/-- For one buyer with private values in the unit square and payoff equal to the value received
+minus the price, giving exactly one of two goods for free according to the higher reported value
+and favoring the second good at ties makes honesty optimal even though utility has no derivative
+at the interior tie (1/2, 1/2). -/
 theorem nondifferentiable :
     Obeys square dot preferred 0 ∧ center ∈ interior square ∧
     ¬ DifferentiableWithinAt ℝ (rent dot preferred 0) square center := by

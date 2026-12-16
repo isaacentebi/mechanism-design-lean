@@ -19,6 +19,11 @@ theorem pooled_interim (F : Prior I T) (w : I → T → ℝ) (i : I) :
   intro s t he
   exact sum_congr rfl fun r _ => congrArg (F.prob r * ·) (award_equal w i r he)
 
+/-- For finitely many bidders maximizing expected private value minus payment with strictly
+increasing values and independent full-support draws on a common finite ordered type set, any
+ironing of their virtual values yields an optimal one-object auction among Bayesian truthful
+lotteries with unrestricted payments and interim participation at zero by using discrete envelope
+charges, fair highest nonnegative ties and withholding if nobody qualifies. -/
 theorem ironed_optimal (hv : ∀ i, StrictMono (v i))
     (hw : ∀ i, Ironed (F.mass i) (scores F v i) (w i)) :
     OptimalAuction F v (award w) (charges v (award w)) := by
@@ -39,7 +44,12 @@ theorem ironed_optimal (hv : ∀ i, StrictMono (v i))
       exact sum_congr rfl fun i _ => (hw i).exact_on_pools _ (pooled_interim F w i)
     _ = F.expected (charges v (award w)) := (revenue_identity F v _).symm
 
-/-- Myerson with ironing, §§6.2.2–6.2.4. For one object, finitely many risk-neutral bidders, independent full-support laws on finite ordered private types, strictly increasing values and quasilinear payoffs, there are nondecreasing ironed scores whose highest nonnegative bidders share equally, with discrete envelope charges giving dominant honesty, ex-post participation at zero and maximal revenue among all feasible Bayesian truthful interim-voluntary randomized mechanisms. -/
+/-- For finitely many bidders maximizing expected private value minus payment with strictly
+increasing values and independent full-support draws on a common finite ordered type set, some
+ironing makes a fair draw for one object among the highest nonnegative scores, with withholding if
+none qualify and discrete envelope charges, truthful and voluntary at every profile and
+revenue-maximizing among Bayesian truthful lotteries with unrestricted payments and interim
+participation at zero (§§6.2.2–6.2.4). -/
 theorem myerson (F : Prior I T) {v : I → T → ℝ} (hv : ∀ i, StrictMono (v i)) :
     ∃ w, (∀ i, Ironed (F.mass i) (scores F v i) (w i)) ∧
       OptimalAuction F v (award w) (charges v (award w)) := by

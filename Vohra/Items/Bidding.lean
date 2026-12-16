@@ -134,9 +134,10 @@ theorem price_gain (pos : 0 ≤ ε) (p : Prices G) (larger : ¬d ⊆ held r i) :
   rw [k, add_right_comm]
   exact add_le_add_right (sum_le_sum (fun y _ => bid_ge pos r p i d y)) _
 
-/-- With finite goods, finitely many active buyers, gross substitutes
-and any fixed positive increment, there is a stage where every buyer
-demands exactly their current holding at their quoted prices. -/
+/-- For finitely many goods and participating buyers with real gross-substitutes bundle values,
+any fixed positive surcharge per item a buyer does not hold allows an assignment and nonnegative
+item prices with unsold goods free such that every participant’s own bundle is among their best
+choices by value minus quoted cost. -/
 theorem terminal (gs : ∀ i ∈ s, Substitutes (v i)) (pos : 0 < ε) :
     ∃ r p, Stage v s ε r p ∧ ∀ i ∈ s, Demand (v i) (quote r p ε i) (held r i) := by
   by_contra no

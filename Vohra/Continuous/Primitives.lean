@@ -103,7 +103,12 @@ private theorem tie_monotone :
   rw [Optimal.share, ite_eq_right hl]
   exact Optimal.share_nn _ _
 
-/-- For finitely many independent unit uniforms with value equal to own signal plus a common coefficient at most two times the sum of other signals, sharing the highest nonnegative conditional score with envelope charges is revenue-optimal among feasible ex-post truthful voluntary rules with integrable charges. -/
+/-- For finitely many risk-neutral bidders with quasilinear payoffs, independent uniform signals
+on [0,1] and values equal to each bidder’s own signal plus a common factor c ≤ 2 times the sum
+of rivals’ signals, an equal lottery at the highest nonnegative conditional virtual value with
+normalized envelope charges makes honesty optimal and payoffs nonnegative at every profile and
+maximizes expected revenue among one-item auctions with these guarantees, measurable allocations
+and integrable charges. -/
 theorem optimal {α : ℝ} (hα : α ≤ 2) :
     (model I).OptimalAuction (value α) ((model I).auction (value α))
       (charges 0 (value α) ((model I).auction (value α))) := by
@@ -122,7 +127,10 @@ theorem optimal {α : ℝ} (hα : α ≤ 2) :
   exact .of_bound (score_continuous α i).measurable.aestronglyMeasurable C
     ((model I).support.mono fun r hr => hC r (mem_univ_pi.mpr hr))
 
-/-- For two independent unit uniforms when the coefficient on the other signal exceeds two, raising a signal from zero to one against one half loses the object, so the conditional virtual winner rule has no ex-post truthful payments. -/
+/-- For two risk-neutral bidders with quasilinear payoffs, independent uniform signals on [0,1]
+and values equal to each bidder’s own signal plus a common factor c > 2 times the other signal,
+raising a report from 0 to 1 against ½ loses the item under equal sharing at the highest
+nonnegative conditional virtual value, so no payments make honesty optimal at every profile. -/
 theorem crossing_failure {α : ℝ} (hα : 2 < α) :
     ¬ ∃ p, EPIC 0 1 (value α) ((model Bool).auction (value α)) p := by
   let r : Bool → ℝ := fun _ => 1 / 2
@@ -153,7 +161,12 @@ theorem crossing_failure {α : ℝ} (hα : 2 < α) :
   change Optimal.share (w 0) true ≤ Optimal.share (w 1) true at h
   norm_num [Optimal.share, h0, h1] at h
 
-/-- For two independent unit uniforms with own signal plus a common coefficient times the other signal, the equal-share conditional virtual auction with normalized charges is ex-post truthful, voluntary and optimal exactly when the coefficient is at most two. -/
+/-- For two risk-neutral bidders with quasilinear payoffs, independent uniform signals on [0,1]
+and values equal to each bidder’s own signal plus a common factor c times the other signal, the
+equal lottery at the highest nonnegative conditional virtual value with normalized envelope
+charges is truthful and voluntary at every profile and maximizes expected revenue among one-item
+auctions with these guarantees, measurable allocations and integrable charges exactly when c ≤
+2. -/
 theorem optimal_iff (α : ℝ) :
     (model Bool).OptimalAuction (value α) ((model Bool).auction (value α))
       (charges 0 (value α) ((model Bool).auction (value α))) ↔ α ≤ 2 := by

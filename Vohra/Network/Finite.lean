@@ -90,7 +90,10 @@ private theorem simple_finite (w : V → V → ℝ) (s t : V) : (simpleCosts w s
   rw [Path.vertices_length] at hn
   exact ⟨p, by omega, rfl⟩
 
-/-- 3.4.2, with reachability made explicit. In a finite directed network with real arc costs and a route from s to t, a cheapest simple path among all walks exists exactly when every closed walk reachable from s and able to reach t has nonnegative cost. -/
+/-- In a finite directed network with one real cost per allowed ordered pair and a route
+from s to t, some simple path minimizes cost among all s-to-t walks exactly when every
+closed walk reachable from s and able to reach t has nonnegative cost (corrected Corollary
+3.4.2). -/
 theorem shortest_iff (hr : Nonempty (Path s t)) :
     (∃ p : Path s t, p.vertices.Nodup ∧ ∀ q : Path s t, cost w p ≤ cost w q) ↔
       SafeRoute w s t := by
@@ -109,7 +112,9 @@ theorem shortest_iff (hr : Nonempty (Path s t)) :
     obtain ⟨q, hn, hq⟩ := simplify_path r h
     exact le_trans (hmin _ ⟨q, hn, rfl⟩) hq
 
-/-- For any finite directed graph, even if disconnected, real arc difference bounds admit a potential exactly when every closed walk has nonnegative cost. -/
+/-- In any finite directed network, even if disconnected, real vertex prices can rise by at
+most the prescribed real cost on each allowed ordered pair exactly when every closed walk
+has nonnegative total cost. -/
 theorem finite_feasible_iff : (∃ u, Potential w u) ↔ NoNegative w := by
   constructor
   · rintro ⟨u, h⟩

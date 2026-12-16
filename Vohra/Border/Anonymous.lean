@@ -80,9 +80,10 @@ theorem average_interim (law : Common F f) {x : Rule I T}
       simp only [relabel_interim law, h, sum_const, card_univ, nsmul_eq_mul]
       exact inv_mul_cancel_left₀ pos.ne' _
 
-/-- For nonempty finite i.i.d. full-support type draws a common interim
-rule can be attained by an anonymous single-object lottery exactly when
-it is nonnegative and satisfies Border's subset inequalities. -/
+/-- For n ≥ 1 bidders drawing independently from one finite type distribution with positive
+probabilities, an anonymous lottery with one object and optional withholding can deliver common
+nonnegative interim chances exactly when, for each type set, total promises across bidders weighted
+by type probabilities never exceed the chance that the set appears (6.2.5). -/
 theorem anonymous_border [Nonempty I] [DecidableEq T] (law : Common F f) :
     (∃ x, Feasible x ∧ Anonymous x ∧ F.interim x = fun _ => a) ↔
       (∀ t, 0 ≤ a t) ∧ Inequalities (Fintype.card I) f a := by
@@ -93,8 +94,8 @@ theorem anonymous_border [Nonempty I] [DecidableEq T] (law : Common F f) :
   · rintro ⟨x, h, e⟩
     exact ⟨_, average_feasible h, average_anonymous x, average_interim law e⟩
 
-/-- Omitting nonnegativity in the printed subset test permits negative
-winning probabilities. A one-type bidder cannot be awarded minus one. -/
+/-- With one bidder, one certain type and one object, a promised winning chance of −1 passes every
+subset upper bound but no lottery can deliver it. -/
 theorem negative_example :
     let F : Prior Unit Unit := ⟨fun _ _ => 1, fun _ _ => by norm_num, fun _ => by simp⟩
     let a : Unit → ℝ := fun _ => -1

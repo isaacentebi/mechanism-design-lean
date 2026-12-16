@@ -11,7 +11,9 @@ open Quiver
 variable {V : Type} [Quiver.{0} V] [Fintype V] [DecidableEq V]
   {s t i : V} {x w : Flow V}
 
-/-- In a finite directed network without capacities, adding any nonnegative multiple of a closed walk to a nonnegative real unit flow preserves feasibility. -/
+/-- In a finite directed network without capacity limits, adding the same nonnegative real
+amount for each traversal of an arc on any closed walk preserves feasibility of a
+nonnegative real unit flow. -/
 theorem unit_add_cycle (hx : x ∈ unitPoly (arcs V) s t) (p : Path i i)
     {c : ℝ} (hc : 0 ≤ c) :
     x + c • incidence (forget p) ∈ unitPoly (arcs V) s t := by
@@ -20,7 +22,9 @@ theorem unit_add_cycle (hx : x ∈ unitPoly (arcs V) s t) (p : Path i i)
   · intro a b hab
     simp [hx.2.2 a b hab, forget_zero p a b hab]
 
-/-- In a finite directed network with a feasible nonnegative real unit flow and no capacities, a negative closed walk anywhere drives feasible flow costs below every real bound. -/
+/-- In a finite directed network with real costs per allowed ordered pair, no capacity
+limits and a feasible nonnegative real unit flow, a negative closed walk anywhere permits
+feasible flows costing less than any specified real bound. -/
 theorem unbounded_of_negative (hx : x ∈ unitPoly (arcs V) s t) (p : Path i i)
     (hp : cost w p < 0) (B : ℝ) :
     ∃ y ∈ unitPoly (arcs V) s t, expense w y < B := by
@@ -32,7 +36,9 @@ theorem unbounded_of_negative (hx : x ∈ unitPoly (arcs V) s t) (p : Path i i)
   rw [expense_add, expense_smul, expense_inc, cost_forget]
   linarith [(div_lt_iff₀ (neg_pos.mpr hp)).mp hr]
 
-/-- On a finite real-cost directed network with a route from source to sink, an uncapacitated nonnegative real unit flow of minimum cost exists exactly when every closed walk in the network has nonnegative cost. -/
+/-- In a finite directed network with real costs per allowed ordered pair and a reachable
+sink, a cheapest nonnegative real unit flow without capacity limits exists exactly when
+every closed walk anywhere in the network has nonnegative cost. -/
 theorem unit_minimum_iff (hr : Nonempty (Path s t)) :
     (∃ x ∈ unitPoly (arcs V) s t, ∀ y ∈ unitPoly (arcs V) s t,
       expense w x ≤ expense w y) ↔ NoNegative w := by

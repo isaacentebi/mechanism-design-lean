@@ -45,9 +45,10 @@ private theorem upper {y : (I ⊕ K) → ℝ} (dual : Dual (Sum.elim A B) c y)
   simp only [Sum.elim_inl, Sum.elim_inr, mul_sub, sum_sub_distrib]
   linarith
 
-/-- With both the primal and dual feasible, relaxing any block of rows
-has zero duality gap. A nonnegative multiplier attains the primal optimum
-and every other nonnegative multiplier has at least that large an upper bound. -/
+/-- For a finite real linear program maximizing with upper bounds and nonnegative variables, if
+the program and its dual are both feasible, relaxing any group of constraints and adding their
+slacks weighted by nonnegative multipliers gives an upper bound whose minimum is attained and
+equals the original maximum. -/
 theorem partial_duality
     (hp : ∃ x, Primal (Sum.elim A B) (Sum.elim b d) x)
     (hd : ∃ y, Dual (Sum.elim A B) c y) :
@@ -69,8 +70,10 @@ theorem partial_duality
     exact max z hz
 
 omit [Fintype K] in
-/-- If x maximizes the relaxed objective at p, its slack supports the
-relaxed value from below at every other multiplier with a finite maximum. -/
+/-- For a finite real linear program with nonnegative variables and upper bounds, a choice
+satisfying the retained constraints gives a lower bound on the attained relaxed maximum at any
+new multipliers by adding each multiplier change times its slack to the old relaxed payoff, so
+an optimizer’s slacks form a subgradient. -/
 theorem subgradient {r s : ℝ} (hx : Primal B d x) (hr : objective A b c p x = r)
     (hs : Maximum A b B d c q s) :
     r + dot (q - p) (slack A b x) ≤ s := by
@@ -100,9 +103,9 @@ theorem change (A : I → J → ℝ) (b : I → ℝ) (x : J → ℝ) (hp : 0 ≤
     (le_max_left _ _), fun h => max_le
     (add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos pos.le (sub_nonpos.mpr h))) (hp i)⟩
 
-/-- Even for a bounded feasible one-variable LP, the unprojected update
-on page 100 can leave the nonnegative multiplier domain on its first step
-for every positive increment. -/
+/-- For one variable between zero and one with zero objective, relaxing the inequality 0 ≤ 1 and
+starting its multiplier at zero makes the first unprojected update negative at every positive
+step size while projection keeps it at zero. -/
 theorem projection_needed (δ : ℝ) (pos : 0 < δ) :
     let A : Unit → Unit → ℝ := 0
     let B : Unit → Unit → ℝ := fun _ _ => 1

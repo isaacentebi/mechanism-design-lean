@@ -30,9 +30,10 @@ theorem arc_bounds (h : Geometry.Pairwise univ v g) (ha : a ∈ range g) (ht : g
   exact ⟨csInf_le ⟨_, lower_bound h hs b⟩ ⟨t, ht, rfl⟩,
     le_csInf ⟨_, s, hs, rfl⟩ (lower_bound h ht a)⟩
 
-/-- For arbitrary real private values, swapping two types' outcomes never
-raises their combined value exactly when all offered outcome arcs have finite
-infima and opposite arcs always sum to at least zero. -/
+/-- With real private values and other reports fixed, swapping two types’ outcomes never raises
+their combined value exactly when every step between attainable outcomes a and b has a finite
+cost, the infimum of b’s value minus a’s among types assigned b, and opposite steps always sum to
+at least zero (4.8–4.9). -/
 theorem pairwise_iff_arcs :
     Geometry.Pairwise univ v g ↔
       ∀ a ∈ range g, ∀ b ∈ range g, BddBelow (differences v g a b) ∧

@@ -18,9 +18,9 @@ variable {T A : Type}
 def threeValues (g : T → A) (group : A → Fin 3) (t : T) (a : A) : ℝ :=
   ex11Value (group (g t)) (group a)
 
-/-- If a rule reaches all three outcome groups, the private values from
-Example 11 pass every pair yet three cyclic lies gain three in total under
-every quasilinear charge schedule, ruling out implementation. -/
+/-- If a rule reaches all three groups of outcomes and types assigned to the respective groups
+value them at (2,3,0), (0,2,3) and (3,0,2), no pair gains in total by swapping outcomes, yet three
+cyclic lies raise total value minus charges by 3 under every price schedule (Example 11). -/
 theorem three_outcomes {g : T → A} {group : A → Fin 3}
     (hit : Function.Surjective (group ∘ g)) :
     let v := threeValues g group
@@ -46,9 +46,9 @@ theorem three_outcomes {g : T → A} {group : A → Fin 3}
     have le (s t : T) : gain (table v g) p s t ≤ 0 := sub_nonpos.mpr (hp s t)
     linarith [le x y, le y z, le z x, cycle p]
 
-/-- For a fixed rule on any type space, the pairwise test suffices for
-implementation with unrestricted quasilinear charges for every real private
-valuation exactly when the rule attains at most two outcomes. -/
+/-- For a fixed rule on any type space, the absence of gains in combined value from pairwise swaps
+guarantees that real charges can make honesty maximize value minus charge for every choice of
+private values exactly when the rule attains at most two outcomes (page 45). -/
 theorem sharp_iff (g : T → A) :
     (∀ v : T → A → ℝ, Geometry.Pairwise univ v g → Implementable (table v g)) ↔
       (range g).encard ≤ 2 := by

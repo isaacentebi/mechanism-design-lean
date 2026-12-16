@@ -66,8 +66,9 @@ theorem gap_local (hg : Continuous g) (hp : Honest (table value g) p)
       linarith
     rw [e p hp, e q hq]
 
-/-- With linear losses from unmet demand on (0,1], a continuous quantity rule
-with at most one fixed point gives the same truthful charges up to a constant. -/
+/-- With other reports fixed and private demand in (0,1], if a continuous quantity rule meets the
+report exactly at most once, any two charges making honesty minimize unmet demand plus charge
+differ by a constant. -/
 theorem unique (hg : Continuous g)
     (fix : ∀ s t, g s = s.val → g t = t.val → s = t) :
     RevenueEquivalent (table value g) := by
@@ -117,9 +118,10 @@ theorem Between.honest {c : ℝ} (h : Between g c) :
     rw [min_eq_right (sub_nonpos.mpr b.le), max_eq_right (sub_nonneg.mpr a)]
     linarith [min_le_right (0 : ℝ) (g s - t.val), le_max_right (0 : ℝ) (g s - c)]
 
-/-- In all three continuous rationing regimes, charging for the quantity above
-the threshold makes truth optimal and every other truthful charge differs by
-a constant when the other reports are fixed. -/
+/-- For private demand in (0,1] with other reports fixed, if quantity varies continuously between
+the report and a fixed threshold and equals the report only at that threshold, charging for the
+quantity above the threshold makes honesty minimize unmet demand plus charge and fixes all
+truthful charges up to a constant. -/
 theorem rationing {c : ℝ} (hg : Continuous g) (h : Between g c) :
     Honest (table value g) (charge c g) ∧ RevenueEquivalent (table value g) := by
   have fix (t : D) (e : g t = t.val) : t.val = c := by
@@ -134,10 +136,10 @@ def Regime (g : D → ℝ) : Prop :=
     (Monotone g ∧ ∃ x : D, g x = x.val ∧
       (∀ t, t < x → t.val < g t) ∧ ∀ t, x < t → g t < t.val)
 
-/-- Theorem 4.3.5. For linear unmet-demand losses, a continuous unit-interval
-allocation strictly below demand, strictly above it except at one, or increasing
-across a single crossing from above to below is implementable with unique
-quasilinear charges up to a constant for each fixed profile of other reports. -/
+/-- For private demand in (0,1] with other reports fixed, charges making honesty minimize unmet
+demand plus charge exist and are unique up to a constant if quantity varies continuously in [0,1]
+and stays strictly below the report, stays strictly above until equality at 1, or is nondecreasing
+with one crossing from strictly above to strictly below (4.3.5). -/
 theorem three_cases (hg : Continuous g) (range : ∀ t, g t ∈ Icc (0 : ℝ) 1) (r : Regime g) :
     Implementable (table value g) ∧ RevenueEquivalent (table value g) := by
   have someThreshold : ∃ c, Between g c := by
@@ -156,9 +158,9 @@ theorem three_cases (hg : Continuous g) (range : ∀ t, g t ∈ Icc (0 : ℝ) 1)
 
 def proportional (s : ℝ) (t : D) := t.val / (t.val + s)
 
-/-- Corollary 4.3.6. For fixed nonnegative total demand from other retailers,
-a retailer with linear unmet-demand losses can be charged truthfully for its
-proportional share and all such prices agree up to a constant. -/
+/-- For a retailer with private demand t in (0,1] and fixed total demand s ≥ 0 from others,
+charging max(0, share + s − 1) for the share t/(t + s) makes honesty minimize unmet demand plus
+charge and fixes truthful charges up to a constant (4.3.6). -/
 theorem proportional_rule {s : ℝ} (hs : 0 ≤ s) :
     Honest (table value (proportional s)) (charge (1 - s) (proportional s)) ∧
     RevenueEquivalent (table value (proportional s)) := by
@@ -185,9 +187,9 @@ theorem proportional_rule {s : ℝ} (hs : 0 ≤ s) :
     unfold proportional
     rw [e, sub_add_cancel, div_one]
 
-/-- Example 10. An agent always getting exactly its requested amount with
-linear unmet-demand losses is truthful both for free and with a refund of
-one minus demand, which violates revenue equivalence. -/
+/-- For a retailer with private demand in (0,1] receiving exactly the reported amount, honesty
+minimizes unmet demand plus charge both for free and with a refund of one minus the report, so
+truthful charges can differ by more than a constant (Example 10). -/
 theorem exact_demand :
     Honest (table value (fun t => t.val)) (fun _ => 0) ∧
     Honest (table value (fun t => t.val)) (fun t => t.val - 1) ∧

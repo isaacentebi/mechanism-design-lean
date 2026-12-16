@@ -9,8 +9,9 @@ namespace Vohra.Polymatroid
 open Finset Border Optimal
 noncomputable section
 
-/-- Two bidders with one certain type can each win half the time, but multiplying their per-bidder
-variable by two violates the printed rank bound. -/
+/-- For one object and two bidders of one certain type, giving each a 1/2 chance is feasible and
+meets the per-bidder rank bound, but multiplying each probability-weighted chance by two violates
+that bound. -/
 theorem printed_scale_fails :
     let F : Prior Bool Unit := ⟨fun _ _ => 1, fun _ _ => by norm_num, fun _ => by simp⟩
     let f : Unit → ℝ := fun _ => 1
@@ -29,8 +30,8 @@ theorem printed_scale_fails :
   rw [rank, outside, compl_univ] at bound
   norm_num [f, a] at bound
 
-/-- A single bidder with one certain type has a zero extreme vector, but sharing the highest
-priority even at zero awards the whole object. -/
+/-- With one object and one bidder of a single certain type, excluding zero priorities realizes the
+extreme winning chance of zero but awarding at zero priority gives the bidder probability one. -/
 theorem zero_priority_fails :
     let F : Prior Unit (Fin 1) := ⟨fun _ _ => 1, fun _ _ => by norm_num, fun _ => by simp⟩
     let f : Fin 1 → ℝ := fun _ => 1
@@ -49,8 +50,10 @@ theorem zero_priority_fails :
     simp [sale, award, share, winners, a]
   simp only [chances, Prior.interim, offers, win, mul_one, F.prob_sum]
 
-/-- With two i.i.d. bidders, values one and two and high mass one tenth, increasing positive virtual
-values give increasing interim chances but strictly decreasing rank gains. -/
+/-- When two bidders independently value one object at 1 or 2 with probability 1/10 of 2 and highest
+reports win with equal tie chances, virtual values are positive and increasing and winning chances
+rise from 9/20 to 19/20, yet the corresponding probability-weighted rank gains fall from 81/200 to
+19/200. -/
 theorem gains_can_decrease :
     let f : Fin 2 → ℝ := fun t => if t = 0 then 9/10 else 1/10
     let v : Fin 2 → ℝ := fun t => if t = 0 then 1 else 2

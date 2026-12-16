@@ -99,7 +99,10 @@ private theorem permute_sample [IsFiniteMeasure π] (h : NoProfitableAt U π)
   rw [← heq]
   exact le_of_not_gt fun hpos => (mul_pos (inv_pos.mpr (ENNReal.toReal_pos hc ht)) hpos).not_ge hsum
 
-/-- For continuous quasilinear gross gain on a second-countable space with measurable open sets, any prior positive on every nonempty open set detects all failures of implementation. -/
+/-- On a second-countable type space with measurable open sets and jointly continuous gross gain,
+if a prior gives every nonempty open set positive probability, real charges can make honesty
+maximize value minus charge exactly when every joint law with both marginals equal to that prior
+and integrable gross gain has nonpositive expected gain. -/
 theorem full_support_iff [TopologicalSpace T] [SecondCountableTopology T]
     [OpensMeasurableSpace T] (π : Measure T) [IsProbabilityMeasure π] [π.IsOpenPosMeasure]
     (hg : Continuous (gross U)) : Implementable U ↔ NoProfitableAt U π := by
@@ -161,7 +164,10 @@ private theorem at_prior_of_zero (h : ∀ μ : Measure (T × T),
   intro μ hμ _ _
   rw [integral_congr_ae (h μ hμ), integral_zero]
 
-/-- On a second-countable metric space with measurable open sets, a probability prior tests every continuous quasilinear table exactly when it gives positive mass to each nonempty open set. -/
+/-- On a second-countable metric type space with measurable open sets, for jointly continuous real
+values and quasilinear payoffs, a prior detects every failure of truthful pricing through positive
+expected gross gain under some joint law with integrable gain and both marginals equal to that
+prior exactly when every nonempty open set has positive probability (4.2.2). -/
 theorem continuous_prior_iff [MetricSpace T] [SecondCountableTopology T]
     [OpensMeasurableSpace T] (π : Measure T) [IsProbabilityMeasure π] :
     (∀ U : Table T ℝ, Continuous (uncurry U) → (Implementable U ↔ NoProfitableAt U π)) ↔
@@ -203,7 +209,9 @@ private theorem countable_of_positive (hπ : ∀ t, 0 < π {t}) : Countable T :=
   exact (Measure.countable_meas_level_set_pos (μ := π) measurable_id).mono
     fun t _ => hπ t
 
-/-- With measurable singletons and positive probability for every type, the fixed-prior law test with integrable gain characterizes implementation of every real quasilinear table. -/
+/-- With measurable singletons and a prior giving every type positive probability, real charges
+can make honesty maximize private value minus charge exactly when every joint law with both
+marginals equal to that prior and integrable gross gain has nonpositive expected gain. -/
 theorem positive_prior_iff (hπ : ∀ t, 0 < π {t}) (U : Table T ℝ) :
     Implementable U ↔ NoProfitableAt U π := by
   have : Countable T := countable_of_positive hπ
@@ -215,7 +223,9 @@ theorem positive_prior_iff (hπ : ∀ t, 0 < π {t}) (U : Table T ℝ) :
     exact ((hπ a).trans_le (measure_mono (Set.singleton_subset_iff.mpr ha))).ne'
   exact full_support_iff π continuous_of_discreteTopology
 
-/-- With measurable singletons and one type of probability zero, a measurable zero-one table can fail quasilinear implementation while every reporting law with that prior gains zero almost surely. -/
+/-- If singletons are measurable and a prior assigns zero probability to some type, a jointly
+measurable table of zeros and ones can admit no charges making honesty maximize value minus charge
+even though every reporting plan for that prior gives zero gross gain almost surely. -/
 theorem missed_type {a : T} (ha : π {a} = 0) :
     ∃ U : Table T ℝ, Measurable (uncurry U) ∧ (∀ t s, U t s = 0 ∨ U t s = 1) ∧
       ¬ Implementable U ∧ ∀ μ : Measure (T × T), μ.fst = π → gross U =ᵐ[μ] (fun _ => 0) := by
@@ -239,7 +249,10 @@ theorem missed_type {a : T} (ha : π {a} = 0) :
     intro t ht s
     simp [U, show t ≠ a from ht]
 
-/-- On a space with measurable singletons, one fixed probability prior detects every failure of real quasilinear implementation exactly when it gives positive mass to each type. -/
+/-- With measurable singletons and payoff equal to any real private value minus charge, a prior
+detects every failure of truthful pricing through positive expected gross gain under some joint
+law with integrable gain and both marginals equal to that prior exactly when each type has
+positive probability (4.2.2). -/
 theorem fixed_prior_iff (π : Measure T) [IsProbabilityMeasure π] :
     (∀ U : Table T ℝ, Implementable U ↔ NoProfitableAt U π) ↔ ∀ t, 0 < π {t} := by
   refine ⟨?_, fun hπ => positive_prior_iff hπ⟩

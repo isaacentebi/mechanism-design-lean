@@ -39,7 +39,10 @@ private theorem not_integrable (r : Bool) : ¬ Integrable (charge r) law := by
   rw [he, summable_const_iff]
   norm_num
 
-/-- With two types and a geometric opponent state n, charging 2^n makes every raw Lean payoff integral zero even though lying gains one in every state and no integrable charge can implement the rule. -/
+/-- For one risk-neutral quasilinear agent with two types, private gross value 0 for honesty and 1
+for lying and opponent state n ≥ 0 of probability (1/2)ⁿ⁺¹, charging 2ⁿ for either report has
+infinite mean and makes Lean return zero for every payoff integral, even though lying gains 1 in
+every state and a negative cycle rules out integrable truthful charges. -/
 theorem counterexample :
     Values law value ∧ Measurable (uncurry charge) ∧ (∀ r, ¬ Integrable (charge r) law) ∧
       (∀ t r, t ≠ r → ∀ n, value t r n - charge r n = value t t n - charge t n + 1) ∧

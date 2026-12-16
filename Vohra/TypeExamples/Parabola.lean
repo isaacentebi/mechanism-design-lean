@@ -54,8 +54,9 @@ theorem along_path {a b : ℝ} {x : ℝ → ℝ} (hx : AbsolutelyContinuousOnInt
   filter_upwards [hx.ae_differentiableAt] with r hr hmem
   exact ((derivative (x r)).comp r (hr (uIoc_subset_uIcc hmem)).hasDerivAt).deriv.symm
 
-/-- Two absolutely continuous type paths with the same endpoints have equal
-line integrals for the allocation of Example 12, even with reversals. -/
+/-- For any two absolutely continuous real paths on [0,1] with the same starting and ending
+values, integrating 1 − (2r − 1)² against the change in type r gives the same answer along both
+paths, even with reversals (Example 12). -/
 theorem path_independent {x y : ℝ → ℝ} (hx : AbsolutelyContinuousOnInterval x 0 1)
     (hy : AbsolutelyContinuousOnInterval y 0 1) (start : x 0 = y 0) (finish : x 1 = y 1) :
     (∫ r in (0 : ℝ)..1, allocation (x r) * deriv x r) =
@@ -84,8 +85,9 @@ theorem potential : Potential (Icc 0 1) value allocation := by
   simp only [direction, value, (d r).deriv]
   ring
 
-/-- For linear expected value, the reports one half and one give round-trip
-cost minus one half because the winning probability falls from one to zero. -/
+/-- For a risk-neutral buyer whose report r in [0,1] wins one good with probability 1 − (2r − 1)²,
+the probability falls from one at 1/2 to zero at 1, giving a round-trip cost of −1/2 when each
+type is its value for the good (Example 12). -/
 theorem negative_pair :
     allocation (1/2) = 1 ∧ allocation 1 = 0 ∧
     arc (table value allocation) (1/2) 1 + arc (table value allocation) 1 (1/2) = -1/2 := by
@@ -110,8 +112,10 @@ theorem dot_product_fails_to_decompose :
     have k := h (1/2) (by norm_num) 1 (by norm_num) _ mid
     norm_num [arc, table, value, allocation] at k
 
-/-- On the full unit interval with risk-neutral quasilinear values, the
-probability rule in Example 12 has a potential but fails the two-cycle test and cannot be priced. -/
+/-- For one buyer with private value in [0,1] who wins with probability 1 − (2r − 1)² at report r,
+the integral along polygonal paths depends only on the endpoints, yet the cycle between 1/2 and 1
+costs −1/2 and rules out all charges making honesty maximize expected value minus charge (Example
+12). -/
 theorem example12 :
     MapsTo allocation (Icc 0 1) (Icc 0 1) ∧
     Potential (Icc 0 1) value allocation ∧

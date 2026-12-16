@@ -72,8 +72,10 @@ theorem strict_chance (law : Common F f) (i : I) (hw : StrictMono w) {t : T} (po
   rw [block_chance law i t pos, outside, outside, lo, hi, one, sum_singleton]
   rfl
 
-/-- In Example 14 the equal-tie highest-type lottery for nonempty finite i.i.d. full-support bidders
-is anonymous and feasible and has nondecreasing interim chances given by the CDF formula. -/
+/-- For n ≥ 1 bidders drawing independently from one finite ordered type distribution with positive
+probabilities, awarding one object anonymously with equal chances among the highest types gives
+interim chances that never fall with type and equal the probability that the highest draw equals
+that type divided by its expected bidder count (Example 14). -/
 theorem example14 (law : Common F f) (i : I) :
     Feasible (sale I (typeScore (T := T))) ∧ Anonymous (sale I (typeScore (T := T))) ∧
     Monotone (chances F typeScore i) ∧

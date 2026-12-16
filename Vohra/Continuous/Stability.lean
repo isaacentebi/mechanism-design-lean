@@ -44,7 +44,10 @@ private theorem scoreSum_converges (hf : ∀ i, (F i).Positive) (ha : Feasible 0
   simpa only [sub_self, ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal
     ((tendsto_const_nhds (x := surplus F (auction F))).sub hval)
 
-/-- For independent unit-interval private values with densities positive almost everywhere and strictly increasing virtual values, any feasible sequence approaching the maximum virtual surplus converges in mean absolute allocation error for each bidder. -/
+/-- For finitely many independent private values with densities positive almost everywhere and
+strictly increasing virtual values on [0,1], if measurable allocations of at most one item
+approach Myerson’s expected virtual surplus, each bidder’s mean absolute difference in winning
+chance from Myerson’s rule tends to zero. -/
 theorem allocation_tendsto (hf : ∀ i, (F i).Positive)
     (hreg : ∀ i, StrictMonoOn (F i).virtual (Icc 0 1))
     {x : ℕ → Rule I ℝ} (hx : ∀ n, Feasible 0 1 (x n))
@@ -112,7 +115,12 @@ theorem interim_distance_le {x y : Rule I ℝ} (hx : Feasible 0 1 x) (hy : Feasi
 
 namespace Grid
 
-/-- Under independent unit-interval densities positive almost everywhere and strictly increasing virtual values, the step extensions of any sequence of monotone finite optima with normalized upper-endpoint charges converge in mean absolute error to the continuous allocation, both ex post and in interim probabilities. -/
+/-- For finitely many bidders earning private value times winning chance minus payment, with
+independent values having densities positive almost everywhere and strictly increasing virtual
+values on [0,1], any sequence of revenue-optimal Bayesian truthful one-item auctions with
+nonnegative interim payoffs, winning chances nondecreasing in each own report and normalized
+right-endpoint charges on shrinking equal grids with exact cell probabilities gives winning
+chances converging to Myerson’s in mean absolute error before and after averaging over rivals. -/
 theorem optimal_allocations_tendsto (hf : ∀ i, (F i).Positive)
     (hreg : ∀ i, StrictMonoOn (F i).virtual (Icc 0 1))
     {x : ∀ n, Rule I (Fin (n + 1))} (hm : ∀ n, Optimal.MonotoneRule (x n))

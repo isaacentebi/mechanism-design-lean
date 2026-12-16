@@ -151,8 +151,10 @@ theorem OD.upper (h : OD m e v p y δ z) (sub : K ⊆ Ascending.active v p) {r :
       exact mul_le_mul_of_nonneg_right (upper a (h.support pos)) pos.le
     _ = _ := by rw [← mul_sum, h.total, mul_one]
 
-/-- For every active coalition with feasible OD, its optimum Z(K) is
-attained by one compatible assignment serving as many members as possible. -/
+/-- For finitely many buyers, bundles and assignments with real values and personalized prices,
+if some revenue maximizer gives everyone a best bundle by value minus price or nothing, the best
+score over mixtures for any group with positive individual surpluses is minus the fewest members
+left unserved by one such assignment. -/
 theorem od_max (ok : CanServe m e v p ∅) (sub : K ⊆ Ascending.active v p) :
     ∃ a, Compatible m e v p a ∧
       (∀ t, Compatible m e v p t → count m v p K t ≤ count m v p K a) ∧
@@ -184,7 +186,10 @@ theorem od_negative (ok : CanServe m e v p ∅) (sub : K ⊆ Ascending.active v 
     obtain ⟨a, ha, _, best⟩ := od_max ok sub
     exact ⟨_, best, sub_neg.mpr (by exact_mod_cast count_lt bad ha)⟩
 
-/-- Under overdemand every minimally undersupplied set has OD optimum −1. -/
+/-- With finitely many buyers, bundles and assignments and real personalized prices, if some
+revenue maximizer gives everyone a best bundle by value minus price or nothing, any group of
+buyers with positive surplus that no such assignment serves together but whose proper subgroups
+can all be served has best overdemand score minus one. -/
 theorem MinimalShortage.score (h : MinimalShortage m e v p K) (ok : CanServe m e v p ∅) :
     IsGreatest (outcomes m e v p K) (-1) := by
   obtain ⟨i, hi⟩ := h.nonempty ok
@@ -199,8 +204,11 @@ theorem MinimalShortage.score (h : MinimalShortage m e v p K) (ok : CanServe m e
     have le : (count m v p K t : ℝ) + 1 ≤ K.card := by exact_mod_cast Nat.succ_le_of_lt (count_lt h.short ht)
     linarith
 
-/-- The restricted primal at normalized nonnegative prices is feasible
-exactly when one assignment clears the market, even allowing mixtures. -/
+/-- For finitely many buyers and bundles, a finite nonempty set of assignments and nonnegative
+real values and personalized prices with the empty bundle free and worth zero, a mixture of
+revenue maximizers giving only best bundles or nothing can fully serve all buyers with positive
+surplus exactly when a single revenue maximizer gives everyone a best bundle by value minus
+price. -/
 theorem rp_iff (hv : Normal e v) (hp : Normal e p) :
     (∃ y δ, RP m e v p y δ) ↔ ∃ a, Clears m v p a := by
   classical

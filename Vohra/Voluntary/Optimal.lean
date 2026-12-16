@@ -47,7 +47,9 @@ theorem regular_iff_payments (U : Input n) :
   rw [hp] at hh
   exact regular_of_honest hh.2
 
-/-- Every truthful real schedule with a zero outside option on a finite rational table charges each type at most the computed minimum over sources. -/
+/-- For a fixed finite table of rational private values, any real charges that make honesty
+maximize value minus charge and give each type at least zero payoff charge no type more than the
+checker’s highest schedule. -/
 theorem highest_dominates (h : Honest (realTable U) q) (hir : IR (realTable U) q) (i : Fin n) :
     q i ≤ (highest U i : ℝ) := by
   obtain ⟨j,hj⟩ := highest_attained U i
@@ -55,21 +57,28 @@ theorem highest_dominates (h : Honest (realTable U) q) (hir : IR (realTable U) q
   have hv : 0 ≤ (U j j : ℝ) - q j := hir j
   linarith [payment_difference h j i]
 
-/-- For any finite rational value table with nonnegative final Floyd diagonal, the computed rational charges are the greatest truthful voluntary schedule in the componentwise order on real schedules. -/
+/-- For a fixed finite table of rational private values with no negative entry on the final
+diagonal of Floyd’s matrix, the computed rational charges are the highest for each type among all
+real charges that make honesty maximize value minus charge and leave every type at least zero
+payoff. -/
 theorem highest_greatest (h : Regular (paths (arc U))) :
     IsGreatest {q : Fin n → ℝ | Honest (realTable U) q ∧ IR (realTable U) q}
       (fun i => (highest U i : ℝ)) :=
   ⟨⟨real_honest (highest_honest U h),real_ir (highest_ir U)⟩,
     fun _ hq => highest_dominates hq.1 hq.2⟩
 
-/-- With finite rational private values the checker succeeds exactly when truthful voluntary real charges exist, even for an empty type table. -/
+/-- For any finite table of rational private values, even an empty one, the checker returns prices
+exactly when some real charges make honesty maximize value minus charge and leave every type at
+least the outside option of zero. -/
 theorem payments_iff_voluntary (U : Input n) :
     (∃ p, solve U = .payments p) ↔
       ∃ q : Fin n → ℝ, Honest (realTable U) q ∧ IR (realTable U) q := by
   rw [← regular_iff_payments]
   exact ⟨fun h => ⟨_,(highest_greatest h).1⟩,fun ⟨_,hq,_⟩ => regular_of_honest hq⟩
 
-/-- On every successful finite check, the new prices are truthful and voluntary in exact rational arithmetic and dominate every truthful voluntary real payment schedule. -/
+/-- When the checker finds prices for a fixed finite table of rational private values, its highest
+rational charges make honesty maximize value minus charge and leave every type at least zero
+payoff, and no real schedule meeting both conditions can charge any type more (page 111). -/
 theorem highest_of_solve (h : solve U = .payments p) :
     Honest U (highest U) ∧ IR U (highest U) ∧
     IsGreatest {q : Fin n → ℝ | Honest (realTable U) q ∧ IR (realTable U) q}

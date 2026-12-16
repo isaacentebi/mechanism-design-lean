@@ -123,9 +123,10 @@ theorem Split.failure {δ : ℝ} (h : Split v δ) (pos : 0 < δ) :
   simp only [q, ite_eq_left (inL x hx), ite_eq_right (outL y hy)] at a b
   linarith
 
-/-- With finitely many outcomes, arbitrary private values and quasilinear
-utility, every implementable rule has unique charges up to a constant exactly
-when no menu separates all types into two nonempty groups by a uniform gap. -/
+/-- With finitely many outcomes and payoffs equal to private value minus price, truthful price
+differences are unique for every implementable rule exactly when no menu has two disjoint groups
+of offers that both attract types and give every type a preference for one group by a common
+positive margin (corrected 4.3.2). -/
 theorem all_revenue_iff :
     (∀ g : T → A, Implementable (table v g) → RevenueEquivalent (table v g)) ↔
       ¬∃ δ, 0 < δ ∧ Split v δ := by

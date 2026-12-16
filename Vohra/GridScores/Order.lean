@@ -75,7 +75,9 @@ private theorem opponent_cutoff {i j : I} (hne : i ≠ j) :
   simpa only [p, update_self, update_of_ne hne] using hr
 
 include hw in
-/-- For finitely many independent bids with unit-interval densities and nondecreasing scores, lower-endpoint sampling eventually preserves every score's sign and all pairwise rankings at almost every profile. -/
+/-- For finitely many independent bids with densities on [0,1] and nondecreasing real scores,
+sampling scores at the left endpoints of shrinking equal cells eventually preserves all signs
+and pairwise rankings, including ties, at almost every bid profile. -/
 theorem sampled_order :
     ∀ᵐ r ∂joint F, ∀ᶠ n in atTop,
       (∀ i, (0 ≤ w i (low (index n (r i))) ↔ 0 ≤ w i (r i)) ∧

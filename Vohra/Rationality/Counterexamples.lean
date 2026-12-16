@@ -40,9 +40,10 @@ theorem impossible (b : ℝ) : ¬∃ u, QuasiDemand prices goods (fun _ => b) u 
   norm_num [costGap, spend, prices, Fintype.sum_bool, goods] at first second
   linarith
 
-/-- Two affordable purchases with strictly positive prices pass the tests in
-(7.1) at budget one, yet no common budget and concave quasilinear utility can
-explain them when money left over must be nonnegative. -/
+/-- Buying (1,0) at prices (1/2, 5/4) and (0,1) at prices (1/8, 1) is affordable at budget 1
+and gives no cycle of affordable switches with negative total cost change at starting prices,
+yet no common budget and concave utility plus change can explain both purchases without
+borrowing. -/
 theorem affordable_insufficient :
     (∀ i k, 0 < prices i k) ∧ (∀ i, 0 ≤ goods i ∧ spend (prices i) (goods i) ≤ 1) ∧
     AffordableTest prices goods (fun _ => 1) ∧
@@ -61,8 +62,9 @@ def samePrice (_ : Bool) (_ : Unit) : ℝ := 1
 
 def sizes (i : Bool) (_ : Unit) : ℝ := if i then 2 else 1
 
-/-- Buying one unit and then two at the same positive price satisfies GARP
-but cannot maximize locally nonsatiated utility under one common budget. -/
+/-- Buying one unit and then two of a single divisible good at price 1 each time allows no
+cycle of weakly cheaper switches with a strict saving, yet no common budget and locally
+nonsatiated concave utility can explain both purchases. -/
 theorem different_spending :
     GARP (costGap samePrice sizes) ∧ ¬∃ b, Rational samePrice sizes (fun _ => b) := by
   constructor

@@ -136,7 +136,14 @@ theorem charges_revenue (hf : M.Positive) (hv : Ordered a b v)
   rw [M.revenue_identity hf hv hw hx hp h]
   simp [offers_charges, price]
 
-/-- With conditional densities positive almost everywhere satisfying iterated expectation, continuous interdependent values strictly increasing and absolutely continuous in their own signals, and measurable integrable conditional virtual values whose winning shares are nondecreasing in own signal, splitting the highest nonnegative score and charging the derivative-weighted envelope maximizes revenue among feasible ex-post truthful and voluntary one-object auctions with integrable charges. -/
+/-- For finitely many risk-neutral bidders with quasilinear payoffs and signals on one compact
+interval, the equal lottery at the highest nonnegative conditional virtual value with
+derivative-weighted envelope charges is truthful and voluntary at every profile and maximizes
+expected revenue among one-item auctions with these guarantees, measurable allocations and
+integrable charges if conditional densities obey iterated expectation and are positive almost
+everywhere for almost every rival profile, jointly continuous values rise strictly and are
+absolutely continuous in own signal, scores are measurable and integrable and winning chances
+never decrease with own signal. -/
 theorem optimal_of_monotone (hf : M.Positive) (hc : ∀ i, Continuous fun r => v r i) (hv : Ordered a b v)
     (hm : ∀ i, Measurable fun r => M.score v r i) (hw : M.FiniteMean (M.score v))
     (hx' : MonotoneRule a b (M.auction v)) :
@@ -153,7 +160,14 @@ theorem optimal_of_monotone (hf : M.Positive) (hc : ∀ i, Continuous fun r => v
   filter_upwards [M.support] with r hr
   exact Optimal.share_best (M.score v r) (y r) (hy.2 r hr).1 (hy.2 r hr).2
 
-/-- With conditional densities positive almost everywhere satisfying iterated expectation, continuous interdependent values strictly increasing and absolutely continuous in their own signals, and measurable integrable conditional virtual values satisfying top crossing including eligibility, splitting the highest nonnegative score and charging the derivative-weighted envelope maximizes revenue among feasible ex-post truthful and voluntary one-object auctions with integrable charges. -/
+/-- For finitely many risk-neutral bidders with quasilinear payoffs and signals on one compact
+interval, the equal lottery at the highest nonnegative conditional virtual value with
+derivative-weighted envelope charges is truthful and voluntary at every profile and maximizes
+expected revenue among one-item auctions with these guarantees, measurable allocations and
+integrable charges if conditional densities obey iterated expectation and are positive almost
+everywhere for almost every rival profile, jointly continuous values rise strictly and are
+absolutely continuous in own signal, scores are measurable and integrable and raising any
+winner’s signal keeps their score nonnegative and strictly above all rivals’ scores. -/
 theorem optimal (hf : M.Positive) (hc : ∀ i, Continuous fun r => v r i) (hv : Ordered a b v)
     (hm : ∀ i, Measurable fun r => M.score v r i) (hw : M.FiniteMean (M.score v))
     (ht : TopCrossing a b (M.score v)) :

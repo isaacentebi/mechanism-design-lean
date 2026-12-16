@@ -62,8 +62,9 @@ private theorem raw_nonpos {q : Bool → ℝ} (nn : ∀ t, 0 ≤ q t) (mono : Mo
 private theorem zero_relaxed : Relaxed 2 half 0 :=
   ⟨fun _ => le_rfl, (tails _).mpr (by norm_num)⟩
 
-/-- With two bidders, equal masses and raw scores 1 and −3, the only
-OPT6 maximizer is the zero vector, despite the positive first score. -/
+/-- For one object and two bidders independently drawing two equally likely ordered types with
+scores 1 and −3, withholding always is the unique way to maximize expected score among common
+nonnegative nondecreasing interim chances satisfying both upper-tail bounds. -/
 theorem raw_optimal_iff (a : Bool → ℝ) :
     (a ∈ Polymatroid.region 2 half ∧ ∀ x ∈ Polymatroid.region 2 half,
       payoff half raw x ≤ payoff half raw a) ↔ a = 0 := by
@@ -91,10 +92,10 @@ private theorem high_relaxed : Relaxed 2 half (vector 0 (1/2)) := by
     cases t <;> norm_num [vector]
   · norm_num [vector]
 
-/-- With two bidders, equal masses and arbitrary raw scores 1 and −3, the
-unique OPT6 maximizer is zero and the optimal multiplier on monotonicity
-ranges from 1/2 to 3/2, with no restriction on the unused top multiplier
-beyond nonnegativity. -/
+/-- For one object and two independent draws of equally likely ordered types with scores 1 and −3,
+the optimum over common nonnegative nondecreasing interim chances satisfying both upper-tail bounds
+is zero for each type, the optimal ordering multiplier ranges from 1/2 through 3/2 and the unused
+top multiplier can be any nonnegative number. -/
 theorem saddle_iff (l a : Bool → ℝ) :
     Saddle 2 half raw l a ↔
       a = 0 ∧ 1/2 ≤ l false ∧ l false ≤ 3/2 ∧ 0 ≤ l true := by
@@ -125,9 +126,9 @@ theorem saddle_iff (l a : Bool → ℝ) :
     · intro k _
       simp [lagrangian]
 
-/-- For two bidders, equal masses and scores 1 and −3, the ironing penalty
-is 1 on the only nontrivial constraint, giving a saddle point with both
-adjusted scores −1 and no positive score at any optimal multiplier. -/
+/-- For one object and two independent draws of equally likely ordered types with scores 1 and −3,
+ironing gives both types −1 at multiplier 1 and every optimal multiplier for ordering the common
+nonnegative interim chances subject to both upper-tail bounds leaves both scores nonpositive. -/
 theorem no_positive_score :
     Ironed half raw (fun _ => -1) ∧
     penalty half raw (fun _ => -1) = vector 1 0 ∧

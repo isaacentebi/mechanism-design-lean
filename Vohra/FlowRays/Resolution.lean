@@ -17,7 +17,9 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {s t : V} {x : Flow V}
 
-/-- On a finite directed network the extreme points of the uncapacitated real unit-flow polyhedron are finite in number, including when both endpoints coincide. -/
+/-- On a finite directed network without capacity limits, the set of nonnegative real unit
+flows on allowed arcs between fixed endpoints has finitely many extreme points, even when
+the endpoints coincide. -/
 theorem unitPoly_extreme_finite (E : V → V → Prop) (s t : V) :
     ((unitPoly E s t).extremePoints ℝ).Finite := by
   apply binary_finite.subset
@@ -29,7 +31,9 @@ theorem unitPoly_extreme_finite (E : V → V → Prop) (s t : V) :
     simp [this]
   exact extreme_integral h hx
 
-/-- Every nonnegative real unit flow on a finite directed network is a nonnegative linear combination of extreme unit flows and incidences of simple directed cycles. -/
+/-- Any nonnegative real unit flow on the allowed arcs of a finite directed network without
+capacity limits is a finite nonnegative linear combination of extreme flows with the same
+endpoints and unit flows around allowed simple directed cycles. -/
 theorem unit_conic (hx : x ∈ unitPoly E s t) :
     x ∈ PointedCone.hull ℝ ((unitPoly E s t).extremePoints ℝ ∪ cycleVectors E) := by
   obtain ⟨l,hl,hp⟩ := decomposition_allowed hx.1 hx.2.2
@@ -89,7 +93,10 @@ private theorem split_unit (hx : x ∈ unitPoly E s t) :
   exact ⟨y,(convex_convexHull ℝ A).sum_mem (fun u _ => hpos u) hw
     (fun u hu => subset_convexHull ℝ A (hs u hu)),z,hz,split⟩
 
-/-- Page 32, footnote 2. On any finite directed network the uncapacitated real unit-flow polyhedron equals the convex hull of its extreme points plus the conic hull of all simple-cycle incidence tables. -/
+/-- For page 32, footnote 2, the nonnegative real unit flows between fixed endpoints on a
+finite directed network without capacity limits are exactly convex combinations of extreme
+unit flows plus finite sums of nonnegative amounts sent around allowed simple directed
+cycles. -/
 theorem unitPoly_resolution (E : V → V → Prop) (s t : V) :
     unitPoly E s t = convexHull ℝ ((unitPoly E s t).extremePoints ℝ) +
       (PointedCone.hull ℝ (cycleVectors E) : Set (Flow V)) := by
@@ -100,7 +107,10 @@ theorem unitPoly_resolution (E : V → V → Prop) (s t : V) :
   have h := convexHull_min extremePoints_subset (convex_unitPoly E s t) hy
   simpa using (feasible_ray_iff h).mpr hz 1 zero_le_one
 
-/-- Page 32, footnote 2. A nonempty uncapacitated real unit-flow polyhedron on a finite directed network is precisely the sum of the convex hull of its extreme points and the conic hull of its extreme directions. -/
+/-- For page 32, footnote 2, if a finite directed network without capacity limits admits a
+nonnegative real unit flow between fixed, possibly equal endpoints, the set of such flows
+equals the convex hull of its extreme points plus all finite nonnegative combinations of
+its extreme directions. -/
 theorem unitPoly_minkowski (hne : (unitPoly E s t).Nonempty) :
     unitPoly E s t = convexHull ℝ ((unitPoly E s t).extremePoints ℝ) +
       (PointedCone.hull ℝ {d | ExtremeDirection (unitPoly E s t) d} : Set (Flow V)) := by

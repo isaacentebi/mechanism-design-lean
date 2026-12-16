@@ -46,14 +46,19 @@ private theorem implement {x : Rule Unit ℝ} {A : ℝ → ℝ} (hf : Feasible l
     exact intervalIntegral.integral_nonneg ht.1 fun _ hu => hf.nn _ ⟨hu.1,hu.2.trans ht.2⟩
   simpa using PoolLottery.collect_revenue Unit positive hf.mono hf.budget
 
-/-- For one bidder drawn from this law, the lottery with its envelope charges is feasible, truthful and interim voluntary, charges between zero and 7/32 at every report, and earns expected revenue 360/4096. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0), a fair lottery
+over thresholds 3/16 and 1/4 with fixed charges by report between zero and the hard budget of 7/32
+makes truth maximize expected value won minus payment with payoff at least zero and earns 360/4096. -/
 theorem lottery_auction :
     Rival law budget sale charges ∧ (∀ z i, charges z i ∈ Icc 0 budget) ∧
     expected (fun _ => law) charges = 360/4096 := by
   rw [← lottery_revenue]
   exact implement lottery_LR.feasible sale_feasible (fun i _ _ => sale_interim i _)
 
-/-- Every feasible binding (6.30) rule under the one-bidder example gives a truthful interim-voluntary auction with hard-budget envelope charges and expected revenue 357/4096. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and budget
+7/32, every rule of form (6.30) meeting the binding LR constraints with ordered cutoffs in [0,1]
+yields a truthful auction with nonnegative expected payoffs, charges from zero to 7/32 and expected
+revenue 357/4096. -/
 theorem cutoff_auction {r c : ℝ} (h : LR law 1 budget r c (chance law 1 r c)) :
     let x := PoolLottery.allocation Unit r c
     let p := collect Unit (chance law 1 r c)
@@ -65,7 +70,10 @@ theorem cutoff_auction {r c : ℝ} (h : LR law 1 budget r c (chance law 1 r c)) 
   intro i
   simpa using PoolLottery.interim_eq law h.low h.le h.high i
 
-/-- At the cutoffs solving both equations the two actual auctions are truthful, interim voluntary and within the budget at every permitted report, with expected revenue 3/4096 higher for the two-threshold lottery. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0), the fair
+lottery over thresholds 3/16 and 1/4 earns 3/4096 more than posting 7/32, though both make truth
+maximize expected value won minus payment with nonnegative payoff and respect the hard budget of
+7/32. -/
 theorem auction_gap :
     let x := PoolLottery.allocation Unit budget upper
     let p := collect Unit (chance law 1 budget upper)

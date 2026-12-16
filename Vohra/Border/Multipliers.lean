@@ -111,10 +111,11 @@ theorem Saddle.optimal {n : ℕ} {a l : T → ℝ} (h : Saddle n f v l a) {x : T
 
 variable {I : Type} [Fintype I] [DecidableEq I] {F : Prior I T}
 
-/-- Theorem 6.2.8. For i.i.d. full-support bidders and arbitrary raw
-scores, nonnegative multipliers minimizing the relaxed objective exist,
-give nondecreasing scores and a positive upper tail if any ironed score is
-positive, and the equal-tie highest-score lottery solves OPT6. -/
+/-- For one object, n ≥ 1 independent draws from one finite ordered type distribution with positive
+probabilities and arbitrary common scores, the running probability-weighted sums of original minus
+ironed scores are optimal multipliers for monotonicity, and splitting highest nonnegative ironed
+scores equally or withholding if all are negative maximizes expected score over nonnegative
+nondecreasing interim chances satisfying the upper-tail bounds (6.2.8). -/
 theorem ironing_dual (law : Common F f) (i : I) (v : T → ℝ) :
     ∃ w, Ironed f v w ∧ Cutoff w ∧
       (∀ x, lagrangian f v (penalty f v w) x = payoff f w x) ∧

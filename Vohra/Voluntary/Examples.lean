@@ -21,18 +21,24 @@ def voluntarySignature {n : ℕ} (a : VoluntaryAnswer n) :
 theorem empty_prices (U : Input 0) :
     voluntarySignature (solveWithHighest U) = .inl ([],[]) := by rfl
 
-/-- Example 9, page 65. The original prices are 0 and 1/2, while the highest voluntary prices are 1 and 1/2 and pass both exact audits. -/
+/-- For the two private value rows (1,1/2) and (0,1/2) with the better outcome assigned, the
+checker returns baseline prices (0,1/2) and highest prices (1,1/2), which make honesty maximize
+value minus price and leave both types at least zero payoff (Example 9). -/
 theorem example9_prices :
     voluntarySignature (solveWithHighest ex9) = .inl ([0,1/2],[1,1/2]) ∧
     highest ex9 0 = 1 ∧ highest ex9 1 = 1/2 ∧
     audit ex9 (highest ex9) = none ∧ optOut ex9 (highest ex9) = none := by decide +kernel
 
-/-- For equal weights on the two valuation regions of Example 9 the original charges earn 1/4 and the highest voluntary charges earn 3/4. -/
+/-- For equally likely private value rows (1,1/2) and (0,1/2) with the better outcome assigned,
+the checker’s baseline charges (0,1/2) earn 1/4 on average and its highest truthful charges
+(1,1/2) with a zero outside option earn 3/4 (Example 9). -/
 theorem example9_revenue :
     let p := price (paths (arc ex9))
     (p 0 + p 1) / 2 = 1/4 ∧ (highest ex9 0 + highest ex9 1) / 2 = 3/4 := by decide +kernel
 
-/-- In Example 9 with equal probabilities, no truthful voluntary real payment schedule earns more than 3/4, and attaining 3/4 requires both computed maximum prices. -/
+/-- For equally likely private value rows (1,1/2) and (0,1/2) with the better outcome assigned,
+real charges making honesty maximize value minus charge and leaving each type at least zero payoff
+earn at most 3/4 on average, with equality exactly at prices (1,1/2) (Example 9). -/
 theorem example9_optimal {q : Fin 2 → ℝ} (h : Honest (realTable ex9) q)
     (hi : IR (realTable ex9) q) :
     (q 0 + q 1) / 2 ≤ 3/4 ∧ ((q 0 + q 1) / 2 = 3/4 ↔ q 0 = 1 ∧ q 1 = 1/2) := by

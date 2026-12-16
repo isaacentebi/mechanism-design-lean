@@ -26,7 +26,10 @@ theorem HardBudget.at_cap (cap : HardBudget b p) (i : I) (bind : F.interim p i t
   apply mul_left_cancel₀ (F.prob_pos r).ne'
   simpa only [offers, ← h, Function.update_eq_self] using e
 
-/-- For finite independent full-support bidders, if one nonnegative value pays the budget in expectation for every bidder and their combined budgets exceed that type’s value, no one-object auction respecting the budget in every profile can deliver these charges with ex-post participation. -/
+/-- When finitely many bidders independently draw from a finite set of types with full support and
+each pays the common cap on average at the same nonnegative value, no one-item auction respecting
+that cap at every profile can guarantee everyone nonnegative value won minus payment at every
+profile if their combined budgets exceed that value. -/
 theorem ex_post_impossible (cap : HardBudget b p) (bind : ∀ i, F.interim p i t = b)
     (val : 0 ≤ v t) (expensive : v t < (Fintype.card I : ℝ) * b) (hx : Feasible x) :
     ¬ExPostIR (fun _ => v) x p := by
@@ -47,7 +50,10 @@ namespace Three
 
 def prior : Prior Bool T := ⟨fun _ => f, fun _ => positive, fun _ => total⟩
 
-/-- With two independent values 1, 2, 3 of masses 2/5, 7/20, 1/4 and budget 13/10, the anonymous optimum earns 41/25 with interim participation, but no profile-budget-feasible one-object auction collecting its middle-type interim payments can be ex-post voluntary. -/
+/-- For two bidders independently drawing values 1, 2 and 3 with probabilities 2/5, 7/20 and 1/4 and
+a hard budget of 13/10 each, an anonymous one-item auction earns the maximum 41/25 under Bayesian
+truthfulness and nonnegative interim payoffs, yet no budget-feasible auction charging each bidder
+13/10 on average at value 2 can guarantee nonnegative payoffs at every profile. -/
 theorem actual_auction :
     (∃ x : Rule Bool T, Anonymous x ∧ prior.interim x = (fun _ => lower (13/10)) ∧
       Maximizes prior v (13/10) x (collect Bool v (lower (13/10))) ∧

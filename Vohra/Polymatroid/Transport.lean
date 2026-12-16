@@ -59,8 +59,10 @@ theorem poly_iff_transport [Fintype K] (nn : 0 ≤ c) (d : K → ℝ) :
 
 variable [DecidableEq I] [Fintype T] [DecidableEq T] {F : Prior I T} {f : T → ℝ}
 
-/-- For independent full-support bidders, weighting each proposed interim chance by its type's mass
-gives precisely the coverage polymatroid on bidder-type pairs. -/
+/-- For finitely many bidders drawing independently with positive probabilities on a common finite
+type set, a one-object lottery with optional withholding can deliver nonnegative interim chances
+exactly when each group of bidder-type pairs is promised at most the probability that some pair in
+it occurs, after weighting each chance by its type probability. -/
 theorem bidder_poly (F : Prior I T) (q : Target I T) :
     Reduced F q ↔ joint F q ∈ poly (coverage pair F.prob) := by
   rw [poly_iff_transport (fun r => (F.prob_pos r).le), reduced_transport]
@@ -79,9 +81,10 @@ theorem rank_coverage (law : Common F f) :
   rw [coverage, hits, ← sum_div, hit_probability F k (fun _ => s) e]
   simp [rank, same]
 
-/-- With nonempty finite i.i.d. full-support bidders a common interim vector is feasible exactly
-when profile probabilities divided by bidder count can be matched fractionally to the types present
-to meet each mass-weighted demand. -/
+/-- For n ≥ 1 bidders drawing independently from one finite type distribution with positive
+probabilities, a one-object lottery with optional withholding can deliver common interim chances
+exactly when each profile’s probability divided by n can be split among types present, leaving any
+excess unused, to meet each type’s chance times its probability. -/
 theorem common_transport [Nonempty I] (law : Common F f) (a : T → ℝ) :
     Reduced F (fun _ => a) ↔ LP.Transport.Feasible (fun (r : I → T) (i : I) => r i)
       (fun r => F.prob r / Fintype.card I) (scaled f a) := by

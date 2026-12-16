@@ -50,7 +50,11 @@ theorem cone_iff_balance (f : Beliefs T S) :
   have h : f.Balance r y 1 := ⟨mix.1,mix.2.1,fun s => by rw [mix.2.2,one_mul]⟩
   exact one_ne_zero (trivial r y 1 h).2
 
-/-- For finite conditional laws and real quasilinear values, truthful voluntary extraction fails exactly when a report has balanced dual multipliers with a strictly negative combined right-hand side. -/
+/-- For finite types and states with arbitrary gross values by type, report and state, unrestricted
+contingent charges cannot make honesty optimal at zero expected net payoff exactly when some
+nonnegative weights on other types reproduce a multiple of one type’s beliefs and yield a greater
+weighted expected value for its report than the same multiple of its own, each type using its own
+conditional probabilities. -/
 theorem infeasible_iff (f : Beliefs T S) (V : T → T → S → ℝ) :
     (¬ ∃ p, f.Extracts V p) ↔
       ∃ r y z, f.Balance r y z ∧

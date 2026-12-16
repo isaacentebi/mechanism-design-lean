@@ -83,7 +83,13 @@ theorem ironed_bound (hc : StrictAnti c) (hv : StrictMono v)
     _ ≤ surplus F G u w (G.rows x) (F.cols y) := add_le_add (hu.bound _ ha) (hw.bound _ hd)
     _ ≤ _ := score_bound F G h (cond.imp_right fun nn => ironed_nonpos hc nn hu)
 
-/-- With independent finite full-support laws, strictly decreasing seller costs, strictly increasing buyer values and quasilinear payoffs, trading when ironed value covers ironed cost and charging the profile envelopes is truthful and voluntary at every profile and earns the expected positive score difference, optimal among Bayesian truthful interim-voluntary rules even with disposal for nonnegative costs. -/
+/-- For one seller and one buyer with independent full-support finite private types, strictly
+decreasing costs and strictly increasing values in report order and risk-neutral quasilinear
+payoffs, trading one object when ironed virtual value covers ironed virtual cost and charging
+discrete envelope prices is truthful and voluntary at every profile and earns the expected
+positive part of that difference, the most any Bayesian truthful broker with unrestricted
+transfers and interim participation relative to no trade can earn without disposal or with
+disposal if costs are nonnegative. -/
 theorem ironed_broker (hc : StrictAnti c) (hv : StrictMono v)
     (hu : Ironed F.mass (virtual F.mass (-c)) u) (hw : Ironed G.mass (virtual G.mass v) w) :
     let x := trade u w
@@ -106,7 +112,12 @@ theorem ironed_broker (hc : StrictAnti c) (hv : StrictMono v)
   · intro nn z y r t valid hp hr
     exact (ironed_bound hc hv hu hw valid (.inr nn) hp hr).trans_eq e.symm
 
-/-- Under independent finite full-support laws, strictly decreasing costs, strictly increasing values and quasilinear payoffs, there are ironed scores whose common trade rule with discrete charges attains the optimal broker revenue without assuming regularity. -/
+/-- For one seller and one buyer with independent full-support finite private types, strictly
+decreasing costs and strictly increasing values in report order and risk-neutral quasilinear
+payoffs, a broker can trade one object when ironed virtual value covers ironed virtual cost and
+use discrete envelope prices to earn the expected positive part of that difference, the maximum
+under Bayesian truthfulness, unrestricted transfers and interim participation relative to no
+trade, even with disposal if costs are nonnegative. -/
 theorem optimal_broker (F : Law S) (G : Law B) (hc : StrictAnti c) (hv : StrictMono v) :
     ∃ u w, let x := trade u w
            let p := sellerCharge c x

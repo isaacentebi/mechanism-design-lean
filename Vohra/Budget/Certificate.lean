@@ -160,7 +160,11 @@ theorem Flat.of_pooled (hp : Pooled (score f v η k) q) : Flat f v η k q := by
   rw [ite_eq_left l, sub_eq_zero]
   exact hp _ _ (by simp [score, not_lt.mpr ge, not_lt.mpr ki.le])
 
-/-- For positive unit-spaced private values and positive probabilities, a feasible BOPT allocation with nondecreasing corrected values is optimal if its budget multiplier is complementary, it fills every positive score jump, excludes negative scores and makes no quantity increase above the pool at a strictly worse net return. -/
+/-- For n ≥ 1 bidders, a finite unit grid with positive masses and a multiplier in [0,1] that
+vanishes for a slack cap, a feasible BOPT schedule with nondecreasing corrected scores maximizes
+revenue minus that multiple of the top charge without the cap if it excludes negative scores,
+exhausts supply at each positive score jump and raises chances beyond the first maximum of the
+adjusted upper-tail average only at another maximum. -/
 theorem Certificate.support (h : Certificate n f v b η k q) (hn : 0 < n)
     (hf : ∀ i, 0 < f i) (unit : UnitSteps v) (mono : Monotone (corrected f v η)) :
     Support n f v b η q := by
@@ -184,7 +188,11 @@ theorem Support.certificate (h : Support n f v b η q) (hn : 0 < n)
     (peak.exact_iff hf unit h.feasible.relaxed.1 h.feasible.mono).mp
       (le_antisymm upper (top.trans lower))⟩
 
-/-- On a finite positive unit grid with positive nonincreasing masses totaling one, increasing virtual values, a positive bidder count and nonnegative budget, an allocation solves BOPT exactly when it passes the budget and score conditions for some multiplier and top pool. -/
+/-- For n ≥ 1 bidders, finitely many positive values one unit apart, positive nonincreasing
+probabilities totaling one, strictly increasing virtual values and a nonnegative budget, a feasible
+BOPT schedule is optimal exactly when some multiplier in [0,1], zero for a slack cap, makes the
+schedule exclude negative scores, exhaust supply at every positive score jump and raise chances
+beyond the first maximum of the adjusted upper-tail average only at another maximum. -/
 theorem certificate_iff [Nonempty T] (hn : 0 < n) (hf : ∀ i, 0 < f i) (total : ∑ i, f i = 1)
     (hv : StrictMono v) (pos : ∀ t, 0 < v t) (unit : UnitSteps v) (hb : 0 ≤ b)
     (dec : Antitone f) (reg : StrictMono (virtual f v)) :

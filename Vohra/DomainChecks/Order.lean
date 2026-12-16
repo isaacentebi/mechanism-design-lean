@@ -12,9 +12,10 @@ namespace Vohra.DomainChecks.Signals
 open IC IC.Interdependent Function
 noncomputable section
 
-/-- On a nonempty partial order, ex-post implementation and monotonicity
-coincide for every real quantity rule exactly when marginal values represent
-strict signal order separately at every profile of the other signals. -/
+/-- For any number of quasilinear agents with a common nonempty partially ordered signal set and
+values linear in own quantity, ex-post truthful pricing is equivalent to own quantity never falling
+as own signal rises for every real quantity rule exactly when strict signal and marginal value
+rankings agree for each agent at each fixed profile of other signals (Theorem 4.5.1). -/
 theorem pointwise_exact {I T : Type} [DecidableEq I] [PartialOrder T] [Nonempty T]
     (v : Marginal I T) :
     (∀ i r s t, s < t ↔ v i (update r i s) < v i (update r i t)) ↔

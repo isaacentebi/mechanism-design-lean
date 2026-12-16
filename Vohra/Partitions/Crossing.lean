@@ -86,8 +86,9 @@ private theorem submodular_score (i : Bool) (s t : Finset Good) :
   obtain ⟨_,_,_,t₁,t₂,t₃⟩ := bounds i t
   omega
 
-/-- In the four-good square, both buyers' values are submodular on
-all bundles, including ties and the empty bundle. -/
+/-- If two buyers of four goods in a square favor rows and columns respectively and each values
+the empty bundle at zero, one good at two, a favorite pair or any larger bundle at four and
+other pairs at three, both buyers’ values are submodular on all bundles. -/
 theorem submodular (i : Bool) : Submodular (v i) := by
   intro s t
   unfold v

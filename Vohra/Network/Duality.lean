@@ -27,7 +27,9 @@ theorem cost_forget (w : V → V → ℝ) (p : Path s t) :
 
 variable [Fintype V]
 
-/-- §3.4. In a finite directed network with real costs and no negative cycle, one feasible potential is zero at the source and equals the shortest cost at every reachable vertex. -/
+/-- In a finite directed network with one real cost per allowed ordered pair and no
+negative closed walk, some real vertex prices start at zero at the source, rise by at most
+each arc’s cost and equal the shortest walk cost at every reachable vertex. -/
 theorem sharp_potential (h : NoNegative w) (s : V) :
     ∃ u, Potential w u ∧ u s = 0 ∧ ∀ t, Nonempty (Path s t) → u t = dist w s t := by
   classical
@@ -87,7 +89,10 @@ theorem unit_bound (hx : x ∈ unitPoly (arcs V) s t) {u : V → ℝ} (hu : Pote
     exact he.elim fun e => hu e)
   simpa [hx.2.1, demand, sub_mul, ite_mul, sum_sub_distrib] using h
 
-/-- §3.4. For a finite real-cost directed network with a source-to-sink path and no negative cycle, a simple path and feasible node prices attain the same value, minimizing nonnegative uncapacitated unit-flow cost and maximizing the price difference. -/
+/-- If a finite directed network has a reachable sink, real costs per allowed ordered pair
+and no negative closed walk, some simple path carries a cheapest nonnegative real unit flow
+without capacity limits, at a cost equal to the largest source-to-sink price rise when real
+prices can rise by at most each arc’s cost. -/
 theorem strong_duality (h : NoNegative w) (hr : Nonempty (Path s t)) :
     ∃ p : Path s t, ∃ u, p.vertices.Nodup ∧ Potential w u ∧
       incidence (forget p) ∈ unitPoly (arcs V) s t ∧
@@ -106,7 +111,9 @@ theorem strong_duality (h : NoNegative w) (hr : Nonempty (Path s t)) :
   rw [he]
   exact unit_bound hx hu
 
-/-- §3.4. For a feasible uncapacitated real unit-flow LP on a finite directed network, a negative cycle anywhere gives a cheaper feasible flow from any feasible flow, even if the source cannot reach that cycle. -/
+/-- In a finite directed network with real costs per allowed ordered pair and no capacity
+limits, any negative closed walk allows a strictly cheaper nonnegative real unit flow from
+every feasible one, even when the source cannot reach that walk. -/
 theorem improve_of_negative (hx : x ∈ unitPoly (arcs V) s t)
     {i : V} (p : Path i i) (hp : cost w p < 0) :
     ∃ y ∈ unitPoly (arcs V) s t, expense w y < expense w x := by

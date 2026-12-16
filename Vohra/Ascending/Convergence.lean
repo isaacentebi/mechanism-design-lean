@@ -75,9 +75,10 @@ theorem Descent.approach (h : Descent S F p g δ M) (hz : z ∈ S)
       rw [eq] at dist
       nlinarith [mul_lt_mul_of_pos_left tiny step, mul_le_mul_of_nonneg_left (not_lt.mp smallGap) step.le]
 
-/-- With bounded subgradients, vanishing nonsummable positive steps,
-a continuous objective and iterates in a compact feasible set, projected
-subgradient values converge to the attained minimum. -/
+/-- In finitely many real coordinates, if a continuous objective attains its minimum, iterates
+stay in a compact feasible subset, subgradients are uniformly bounded, projection never
+increases distance to any feasible point and positive steps tend to zero with infinite sum, the
+projected subgradient method’s objective values converge to the minimum. -/
 theorem Descent.values (h : Descent S F p g δ M) (hz : z ∈ S)
     (best : ∀ x ∈ S, F z ≤ F x) (cont : Continuous F)
     (compact : IsCompact K) (sub : K ⊆ S) (inside : ∀ n, p n ∈ K) :
@@ -98,8 +99,10 @@ theorem Descent.values (h : Descent S F p g δ M) (hz : z ∈ S)
   apply lt_of_mul_lt_mul_left _ pos.le
   nlinarith [mul_lt_mul_of_pos_left hk pos]
 
-/-- If in addition the sum of squared steps converges, the entire
-multiplier sequence converges to one feasible minimizer. -/
+/-- In finitely many real coordinates, if a continuous objective attains its minimum, iterates
+stay in a compact feasible subset, subgradients are uniformly bounded, projection never
+increases distance to any feasible point and positive steps tend to zero with infinite sum but
+finite sum of squares, the projected subgradient iterates converge to one minimizer. -/
 theorem Descent.multipliers (h : Descent S F p g δ M) (hz : z ∈ S)
     (best : ∀ x ∈ S, F z ≤ F x) (cont : Continuous F)
     (compact : IsCompact K) (sub : K ⊆ S) (inside : ∀ n, p n ∈ K)

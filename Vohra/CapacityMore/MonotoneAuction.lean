@@ -65,7 +65,12 @@ theorem Certificate.auction (law : Common F f) (hq : 0 ≤ Q)
   rw [prices_value law]
   exact hb.trans (h.optimal law hq hy hm)
 
-/-- Page 158, arbitrary finite joint laws. Some nonnegative transfers on ordered pairs give a profile-by-profile adjusted-surplus maximizer whose normalized interim charges attain the optimum of the monotone program, without regularity of either coordinate. -/
+/-- For a positive finite number of independent bidders with a common full-support law on finite
+grids of private integer unit values and capacities starting at 1, risk-neutral quasilinear
+payoffs up to capacity, no overstating capacity and nonnegative divisible supply, shifting
+conditional virtual score weight to higher comparable types and choosing ties suitably yields an
+anonymous auction with interim envelope prices that maximizes revenue under Bayesian truthfulness,
+interim participation at zero and interim quantities nondecreasing in both coordinates. -/
 theorem auction (law : Common F f) (hq : 0 ≤ Q) :
     ∃ m x, Certificate F f (score f) Q m x ∧ MonotoneOptimum F Q x (prices F x) := by
   obtain ⟨m,x,h⟩ := ironing_exists law hq (score f)

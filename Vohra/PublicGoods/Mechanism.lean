@@ -66,10 +66,10 @@ theorem zero_other (i : Bool) (r : Bool → Report B) (t : Report B)
     choose (update r i t) = ∅ ∧ charge i (update r i t) = 0 := by
   simp [choose, charge, fixed_other, h]
 
-/-- For two agents with any allowed empty-set values and nonnegative weakly
-monotone private values on all four bundles, paying the reciprocal of the
-other gain on success and zero otherwise makes truth weakly dominant under
-quasilinear utility. -/
+/-- For two quasilinear agents with nonnegative private values that never fall as either public good
+is added, truth is weakly dominant if they receive no goods and pay nothing when their gains from
+both goods over neither multiply to less than 1 and otherwise each pays the reciprocal of the
+other’s gain for the first single good both rate as highly as the pair or else for both goods. -/
 theorem truthful : DSIC (value (B := B)) choose charge := by
   intro i r t s
   simp only [slice, table, value]

@@ -45,9 +45,11 @@ theorem ODDual.weak (hv : Normal e v) (hp : Normal e p) (sub : K ⊆ active v p)
   rw [sum_add_distrib, sum_add_distrib, buyer_total, increment_sum] at both
   linarith [h.seller _ ha]
 
-/-- OD and its dual attain the same score for every active group when
-compatible supply exists. Only demanded bundles of that group need a
-positive price direction in the dual optimum. -/
+/-- In a finite bundle market with nonnegative real values and personalized prices and a free
+empty bundle worth zero, if some revenue maximizer assigns only best bundles by value minus
+price or nothing, unit increases only on the demanded bundles of a group with positive
+individual surpluses attain the minimum dual score, the most members served by such an
+assignment minus the group size. -/
 theorem od_duality (hv : Normal e v) (hp : Normal e p) (ok : CanServe m e v p ∅)
     (sub : K ⊆ active v p) :
     ∃ r, ODDual m e v p K (buyerChange K) r (increment v p K) ∧

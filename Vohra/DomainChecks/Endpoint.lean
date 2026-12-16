@@ -46,8 +46,9 @@ theorem convex (i : Bool) : ConvexOn ℝ interval (fun t => value t i) := by
   · rw [ite_eq_right h]
     split_ifs <;> linarith
 
-/-- With a zero price for nothing, every object price in the closed interval
-from zero through one is truthful, and no other price works. -/
+/-- For one quasilinear buyer with private type in [0,1], only type 1 valuing the object at 1, all
+other values zero and only report 1 winning, charging losers zero makes truth optimal exactly when
+the winner pays between 0 and 1 inclusive. -/
 theorem price_iff (c : ℝ) : Honest payoffs (charge c) ↔ c ∈ interval := by
   constructor
   · intro h
@@ -59,8 +60,9 @@ theorem price_iff (c : ℝ) : Honest payoffs (charge c) ↔ c ∈ interval := by
     simp only [charge,payoffs,restricted,value,price,give,decide_eq_true_eq]
     split_ifs <;> linarith
 
-/-- For object prices from zero to one every type has nonnegative truthful
-surplus, and every loser pays zero. -/
+/-- For one quasilinear buyer with private type in [0,1], only type 1 valuing the object at 1 and
+all other values zero, awarding it only at report 1 for any price in [0,1] and charging losers zero
+gives every truthful type at least the outside payoff of zero. -/
 theorem participation {c : ℝ} (hc : c ∈ interval) :
     IR payoffs (charge c) ∧ ∀ t : interval, t.val ≠ 1 → charge c t = 0 := by
   constructor
@@ -70,8 +72,9 @@ theorem participation {c : ℝ} (hc : c ∈ interval) :
   · intro t h
     simp [charge,give,price,h]
 
-/-- Every truthful charge on the interval is constant below one and the top
-charge can exceed that constant by exactly any amount from zero to one. -/
+/-- For one quasilinear buyer with private type in [0,1], only type 1 valuing the object at 1, all
+other values zero and only report 1 winning, real charges are truthful exactly when all losers pay
+the same amount and the winner pays between 0 and 1 more, inclusive. -/
 theorem all_prices (p : interval → ℝ) :
     Honest payoffs p ↔ p high - p low ∈ interval ∧
       ∀ t : interval, t.val ≠ 1 → p t = p low := by
@@ -133,9 +136,10 @@ theorem segment_jump :
   have hn : line (1 : ℝ) 0 x ≠ 1 := by simp [line,hx.1.ne']
   simp [value,give,hn] at he
 
-/-- On the convex unit interval both object prices zero and one are truthful
-and voluntary with nothing free, but their difference varies by report,
-disproving page 62's claimed implication from convexity alone. -/
+/-- For one quasilinear buyer with private type in [0,1], only type 1 valuing the object at 1, all
+other values zero and only report 1 winning, charging losers zero and the winner either 0 or 1 makes
+truth and participation optimal with a zero outside option, so convex values alone fail to fix price
+differences. -/
 theorem counterexample :
     Convex ℝ interval ∧ (∀ i, ConvexOn ℝ interval (fun t => value t i)) ∧
     Function.Surjective (fun t : interval => give t) ∧

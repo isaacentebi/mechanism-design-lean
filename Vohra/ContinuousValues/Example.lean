@@ -60,7 +60,10 @@ theorem no_minorants : ¬∃ w, Minorants (Icc 0 1) value assign w := by
   simp only [line, smul_eq_mul, mul_zero, mul_one, zero_add] at aff
   linarith [hw.bound 0 h0 r hr]
 
-/-- On the unit interval, choosing the higher of one minus the square root and one half is truthful at zero charges and has revenue equivalence despite the absence of an affine support at zero. -/
+/-- For one quasilinear agent with private type x in [0,1], choosing the larger of the continuous
+convex values 1 − √x and 1/2 with ties going to the first is truthful at zero prices and forces
+every truthful price schedule to be constant, even though the chosen value has no finite supporting
+slope at zero. -/
 theorem example_without_support :
     ConvexValues (Icc 0 1) value assign ∧
     Obeys (Icc 0 1) value assign (fun _ => 0) ∧

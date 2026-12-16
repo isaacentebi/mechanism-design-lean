@@ -90,7 +90,11 @@ private theorem to_values (hv : StrictMonoOn v (Icc a b)) (h : Truthful a b v q 
   simpa only [comp_apply, hv.injOn.leftInvOn_invFunOn ht, hv.injOn.leftInvOn_invFunOn hs]
     using h t ht s hs
 
-/-- At fixed other signals with strictly increasing absolutely continuous own value on a compact interval, truthfulness is equivalent to nondecreasing quantity and payment equal to gross value minus the integral of quantity times marginal value and minus bottom utility. -/
+/-- With other signals fixed, if payoff is value times quantity minus payment and value is
+strictly increasing and absolutely continuous in one’s signal on a nonempty compact interval,
+honesty is optimal exactly when quantity is nondecreasing and payment equals gross value minus
+the lowest signal’s payoff and the integral of quantity times marginal value from the lowest
+signal to the report. -/
 theorem payment_formula (hab : a ≤ b) (hac : AbsolutelyContinuousOnInterval v a b)
     (hv : StrictMonoOn v (Icc a b)) :
     Truthful a b v q p ↔ MonotoneOn q (Icc a b) ∧
@@ -116,7 +120,10 @@ theorem payment_formula (hab : a ≤ b) (hac : AbsolutelyContinuousOnInterval v 
   rw [hp s hs, hp t ht]
   linarith [price_truthful hac hv.monotoneOn hm t ht s hs]
 
-/-- At fixed other signals, with a conditional density positive almost everywhere on a compact interval and a strictly increasing absolutely continuous own value, expected truthful payment equals conditional virtual surplus less bottom utility. -/
+/-- With other signals fixed, if value is strictly increasing and absolutely continuous in one’s
+signal on a compact interval with conditional density positive almost everywhere and truthful
+reporting maximizes value times quantity minus payment, the expected payment equals the mean of
+conditional virtual value times quantity minus the lowest signal’s payoff. -/
 theorem expected_revenue (F : Law a b) (hf : F.Positive)
     (hac : AbsolutelyContinuousOnInterval v a b) (hv : StrictMonoOn v (Icc a b))
     (h : Truthful a b v q p) :

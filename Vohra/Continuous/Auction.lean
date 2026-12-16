@@ -64,7 +64,13 @@ theorem surplus_integrable (hf : ∀ i, (F i).Positive) {x : Rule I ℝ} (hx : F
     Integrable (fun r => ∑ i, (F i).virtual (r i) * x r i) (joint F) :=
   integrable_finsetSum _ fun i _ => weighted_integrable F hx i ((F i).virtual_integrable (hf i))
 
-/-- For independent linear private values with densities positive almost everywhere on a compact interval, any nondecreasing versions of the virtual values give a revenue-optimal auction against all feasible Bayesian truthful and interim-voluntary rules with integrable charges, using equal shares among highest nonnegative scores and dominant-strategy, ex-post voluntary envelope payments. -/
+/-- For finitely many independent private values with densities positive almost everywhere on
+one compact interval, payoffs of value times winning chance minus payment and nondecreasing
+scores equal to virtual values almost surely, a fair draw among bidders tied for the highest
+nonnegative score with envelope charges giving the lowest type zero payoff makes truth dominant,
+ensures nonnegative payoffs at every profile and maximizes expected revenue among Bayesian
+truthful one-item auctions with measurable allocations, nonnegative interim payoffs and payments
+integrable jointly and at every fixed bid. -/
 theorem myerson_of_version (hf : ∀ i, (F i).Positive)
     (hw : ∀ i, MonotoneOn (w i) (Icc a b)) (he : ∀ i, w i =ᵐ[(F i).μ] (F i).virtual) :
     OptimalAuction F (award (extend a b w)) (charges a (award (extend a b w))) := by
@@ -92,7 +98,13 @@ theorem myerson_of_version (hf : ∀ i, (F i).Positive)
 
 def auction := award (extend a b fun i => (F i).virtual)
 
-/-- With finitely many independent linear private values on a compact interval, densities positive almost everywhere and nondecreasing virtual values, awarding to the highest nonnegative virtual values with equal ties and charging the ex-post envelope is dominant-strategy truthful, ex-post voluntary and optimal even among feasible Bayesian truthful, interim-voluntary randomized auctions with integrable payments. -/
+/-- For finitely many independent private values with densities positive almost everywhere and
+nondecreasing virtual values on one compact interval, with payoffs of value times winning chance
+minus payment, a fair draw among bidders tied for the highest nonnegative virtual value with
+envelope charges giving the lowest type zero payoff makes truth dominant, ensures nonnegative
+payoffs at every profile and maximizes expected revenue among Bayesian truthful one-item
+auctions with measurable allocations, nonnegative interim payoffs and payments integrable
+jointly and at every fixed bid. -/
 theorem myerson_regular (hf : ∀ i, (F i).Positive)
     (hreg : ∀ i, MonotoneOn (F i).virtual (Icc a b)) :
     OptimalAuction F (auction F) (charges a (auction F)) :=

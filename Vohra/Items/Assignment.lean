@@ -108,9 +108,10 @@ theorem certain_value (v : I → Val G) (r : Assignment I G) :
     LP.dot (worth v) (certain r) = ∑ i, v i (held r i) := by
   simp [LP.dot, Fintype.sum_prod_type, certain, worth, mul_ite]
 
-/-- With zero value for receiving nothing, supporting nonnegative item
-prices exist exactly when no fractional CAP1 allocation beats the best
-assignment of whole goods. -/
+/-- For finitely many buyers and goods with real private bundle values, zero value for nothing
+and payoff equal to value minus price, nonnegative item prices can clear the market with unsold
+goods free exactly when no nonnegative bundle fractions totaling at most one per buyer and per
+good beat the best whole assignment. -/
 theorem cap1_iff (empty : ∀ i, v i ∅ = 0) :
     (∃ p, Clears v univ p) ↔
     ∀ y, Fractional y → LP.dot (worth v) y ≤ value held v univ := by
@@ -132,8 +133,10 @@ theorem cap1_iff (empty : ∀ i, v i ∅ = 0) :
       exact add_le_add_left (sum_le_sum (fun i _ => k i)) _
     exact cmp.trans (e.symm.trans_le (h y (fractional_iff.mp hy)))
 
-/-- Under gross substitutes and zero value for receiving nothing, one
-whole assignment solves the fractional CAP1 program to optimality. -/
+/-- If finitely many buyers have real values for all bundles of finitely many goods, value the
+empty bundle at zero and satisfy gross substitutes when maximizing value minus price, an
+assignment allowing unsold goods matches the best welfare from nonnegative bundle fractions
+totaling at most one per buyer and per good. -/
 theorem cap1 (empty : ∀ i, v i ∅ = 0) (gs : ∀ i, Substitutes (v i)) :
     ∃ r : Assignment I G, Fractional (certain r) ∧
       (∀ z, certain r z = 0 ∨ certain r z = 1) ∧

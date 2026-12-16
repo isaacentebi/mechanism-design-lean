@@ -128,7 +128,11 @@ theorem expected_quantity (P : Optimal.Prior I (Fin (n + 1))) (hx : Optimal.Feas
   exact (Finset.sum_le_sum (s := Finset.univ) fun r _ =>
     mul_le_of_le_one_right (P.prob_pos r).le (hx.2 r)).trans_eq P.prob_sum
 
-/-- With independent densities positive almost everywhere on the unit interval and a feasible finite allocation monotone in each own report, upper-endpoint envelope revenue equals the continuous virtual surplus of its step extension plus the mesh times the sale probability. -/
+/-- For finitely many bidders earning private value times winning chance minus payment, with
+independent values having densities positive almost everywhere on [0,1], equal cells with exact
+probabilities and an allocation of at most one item nondecreasing in each own report, normalized
+right-endpoint envelope revenue equals expected continuous virtual surplus for the allocation
+held constant within cells plus cell width times sale probability. -/
 theorem grid_revenue (F : I → Law 0 1) (hf : ∀ i, (F i).Positive)
     (hx : Optimal.Feasible x) (hm : Optimal.MonotoneRule x) :
     (prior F hf n).expected (Optimal.charges (fun _ => high) x) =

@@ -48,8 +48,10 @@ theorem one_block (σ : Partition G) (x : G) (w : ℝ) :
     all_goals rfl
 
 omit [DecidableEq I] in
-/-- For finite buyers and goods, dropping the partition weights sends every
-fractional CAP2 allocation to a feasible CAP1 allocation with the same quantities. -/
+/-- For finitely many buyers and goods, if nonnegative bundle quantities total at most one per
+buyer and each bundle’s supply is covered by nonnegative weights totaling at most one on
+partitions into nonempty bundles, deleting the weights keeps the same quantities and uses at
+most one unit of each good. -/
 theorem Feasible.cap1 (h : Feasible y z) : Fractional y := by
   refine ⟨h.nonneg, h.buyers, fun x => ?_⟩
   rw [sum_comm]

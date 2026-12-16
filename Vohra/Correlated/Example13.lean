@@ -54,7 +54,9 @@ def Constraints (p : T → ℝ) : Prop :=
   p 1 - p 0 ≤ 1/4 ∧ p 0 - p 1 ≤ 0 ∧ p 0 - p 2 ≤ 0 ∧
   p 2 - p 0 ≤ 3/2 ∧ p 2 - p 1 ≤ 1 ∧ p 1 - p 2 ≤ -1/2 ∧ p 0 = 0
 
-/-- With the dummy charge fixed to zero, the six printed inequalities are exactly truthfulness for the expected value table and imply interim participation. -/
+/-- For two bidders with independent equiprobable values 1 and 2, one object going to the highest
+positive report with fair ties and dummy report 0 costing zero on average, the six inequalities in
+Example 13 are equivalent to honesty and participation at zero for expected value minus price. -/
 theorem constraints_iff (p : T → ℝ) :
     Constraints p ↔ Honest U p ∧ IR U p ∧ p 0 = 0 := by
   rw [table_values]
@@ -117,7 +119,11 @@ theorem upper (p : T → ℝ) (ir : 0 ≤ U 1 1 - p 1)
   · rintro ⟨a,b⟩
     linarith
 
-/-- For the high-report rule and independent fair draws the unique optimal normalized truthful interim charges are 0, 1/4 and 5/4, even among contingent charges after taking expectations. -/
+/-- When two bidders independently value one object at 1 or 2 with equal chances and the highest
+positive report wins with fair ties, unrestricted contingent charges making honesty and
+participation at zero optimal for expected value minus price and charging dummy report 0 nothing on
+average earn at most 3/4 per bidder, with equality exactly at expected prices 1/4 and 5/4 (Example
+13). -/
 theorem optimum (p : T → T → ℝ) (ic : Bayesian law gross p)
     (ir : IR U (expectedPay law p)) (zero : expectedPay law p 0 = 0) :
     perBidder (expectedPay law p) ≤ 3/4 ∧
@@ -135,7 +141,10 @@ theorem optimum (p : T → T → ℝ) (ic : Bayesian law gross p)
 /-- A charge conditional on both reports, averaged over any tie lottery. -/
 def charge : T → T → ℝ := ![![0,0,0], ![1,1/2,0], ![1,3/2,1]]
 
-/-- For Example 13 the displayed interim prices are attained by a feasible sale with truthful reporting and voluntary participation at every opponent report, including the dummy. -/
+/-- For two risk-neutral bidders with independent equiprobable private values 1 and 2, awarding one
+object to the highest positive report with fair ties admits charges depending on both reports that
+average 0, 1/4 and 5/4 for reports 0, 1 and 2 and make honest participation optimal for value minus
+payment against every rival report, including opt-out (Example 13). -/
 theorem implementation :
     Feasible share share ∧ expectedPay law charge = price ∧ Bayesian law gross charge ∧
       (∀ s, Honest (fun t r => gross t r s) (fun r => charge r s)) ∧
@@ -152,7 +161,10 @@ theorem implementation :
   · intro s t
     fin_cases s <;> fin_cases t <;> norm_num [gross,share,charge,Fin.lt_def]
 
-/-- For fair independent values 1 and 2 the truthful rents are 0 and 1/4, revenue is 3/4 per bidder or 3/2 total, and total expected gross value is 7/4. -/
+/-- When two bidders independently value one object at 1 or 2 with equal chances, the highest
+positive report wins with fair ties and expected charges are 0, 1/4 and 5/4 for reports 0, 1 and 2,
+truthful expected net payoffs are 0 and 1/4 for the real types, revenue is 3/4 per bidder or 3/2
+total and expected gross value totals 7/4. -/
 theorem numbers :
     U 1 1 - price 1 = 0 ∧ U 2 2 - price 2 = 1/4 ∧
       perBidder price = 3/4 ∧ 2 * perBidder price = 3/2 ∧

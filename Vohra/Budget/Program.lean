@@ -67,7 +67,11 @@ theorem expected_collect (law : Common F f) (v q : T → ℝ) :
   simp only [collect_interim, same, virtual_identity law.positive, sum_const, card_univ,
     nsmul_eq_mul, payoff]
 
-/-- With finitely many i.i.d. full-support bidders, strictly increasing private values and quasilinear payoffs, every BOPT allocation has an anonymous one-object implementation with truthful reports, interim participation, the budget respected at every profile and expected revenue equal to bidder count times its objective. -/
+/-- For n ≥ 1 independent draws from a common finite list of strictly increasing values with full
+support, any nonnegative nondecreasing chances satisfying the one-item upper-tail bounds and budget
+on normalized charges admit an anonymous lottery charging by own report even on losses, making truth
+maximize expected value won minus payment with nonnegative payoff and earning n times the BOPT
+objective. -/
 theorem implement (law : Common F f) (hv : StrictMono v)
     (h : BOPT (Fintype.card I) f v b q) :
     ∃ x : Rule I T, Anonymous x ∧ Anonymous (collect I v q) ∧
@@ -100,7 +104,10 @@ theorem price_mean (v : T → ℝ) (a : I → T → ℝ) :
   simp only [price_eq, mean, ← mul_div_assoc, ← sum_div, ← sub_div, sum_sub_distrib, mul_sum]
   rw [sum_comm]
 
-/-- For nonempty finite i.i.d. full-support bidders with positive strictly increasing private values and nonnegative budget, every feasible Bayesian truthful interim-voluntary auction respecting that budget at all profiles is weakly out-earned by a common BOPT allocation, even if the original auction treats bidders differently. -/
+/-- For n ≥ 1 independent draws from a common finite list of strictly increasing positive private
+values with full support, every one-item auction respecting a common nonnegative budget at every
+profile and making truth maximize expected value won minus payment with nonnegative payoff earns no
+more per bidder than some feasible BOPT schedule, even if bidders are treated differently. -/
 theorem reduce (law : Common F f) (hv : StrictMono v) (pos : ∀ t, 0 < v t)
     (hb : 0 ≤ b) (h : Admissible F v b x p) :
     ∃ a : T → ℝ, BOPT (Fintype.card I) f v b a ∧
@@ -129,7 +136,10 @@ theorem reduce (law : Common F f) (hv : StrictMono v) (pos : ∀ t, 0 < v t)
     exact sum_le_sum fun i _ => sum_le_sum fun t _ => mul_le_mul_of_nonneg_left
       ((le_max_left _ _).trans_eq (eq i t).symm) (law.positive t).le
 
-/-- Under i.i.d. finite positive-mass draws, positive increasing private values and a nonnegative common budget, a BOPT optimum gives an anonymous Bayesian truthful interim-voluntary auction that maximizes expected revenue among all one-object auctions satisfying those incentives and profile-by-profile budgets. -/
+/-- For n ≥ 1 independent draws from a common finite list of strictly increasing positive values
+with full support and a nonnegative budget, every BOPT optimum gives an anonymous one-item lottery
+charging by own report that maximizes revenue under the budget at every profile, Bayesian
+truthfulness and nonnegative interim payoffs. -/
 theorem optimal_auction (law : Common F f) (hv : StrictMono v) (pos : ∀ t, 0 < v t)
     (hb : 0 ≤ b) (h : Solves (Fintype.card I) f v b q) :
     ∃ x : Rule I T, Anonymous x ∧ F.interim x = (fun _ => q) ∧

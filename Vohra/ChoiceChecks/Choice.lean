@@ -37,8 +37,11 @@ private theorem winner (hp : ParetoOn b f) (top : TopPair S x y (joint b P)) :
   exact hp P x (f P) outside.1.symm
     (fun i => top.1 i x (by simp) _ (by simp [outside.1, outside.2])) rfl
 
-/-- For a Pareto and monotone rule on a common strict domain, if all voters put distinct x and y
-first and second in either order, x wins exactly when y never wins on the same split. -/
+/-- When voters freely combine strict ballots from one set and a rule picks one winner,
+rejects any option unanimously beaten by a rival and keeps the winner whenever each voter
+preserves every comparison in its favor, if distinct x and y occupy the first two places on
+every ballot then x wins exactly when y never wins on any profile with the same voters
+preferring x to y. -/
 theorem top_pair_iff (hp : ParetoOn b f) (hm : MonotoneOn b f) (e : x ≠ y)
     (top : TopPair S x y (joint b P)) :
     f P = x ↔ ∀ Q, votes b Q x y = S → f Q ≠ y := by
@@ -60,8 +63,10 @@ theorem top_pair_iff (hp : ParetoOn b f) (hm : MonotoneOn b f) (e : x ≠ y)
   intro no
   exact (winner hp top).resolve_right (no P split)
 
-/-- On any common strict domain, a Pareto and monotone choice rule satisfies (2.9) for every split
-of two distinct alternatives realized with that pair at the top of every ballot. -/
+/-- When voters freely combine strict ballots from one set and a rule picks one winner,
+rejects any option unanimously beaten by a rival and keeps the winner whenever each voter
+preserves every comparison in its favor, on any split realized with distinct x and y in the
+first two places on every ballot exactly one of them can ever win with that split (2.9). -/
 theorem top_pair_complement (hp : ParetoOn b f) (hm : MonotoneOn b f) (e : x ≠ y)
     (top : TopPair S x y (joint b P)) :
     excludedDecision b f x y S + excludedDecision b f y x Sᶜ = 1 := by
@@ -79,8 +84,9 @@ end Common
 section Unrestricted
 variable {P : Profile I A} {f : Rule I A}
 
-/-- For an unrestricted Pareto choice rule whose distinct winners cannot have the same
-head-to-head split, x beats distinct y exactly when y never wins on that split. -/
+/-- If a rule on all strict profiles picks one winner, rejects any option unanimously beaten
+by a rival and never switches between winners with unchanged votes on their pair, then for any
+given split on distinct x and y, x can win with that split exactly when y never does. -/
 theorem excluded_iff (hp : Pareto f) (hc : Coherent f) (e : x ≠ y) :
     Beats f P x y ↔ ∀ Q, votes id Q x y = votes id P x y → f Q ≠ y := by
   constructor
@@ -91,9 +97,10 @@ theorem excluded_iff (hp : Pareto f) (hc : Coherent f) (e : x ≠ y) :
   · exact a
   exact False.elim (no Q (by rw [votes_reverse id Q e.symm, votes_reverse id P e.symm, h]) w)
 
-/-- For an unrestricted Pareto choice rule whose distinct winners cannot have the same
-head-to-head split, x beats distinct y exactly when x wins once with the same split and both at
-the top. -/
+/-- If a rule on all strict profiles picks one winner, rejects any option unanimously beaten
+by a rival and never switches between winners with unchanged votes on their pair, then for any
+given split on distinct x and y, x can win with that split exactly when x can win with that
+split and both in the first two places on every ballot. -/
 theorem top_iff (hp : Pareto f) (hc : Coherent f) (e : x ≠ y) :
     Beats f P x y ↔ ∃ Q, TopPair (votes id P x y) x y Q ∧ f Q = x := by
   constructor
@@ -109,8 +116,11 @@ theorem top_iff (hp : Pareto f) (hc : Coherent f) (e : x ≠ y) :
   rintro ⟨Q, ⟨_,h⟩, w⟩
   exact ⟨e, Q, w, h⟩
 
-/-- On unrestricted strict profiles a Pareto and monotone rule gives the same decisions by
-universal exclusion and by winning once with the pair at the top. -/
+/-- If all strict profiles are allowed and a rule picks one winner, rejects any option
+unanimously beaten by a rival and keeps the winner whenever each voter preserves every
+comparison in its favor, then on each split between distinct x and y, y never wins exactly
+when x wins at least once with that split and the pair in the top two places on every ballot.
+-/
 theorem exclusion_eq_pair (hp : Pareto f) (hm : Positive f) :
     excludedDecision id f = pairDecision f := by
   classical
@@ -121,8 +131,10 @@ theorem exclusion_eq_pair (hp : Pareto f) (hm : Positive f) :
   simp only [excludedDecision, pairDecision,
     ← excluded_iff hp hm.coherent e, ← top_iff hp hm.coherent e]
 
-/-- On unrestricted strict profiles, the exclusion decisions of any Pareto and monotone choice
-rule satisfy all the integer constraints including the cycle inequalities. -/
+/-- If all strict profiles are allowed and a rule picks one winner, rejects any option
+unanimously beaten by a rival and keeps the winner whenever each voter preserves every
+comparison in its favor, ranking x over distinct y when y never wins on that vote split
+respects unanimity, chooses one side per pair and rules out cycles of three. -/
 theorem exclusion_program (hp : Pareto f) (hm : Positive f) :
     IP id (excludedDecision id f) := by
   classical
@@ -140,14 +152,16 @@ theorem exclusion_program (hp : Pareto f) (hm : Positive f) :
   rw [eq]
   exact h.toIP.1
 
-/-- For unrestricted strict rankings, Pareto and monotonicity imply (2.9) for every distinct pair
-and every coalition. -/
+/-- If all strict profiles are allowed and a rule picks one winner, rejects any option
+unanimously beaten by a rival and keeps the winner whenever each voter preserves every
+comparison in its favor, exactly one member of each distinct pair can ever win for a given
+group of voters supporting the first over the second (2.9). -/
 theorem exclusion_complement (hp : Pareto f) (hm : Positive f) (e : x ≠ y) (S : Set I) :
     excludedDecision id f x y S + excludedDecision id f y x Sᶜ = 1 :=
   (exclusion_program hp hm).opposite e S
 
-/-- For any unrestricted Pareto rule and any split on distinct x and y, every third alternative
-can win on some profile realizing that split. -/
+/-- If a rule on all strict profiles picks one winner and rejects every unanimously beaten
+option, any third option can win for any fixed set of voters who prefer x to distinct y. -/
 theorem third_winner (hp : Pareto f) {z : A} (e : x ≠ y) (a : x ≠ z) (b : y ≠ z)
     (S : Set I) : ∃ P, votes id P x y = S ∧ f P = z := by
   obtain ⟨R, rfl⟩ := pair_profile e S
@@ -155,8 +169,9 @@ theorem third_winner (hp : Pareto f) {z : A} (e : x ≠ y) (a : x ≠ z) (b : y 
   ext i
   simp [votes, raise, Ranking.raise, a, b]
 
-/-- For every Pareto rule on all strict rankings of three alternatives, two profiles can agree
-unanimously on 1 above 0 while one elects 2 and the other elects 1. -/
+/-- If a rule on all strict rankings of 0, 1 and 2 picks one winner and rejects every
+unanimously beaten option, two profiles can agree unanimously on 1 above 0 while one elects 2
+and the other elects 1. -/
 theorem not_selected_once {f : Rule I (Fin 3)} (hp : Pareto f) :
     ∃ P Q, votes id P 0 1 = ∅ ∧ votes id Q 0 1 = ∅ ∧ f P = 2 ∧ f Q = 1 := by
   obtain ⟨P, split, wins⟩ := third_winner hp (x := 0) (y := 1) (z := 2)

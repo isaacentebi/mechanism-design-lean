@@ -8,8 +8,10 @@ namespace Vohra.Polymatroid
 open Finset Border
 noncomputable section
 
-/-- On the two-bidder uniform binary Border polymatroid a separable utility increasing and concave
-on the feasible coordinate range has a unique optimum strictly better than every greedy vertex. -/
+/-- For one object and two bidders drawing independently from two equally likely types, the sum of
+returns x − x² on the two nonnegative probability-weighted chances, each at most 3/8 and together at
+most 1/2, has a unique maximum at (1/4, 1/4) that beats every vertex obtained by filling whole
+coordinates in priority order. -/
 theorem concave_nonvertex :
     let f : Bool → ℝ := fun _ => 1/2
     let g := rank 2 f

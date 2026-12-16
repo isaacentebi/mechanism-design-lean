@@ -20,7 +20,12 @@ def Admissible (F : Prior I T) (q : Target I T) : Prop :=
 def objective (F : Prior I T) (v q : Target I T) :=
   ∑ i, ∑ t, F.mass i t * scores F v i t * q i t
 
-/-- With independent full-support laws on a common finite ordered support and strictly increasing linear private values, every admissible interim allocation for one object admits Bayesian truthful zero-outside-option participation at its virtual surplus via the discrete payment formula. -/
+/-- For one object that may be withheld and finitely many independent risk-neutral bidders with
+full support on a common finite ordered type set, strictly increasing private values and payoff
+equal to value won minus the charge, discrete envelope charges give Bayesian truthfulness, interim
+participation at zero and expected revenue equal to virtual surplus whenever interim chances are
+nonnegative, nondecreasing in own type and pass every inclusive upper-tail test, including empty
+tails. -/
 theorem implement_auction (hv : ∀ i, StrictMono (v i)) (h : Admissible F q) :
     ∃ x : Rule I T, let p : Rule I T := fun r i => price (v i) (q i) (r i)
                     Feasible x ∧ F.interim x = q ∧ BIC F v x p ∧ InterimIR F v x p ∧
@@ -39,7 +44,12 @@ theorem implement_auction (hv : ∀ i, StrictMono (v i)) (h : Admissible F q) :
   · rw [F.expected_eq]
     exact sum_congr rfl fun i _ => by rw [ep]; exact virtual_identity (F.pos i) _ _
 
-/-- For one object and independent finite full-support bidder laws with strictly increasing linear private values, a given interim allocation and revenue floor are attainable under Bayesian truthfulness and interim participation at zero exactly when monotonicity, nonnegativity and the corrected cutoff tests hold and virtual surplus meets the floor. -/
+/-- For one object that may be withheld and finitely many independent risk-neutral bidders with
+full support on a common finite ordered type set, strictly increasing private values and
+quasilinear payoffs, unrestricted charges can achieve given interim winning chances and a revenue
+target with Bayesian truthfulness and interim participation at zero exactly when the chances are
+nonnegative, never fall with own type, pass every inclusive upper-tail test including empty tails
+and yield expected virtual surplus at least as large as the target. -/
 theorem asymmetric_program (hv : ∀ i, StrictMono (v i)) (R : ℝ) :
     (∃ x p, Feasible x ∧ F.interim x = q ∧ BIC F v x p ∧ InterimIR F v x p ∧ R ≤ F.expected p) ↔
       Admissible F q ∧ R ≤ objective F v q := by
@@ -52,7 +62,12 @@ theorem asymmetric_program (hv : ∀ i, StrictMono (v i)) (R : ℝ) :
     obtain ⟨x, hx, e, hp, hr, eq⟩ := implement_auction hv h
     exact ⟨x, _, hx, e, hp, hr, bound.trans_eq eq.symm⟩
 
-/-- With one object, independent finite full-support laws on a common ordered support, strictly increasing private values and quasilinear payoffs, the ironed auction with discrete charges solves the corrected asymmetric interim program and maximizes expected revenue among Bayesian truthful interim-voluntary rules. -/
+/-- For one object that may be withheld and finitely many independent risk-neutral bidders with
+full support on a common finite ordered type set, strictly increasing private values and
+quasilinear payoffs, awarding the object to the highest nonnegative ironed virtual value with
+equal tie shares and discrete envelope charges maximizes expected virtual surplus over feasible
+nondecreasing interim chances and revenue among Bayesian truthful auctions with unrestricted
+transfers and interim participation at zero. -/
 theorem asymmetric_optimum (F : Prior I T) (hv : ∀ i, StrictMono (v i)) :
     ∃ w, let x := award w
          let p := charges v x

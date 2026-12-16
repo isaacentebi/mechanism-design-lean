@@ -78,7 +78,11 @@ theorem measurable_price_iff (hv : Values μ V) (hw : Measurable (uncurry (lengt
     obtain ⟨u,hm,hu,_⟩ := measurable_potential hw (length_self μ V) hc (Classical.choice hne)
     exact ⟨-u, hm.neg, (honest_iff_potential hv _).mpr (by simpa using hu)⟩
 
-/-- For standard Borel types, any common probability law and jointly measurable interdependent values integrable at every truth and report, the absence of a negative finite cycle in 4.31 is necessary and sufficient for jointly measurable implementing charges integrable at every report. -/
+/-- For one risk-neutral quasilinear agent with standard Borel types and a probability law on
+truthful opponent states independent of own type, if gross values are jointly measurable in true
+type, report and state and integrable over states for each comparison, jointly measurable charges
+integrable over states at every report can make truth optimal in expectation exactly when no finite
+cycle of misreports has negative total expected gross loss. -/
 theorem measurable_bayesian_iff (hj : JointValues V) (hi : ∀ t r, Integrable (V t r) μ) :
     (∃ P, Measurable (uncurry P) ∧ Bayesian μ V P) ↔ NoNegative (length μ V) := by
   have hv := hj.values hi

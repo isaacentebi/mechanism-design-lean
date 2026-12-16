@@ -22,8 +22,9 @@ def Rope (w : V → V → ℝ) (u : V → ℝ) :=
 def ropeDrops (w : V → V → ℝ) (s t : V) :=
   {d | ∃ u, Rope w u ∧ u s = 0 ∧ u t = d}
 
-/-- With real node positions on a line and equal-length reverse arcs for
-every arc, the directed dual inequalities are exactly the rope constraints. -/
+/-- For real vertex positions on a line, if every arc has a reverse arc with the same real
+bound, limiting the increase along each arc to its bound is equivalent to limiting the
+absolute distance between its ends to that bound. -/
 theorem rope_iff (symm : ∀ ⦃i j : V⦄, (i ⟶ j) → Nonempty (j ⟶ i) ∧ w j i = w i j) :
     Rope w u ↔ Potential w u := by
   constructor
@@ -46,9 +47,9 @@ def height (b c : ℝ) : Vertex → ℝ
   | three => c
   | four => 0
 
-/-- On the arrows in Figure 3.3 with unit lengths, source 1 and sink 3,
-the directed dual allows drop 2, whereas absolute rope constraints allow
-at most 1 because the return arrow 3→1 also holds the ends together. -/
+/-- With only arcs 1→2, 2→3, 3→1 and 2→1 of unit length and vertex 1 fixed at zero, the
+greatest drop to vertex 3 is one under absolute distance bounds and two under directed
+bounds, where drops (0,1,2,0) minimize any fixed height minus the drop to vertex 3. -/
 theorem rope_gap :
     IsGreatest (prices unitCost one three) 2 ∧
     IsGreatest (ropeDrops unitCost one three) 1 ∧
@@ -75,8 +76,9 @@ theorem rope_gap :
     intro u hu hs
     exact sub_le_sub_left (upper u hu hs) h
 
-/-- On the same directed graph the inequality for arc 1→2 bounds node 2,
-and a zero entry for missing arc 1→3 cannot bound the optimal sink price. -/
+/-- With only arcs 1→2, 2→3, 3→1 and 2→1 of unit cost, prices (0,1,2,0) obey every limit on
+the price rise along an arc even though the rise from 1 to 3 exceeds the zero entry for
+that missing arc. -/
 theorem missing_arc :
     Nonempty (one ⟶ two) ∧ ¬Nonempty (one ⟶ three) ∧
     Potential unitCost (height 1 2) ∧

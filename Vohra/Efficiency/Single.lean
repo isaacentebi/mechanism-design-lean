@@ -30,7 +30,9 @@ variable {b : I → T → ℝ} {g : (I → T) → Option I} {H : I → (I → T)
 @[simp] theorem other_none (b : I → T → ℝ) (i : I) (r : I → T) :
     others (single b) i r none = 0 := by simp [others, single]
 
-/-- §5.1, one object. With finitely many bidders who value only winning and a zero-valued no-sale option, an efficient rule awards the object to a highest nonnegative bid or withholds it only if all bids are nonpositive. -/
+/-- (One object, §5.1) With finitely many real private bids for winning and zero value for
+losing, a rule maximizing reported value with a zero-valued no-sale option awards the object to
+a bidder with the highest nonnegative bid or withholds it only when every bid is nonpositive. -/
 theorem highest_value (hg : Efficient (single b) g) (r : I → T) :
     (∀ i, g r = some i → 0 ≤ b i (r i) ∧ ∀ j, b j (r j) ≤ b i (r i)) ∧
     (g r = none → ∀ j, b j (r j) ≤ 0) := by
@@ -40,7 +42,10 @@ theorem highest_value (hg : Efficient (single b) g) (r : I → T) :
   · intro h j
     simpa [h] using hg r (some j)
 
-/-- §5.1, second price. With finitely many private-value bidders who care only about winning one object, a zero-valued no-sale option, an efficient allocation and Clarke pivot charges, losers pay zero and a winner pays the greatest of zero and the other bids. -/
+/-- (Second price, §5.1) If finitely many bidders have real private values for winning one
+object and zero for losing, a rule maximizing reported value with a zero-valued no-sale option
+and Clarke pivot charges makes every loser pay zero and any winner pay the greatest of zero and
+all rival bids. -/
 theorem second_price (hg : Efficient (single b) g) (hh : Pivot (single b) H)
     (r : I → T) (i : I) :
     (g r ≠ some i → groves (single b) g H i r = 0) ∧

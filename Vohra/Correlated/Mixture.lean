@@ -84,7 +84,10 @@ private theorem virtual_bound {x p : T → T → ℝ}
   norm_num [Joint.average,prior,score,Fin.sum_univ_three]
   linarith [nn 0 0, nn 0 1, nn 0 2]
 
-/-- With the midpoint belief assigned to value 1 and the other values 2 and 3, every feasible Bayesian truthful interim-voluntary sale earns at most 41/18, below the full-information bound 43/18. -/
+/-- For two bidders maximizing expected private value minus payment with values (1,2,3) and joint
+probability rows (2,2,2), (2,3,1), (2,1,3) divided by 18, every Bayesian truthful one-object lottery
+with unrestricted contingent charges, optional withholding and interim participation at zero earns
+at most 41/18, below the full-information benchmark of 43/18. -/
 theorem strict_bound {x y p q : T → T → ℝ} (h : prior.Admissible low low x y p q) :
     prior.revenue p q ≤ 41/18 ∧ (41:ℝ)/18 < prior.benchmark low low := by
   have left := virtual_bound (fun t s => (h.feasible t s).1) h.firstIC h.firstIR
@@ -100,7 +103,11 @@ theorem strict_bound {x y p q : T → T → ℝ} (h : prior.Admissible low low x
   · norm_num [Joint.benchmark,Joint.average,best,prior,score,Fin.sum_univ_three,max_def]
   · norm_num [Joint.benchmark,Joint.average,best,prior,low,Fin.sum_univ_three,max_def]
 
-/-- With the midpoint type lowest, withholding in a low tie and selling efficiently elsewhere attains 41/18 with zero interim rents, whereas the full-information benchmark is 43/18. -/
+/-- For two bidders maximizing expected private value minus payment with values (1,2,3) and joint
+probability rows (2,2,2), (2,3,1), (2,1,3) divided by 18, withholding one object in a low tie and
+otherwise favoring the highest report with fair ties earns the Bayesian truthful maximum 41/18 with
+unrestricted contingent charges and zero interim payoffs, below the full-information benchmark of
+43/18. -/
 theorem optimum :
     prior.benchmark low low = 43/18 ∧
     ∃ p, prior.Admissible low low sale sale p p ∧
@@ -127,7 +134,10 @@ theorem optimum :
 
 def high : T → ℝ := ![3,1,2]
 
-/-- For the same prior with the midpoint type now highest, every probability allocation admits full Bayesian extraction by real charges despite the failed cone condition. -/
+/-- For two bidders with private values (3,1,2) and joint probability rows (2,2,2), (2,3,1), (2,1,3)
+divided by 18, the highest type’s beliefs are the average of the others but every table of winning
+probabilities admits unrestricted contingent charges making honesty optimal at zero expected value
+minus payment for each type. -/
 theorem cone_not_necessary :
     ¬ prior.belief.Cone ∧
     ∀ x : T → T → ℝ, (∀ r s, 0 ≤ x r s ∧ x r s ≤ 1) →

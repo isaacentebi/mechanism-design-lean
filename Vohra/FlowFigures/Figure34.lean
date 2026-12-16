@@ -47,8 +47,8 @@ theorem distinct : Function.Injective edge := by
   show ∀ a b, edge a = edge b → a = b
   decide
 
-/-- A traversal is permitted by the Figure 3.4 quiver exactly when the corresponding
-ordered pair occurs in the five-column list. -/
+/-- In Figure 3.4 an ordered pair on vertices s, x, y and t is an allowed arc exactly when
+it occurs in the list s→x, s→y, x→y, x→t and y→t. -/
 theorem present (i j : Vertex) : arcs Vertex i j ↔ ∃ a, edge a = (i,j) := by
   constructor
   · rintro ⟨e⟩
@@ -64,8 +64,8 @@ theorem present (i j : Vertex) : arcs Vertex i j ↔ ∃ a, edge a = (i,j) := by
     rw [h] at e
     exact e
 
-/-- In the order sx, sy, xy, xt, yt on page 26 these are the incidence matrix and
-the five costs displayed in Figure 3.4. -/
+/-- In Figure 3.4, ordering the arcs as s→x, s→y, x→y, x→t and y→t gives the stated matrix
+with −1 at each tail and 1 at each head and costs 1, 5, 3, 8 and 12 respectively. -/
 theorem data : matrix edge = N ∧ entries edge w = ![1,5,3,8,12] := by
   constructor
   · ext i a
@@ -88,8 +88,8 @@ private theorem toX (p : Path s x) : p = .cons .nil Arc.sx := by
     cases e
     rw [toS p]
 
-/-- Every directed walk from s to t in Figure 3.4 is one of the three simple paths
-through x, through x then y, or through y alone. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t, every directed walk from s to t follows one
+of the three routes s→x→t, s→x→y→t and s→y→t. -/
 theorem paths (p : Path s t) : p = viaX ∨ p = viaXY ∨ p = viaY := by
   cases p with
   | cons p e =>
@@ -106,11 +106,13 @@ theorem paths (p : Path s t) : p = viaX ∨ p = viaXY ∨ p = viaY := by
 theorem simple (p : Path s t) : p.vertices.Nodup := by
   rcases paths p with rfl | rfl | rfl <;> decide
 
-/-- The three s-to-t path costs in Figure 3.4 are 9, 16 and 17 respectively. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t costing 1, 5, 3, 8 and 12 respectively, the
+routes s→x→t, s→x→y→t and s→y→t cost 9, 16 and 17 respectively. -/
 theorem costs : cost w viaX = 9 ∧ cost w viaXY = 16 ∧ cost w viaY = 17 := by
   norm_num [viaX,viaXY,viaY,w]
 
-/-- In Figure 3.4 every s-to-t walk costs at least nine and equality forces s → x → t. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t costing 1, 5, 3, 8 and 12 respectively, every
+s-to-t walk costs at least 9 and only s→x→t attains 9. -/
 theorem shortest (p : Path s t) : 9 ≤ cost w p ∧ (cost w p = 9 ↔ p = viaX) := by
   rcases paths p with rfl | rfl | rfl
   · simp [costs.1]
@@ -129,8 +131,9 @@ def unit := unitPoly (arcs Vertex) s t
 
 def route (p : Path s t) := incidence (forget p)
 
-/-- The extreme points of Figure 3.4's nonnegative uncapacitated real unit-flow
-polyhedron are the three individual route vectors. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t and no capacity limits, the extreme points of
+the nonnegative real unit flows from s to t are exactly the flows sending one unit along
+s→x→t, s→x→y→t or s→y→t and zero elsewhere. -/
 theorem extremes (f : Flow Vertex) :
     f ∈ unit.extremePoints ℝ ↔ f = route viaX ∨ f = route viaXY ∨ f = route viaY := by
   constructor

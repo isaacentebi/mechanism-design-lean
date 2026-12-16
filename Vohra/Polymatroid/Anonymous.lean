@@ -35,9 +35,12 @@ theorem anonymous_collect (ax : Anonymous x) (v d : T → ℝ) (k : ℝ) :
     exact eq
   simp only [relabel, collect, own, comp_apply, e.apply_symm_apply]
 
-/-- In a finite i.i.d. full-support auction with common strictly increasing private values, an
-anonymous Bayesian truthful mechanism can preserve anonymity as well as each type's interim quantity
-and payment in dominant strategies. -/
+/-- For n ≥ 1 bidders maximizing expected private value minus payment with common strictly
+increasing values and independent full-support draws from one finite ordered type distribution, any
+Bayesian truthful one-object lottery with anonymous allocation and payments, allowing withholding
+and unrestricted charges, admits an anonymous dominant-strategy truthful auction matching each
+type’s interim chance and payment and total expected revenue, with participation at every profile if
+each type had interim participation at zero. -/
 theorem anonymous_match [Nonempty I] {v : T → ℝ} (law : Common F f) (hv : StrictMono v)
     (fx : Feasible x) (ax : Anonymous x) (ap : Anonymous p) (hp : BIC F (fun _ => v) x p) :
     ∃ y z, Feasible y ∧ Anonymous y ∧ Anonymous z ∧ Dominant (fun _ => v) y z ∧

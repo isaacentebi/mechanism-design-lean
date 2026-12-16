@@ -21,9 +21,10 @@ def ScaleSeparation (A : I → I → ℝ) (φ s : I → ℝ) : Prop :=
 
 variable [Nonempty I]
 
-/-- In a finite nonempty real matrix ranked weakly down on nonpositive edges and
-strictly down on negative edges, positive factors satisfying the book's separation
-bound between distinct ranks rule out every negative scaled closed walk. -/
+/-- For a real n × n matrix with n at least 1, ranks that never rise along nonpositive edges
+and strictly fall along negative edges, and positive row factors, all scaled cycle sums are
+nonnegative if each lower rank’s factor times any positive entry covers n − 1 times each
+higher rank’s factor times the magnitude of any negative entry. -/
 theorem ScaleSeparation.noNegative (sep : ScaleSeparation A φ s)
     (rank : Respects A φ) (pos : ∀ i, 0 < s i) :
     @NoNegative I (complete I) (fun i j => s i * A i j) := by
@@ -89,9 +90,10 @@ theorem ScaleSeparation.noNegative (sep : ScaleSeparation A φ s)
     · rw [mul_zero]
       exact (mul_pos (pos i) positive).le
 
-/-- For a finite nonempty real matrix ranked weakly down on nonpositive edges and
-strictly down on negative edges, row factors can start at one on top, agree on ties,
-increase weakly down the ranks and meet the separation bound without negative cycles. -/
+/-- For a real n × n matrix with n at least 1 and ranks that never rise along nonpositive
+edges and strictly fall along negative edges, row factors can start at 1 on top, agree on ties
+and never decrease down the ranks while meeting the separation bound between distinct ranks
+and making every scaled cycle sum nonnegative. -/
 theorem Respects.ranked_scaling (rank : Respects A φ) :
     ∃ s : I → ℝ, (∀ i, 1 ≤ s i) ∧ (∀ i, (∀ j, φ j ≤ φ i) → s i = 1) ∧
       (∀ i j, φ j ≤ φ i → s i ≤ s j) ∧ ScaleSeparation A φ s ∧

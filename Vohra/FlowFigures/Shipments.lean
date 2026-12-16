@@ -23,16 +23,18 @@ private theorem realize {f : Flow Vertex} {l : List (Shipment Vertex)}
   rw [← h]
   exact supported_shipment hq
 
-/-- Every feasible flow in Figure 3.5 consists of finitely many positive shipments
-along simple source-to-sink paths and simple cycles using only its positive arcs. -/
+/-- With only arcs 1→2, 1→3, 1→4, 2→1, 2→3, 2→5, 3→4, 3→5 and 4→5, net inflows
+(−2,−3,0,4,1) and a single capacity of 3 on 3→4, every nonnegative real flow splits into
+finitely many positive shipments along simple supply-to-demand paths and simple cycles
+using only its positive arcs. -/
 theorem decompose {f : Flow Vertex} (h : feasible f) : ∃ l, realizes f l := by
   obtain ⟨l,he,_,hp⟩ := decomposition h.2.2.1
   rw [h.2.1] at hp
   exact ⟨l,realize h he hp⟩
 
-/-- If the lower bounds are dropped, the signed vector (−2,0,4,0,0,1,0,0,0)
-obeys all five equations and the stated upper bound but admits no decomposition
-into nonnegative shipments following the arc directions. -/
+/-- On arcs 1→2, 1→3, 1→4, 2→1, 2→3, 2→5, 3→4, 3→5 and 4→5 in that order, the signed vector
+(−2,0,4,0,0,1,0,0,0) gives net inflows (−2,−3,0,4,1) and obeys the capacity of 3 on 3→4 but
+admits no finite decomposition into positive shipments along directed walks. -/
 theorem signed_example :
     let z : Fin 9 → ℝ := ![-2,0,4,0,0,1,0,0,0]
     N.mulVec z = b ∧ z 6 ≤ 3 ∧ ¬ ∃ l, assemble l = table edge z := by
@@ -91,8 +93,10 @@ private theorem second_ok : realizes (table edge sample) second := by
     rcases hq with rfl | rfl | rfl | rfl <;>
       norm_num [Piece,oneArc,twoArcs,b,n1,n2,n3,n4,n5,Path.vertices]
 
-/-- At the feasible Figure 3.5 vector (1,1,1,1,3,0,3,1,0) the full capacity on
-3 → 4 is used in each of two decompositions, only the first of which uses 1 → 3 → 4. -/
+/-- On arcs 1→2, 1→3, 1→4, 2→1, 2→3, 2→5, 3→4, 3→5 and 4→5 in that order, the nonnegative
+vector (1,1,1,1,3,0,3,1,0) meets net inflows (−2,−3,0,4,1), fills the sole capacity of 3 on
+3→4 and admits both a five-shipment split using 1→3→4 and a four-shipment split avoiding
+that route, all shipments positive. -/
 theorem nonunique :
     feasible (table edge sample) ∧ table edge sample n3 n4 = 3 ∧
     realizes (table edge sample) first ∧ realizes (table edge sample) second ∧

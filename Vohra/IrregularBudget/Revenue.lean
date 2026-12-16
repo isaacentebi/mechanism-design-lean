@@ -74,7 +74,10 @@ theorem revenue_integrable (hf : F.Positive) (hm : MonotoneOn A unit) :
   simpa only [mul_assoc] using Continuous.mul_mono_integrable zero_le_one
     (weight_integrable hf) hm
 
-/-- For every LR schedule under a unit-interval density positive almost everywhere, the printed objective equals virtual revenue on the whole interval even if virtual value decreases. -/
+/-- For finitely many independent draws from one density positive almost everywhere on [0,1] and
+cutoffs 0 ≤ r ≤ c ≤ 1, nonnegative nondecreasing chances that vanish below r, stay constant from c,
+meet every one-item upper-tail bound from r onward and exhaust the budget at the top give an LR
+objective equal to expected virtual surplus per bidder even when virtual values fall. -/
 theorem revenue_eq_objective (hf : F.Positive) (h : LR F n b r c A) :
     revenue F A = objective F r c A := by
   have hm : c ∈ unit := ⟨h.low.trans h.le,h.high⟩

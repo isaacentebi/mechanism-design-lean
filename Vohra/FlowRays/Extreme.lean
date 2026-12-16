@@ -32,7 +32,9 @@ def extremeRays (P : Set (Flow V)) : Set (PointedCone ℝ (Flow V)) :=
 
 variable [Fintype V] [DecidableEq V] {E : V → V → Prop} {s t : V}
 
-/-- In a finite directed network every simple directed cycle generates an extreme ray of the cone of nonnegative circulations. -/
+/-- On a finite directed network, sending one unit around any allowed simple directed
+cycle, including a self-loop, generates an extreme ray of the cone of nonnegative real
+circulations. -/
 theorem cycle_ray (hx : x ∈ cycleVectors E) :
     IsExtreme ℝ (circulations E : Set (Flow V)) (ℝ ∙₊ x : Set (Flow V)) := by
   refine ⟨?_,?_⟩
@@ -50,7 +52,9 @@ theorem cycle_ray (hx : x ∈ cycleVectors E) :
     (mul_nonneg hb.le (hz.1 i j))).mp eq
   exact (mul_eq_zero.mp hp.1).resolve_left ha.ne'
 
-/-- In a finite directed network a vector generates an extreme ray of the nonnegative circulations exactly when it is a positive multiple of a simple-cycle incidence. -/
+/-- In a finite directed network, a vector generates an extreme ray of the cone of
+nonnegative real circulations exactly when it sends a positive amount around one allowed
+simple directed cycle and zero elsewhere. -/
 theorem extreme_circulation_iff :
     (d ≠ 0 ∧ IsExtreme ℝ (circulations E : Set (Flow V)) (ℝ ∙₊ d : Set (Flow V))) ↔
       ∃ u ∈ cycleVectors E, ∃ a : ℝ, 0 < a ∧ d = a • u := by
@@ -85,7 +89,10 @@ theorem extreme_circulation_iff :
   rw [same_ray u ha]
   exact ⟨smul_ne_zero ha.ne' (cycleVectors_nonzero hu),cycle_ray hu⟩
 
-/-- Page 32, footnote 2. For a nonempty uncapacitated real unit-flow polyhedron on a finite directed network the extreme directions are exactly positive multiples of incidences of nonempty simple directed cycles on allowed arcs. -/
+/-- For page 32, footnote 2, if a finite directed network without capacity limits admits a
+nonnegative real unit flow between the given endpoints, its extreme directions send a
+positive amount around one allowed simple directed cycle and zero elsewhere, and every such
+direction is extreme. -/
 theorem extreme_direction_iff_cycle (hne : (unitPoly E s t).Nonempty) :
     ExtremeDirection (unitPoly E s t) d ↔
       ∃ v, ∃ p : Route v v, 0 < p.length ∧ p.vertices.dropLast.Nodup ∧
@@ -97,7 +104,10 @@ theorem extreme_direction_iff_cycle (hne : (unitPoly E s t).Nonempty) :
   rintro ⟨v,p,hl,hn,he,h⟩
   exact ⟨_,⟨v,p,hl,hn,he,rfl⟩,h⟩
 
-/-- For a nonempty uncapacitated unit-flow polyhedron on a finite directed network, taking the nonnegative span gives a bijection from distinct simple-cycle incidence tables to extreme rays. -/
+/-- If a finite directed network without capacity limits admits a nonnegative real unit
+flow between the given endpoints, taking all nonnegative multiples of each distinct simple
+directed cycle incidence table on allowed arcs gives a one-to-one correspondence with the
+extreme rays of the unit flows. -/
 theorem cycle_ray_bijection (hne : (unitPoly E s t).Nonempty) :
     Set.BijOn (fun u => ℝ ∙₊ u) (cycleVectors E) (extremeRays (unitPoly E s t)) := by
   refine ⟨?_,?_,?_⟩
@@ -127,12 +137,15 @@ theorem cycle_ray_bijection (hne : (unitPoly E s t).Nonempty) :
   obtain ⟨u,hu,a,ha,rfl⟩ := h
   exact ⟨u,hu,(same_ray _ ha).symm⟩
 
-/-- A nonempty uncapacitated real unit-flow polyhedron on a finite directed network has finitely many extreme rays. -/
+/-- If a finite directed network without capacity limits admits a nonnegative real unit
+flow between the given endpoints, the set of such flows has finitely many extreme rays. -/
 theorem extremeRays_finite (hne : (unitPoly E s t).Nonempty) :
     (extremeRays (unitPoly E s t)).Finite :=
   ((cycleVectors_finite E).image _).subset (cycle_ray_bijection hne).surjOn
 
-/-- For a nonempty uncapacitated real unit-flow polyhedron on a finite directed network its extreme directions generate the entire recession cone. -/
+/-- If a finite directed network without capacity limits admits a nonnegative real unit
+flow between the given endpoints, the recession cone of those flows consists exactly of
+finite sums of nonnegative multiples of their extreme directions. -/
 theorem recession_extreme_hull (hne : (unitPoly E s t).Nonempty) :
     recession (unitPoly E s t) = PointedCone.hull ℝ {d | ExtremeDirection (unitPoly E s t) d} := by
   refine le_antisymm ?_ (Submodule.span_le.mpr ?_)
@@ -146,7 +159,9 @@ theorem recession_extreme_hull (hne : (unitPoly E s t).Nonempty) :
   intro u hu
   exact hu.2.subset (own_ray u)
 
-/-- For a nonempty uncapacitated real unit-flow polyhedron on a finite directed network the unit entry at a self-loop generates an extreme ray exactly when that loop is allowed. -/
+/-- If a finite directed network without capacity limits admits a nonnegative real unit
+flow between the given endpoints, sending one unit around a given self-loop and zero
+elsewhere generates an extreme ray of those flows exactly when the loop is allowed. -/
 theorem loop_extreme_iff (hne : (unitPoly E s t).Nonempty) (v : V) :
     ExtremeDirection (unitPoly E s t) (pulse v v) ↔ E v v := by
   constructor

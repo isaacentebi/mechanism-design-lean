@@ -31,6 +31,10 @@ theorem Rule.levels_nonempty (h : Rule v g) (a b : A) (x : I → ℝ) :
   have := hm (Set.mem_range_self i)
   linarith
 
+/-- For finitely many agents who can each report any private value vector up to a constant, if every
+outcome can win and swapping two types’ outcomes for one agent with other reports fixed never raises
+their combined value, the uniform shifts making proposed gaps strictly exceed some winning gaps for
+every agent have a finite lower bound for each pair of distinct outcomes. -/
 theorem Rule.levels_bounded (h : Rule v g) (ab : a ≠ b) (x : I → ℝ) :
     BddBelow (levels v g a b x) := by
   obtain ⟨s, hs⟩ := h.onto b
@@ -56,9 +60,10 @@ theorem Rule.won (h : Rule v g) (ab : a ≠ b) (hr : g r = a)
     ⟨r, hr, fun i => (bound i).trans_lt (by linarith)⟩
   exact hi.not_ge (csInf_le (h.levels_bounded ab x) hd)
 
-/-- For unrestricted differences and distinct outcomes in the range,
-the threshold for the reverse comparison at the opposite advantage is
-the negative of the forward threshold. -/
+/-- For finitely many agents who can each report any private value vector up to a constant, if every
+outcome can win and swapping two types’ outcomes for one agent with other reports fixed never raises
+their combined value, reversing two distinct outcomes and negating the proposed gaps negates the
+infimum of uniform shifts that make those gaps strictly exceed some winning gaps for every agent. -/
 theorem Rule.reverse (h : Rule v g) (ab : a ≠ b) (x : I → ℝ) :
     threshold v g b a (-x) = -threshold v g a b x := by
   rcases lt_trichotomy (threshold v g a b x) (-threshold v g b a (-x)) with k | k | k
@@ -103,8 +108,11 @@ theorem Rule.triangle (h : Rule v g) (ab : a ≠ b) (bc : b ≠ c) (ac : a ≠ c
   unfold δ at upper
   linarith
 
-/-- With all value differences available, the threshold of two successive
-comparisons adds exactly for three distinct alternatives. -/
+/-- For finitely many agents who can each report any private value vector up to a constant, if every
+outcome can win and swapping two types’ outcomes for one agent with other reports fixed never raises
+their combined value, adding proposed gaps across three distinct outcomes adds their thresholds,
+each the infimum of uniform shifts making those gaps strictly exceed some winning gaps for every
+agent. -/
 theorem Rule.add (h : Rule v g) (ab : a ≠ b) (bc : b ≠ c) (ac : a ≠ c)
     (x y : I → ℝ) : threshold v g a c (x + y) = threshold v g a b x + threshold v g b c y := by
   have back := h.triangle bc.symm ab.symm ac.symm (-y) (-x)

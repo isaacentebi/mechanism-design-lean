@@ -20,9 +20,11 @@ noncomputable def pairDecision (f : Rule I A) : Decisions I A :=
 
 variable [Finite A]
 
-/-- Claim 2.2.6. For a stable voting rule on at least three finite
-candidates, if everyone puts the same pair first, the votes on that
-pair alone determine the winner. -/
+/-- For a finite field of at least three candidates, if all strict voter profiles are allowed,
+one eligible winner depends only on how voters rank those running, a unanimous favorite wins
+in the full field and no candidate can gain by leaving under any strict ranking that puts them
+first, any two profiles with distinct x and y in the top two places on every ballot and the
+same voters preferring x to y give the same winner (2.2.6). -/
 theorem Stable.top_pair (h : Stable f g) (t : Three A) (e : x ≠ y)
     (a : TopPair S x y P) (b : TopPair S x y Q) : f P = f Q := by
   have pair {U : Profile I A} (u : TopPair S x y U) : f U = x ∨ f U = y :=
@@ -57,9 +59,11 @@ private theorem agrees (h : Stable f g) (t : Three A) :
   simp only [pairDecision, Domain.encode, ranking, equiv]
   congr 1
 
-/-- Claim 2.2.8. For a stable voting rule with at least three finite
-candidates, the top-pair decisions satisfy the whole integer program
-including all the transitivity inequalities of (2.3). -/
+/-- For a finite field of at least three candidates, if all strict voter profiles are allowed,
+one eligible winner depends only on how voters rank those running, a unanimous favorite wins
+in the full field and no candidate can gain by leaving under any strict ranking that puts them
+first, recording which side can win each split with that pair in the top two places on every
+ballot respects unanimity, picks one side per pair and rules out three-way cycles (2.2.8). -/
 theorem Stable.pair_program (h : Stable f g) (t : Three A) : IP id (pairDecision f) := by
   rw [agrees h t]
   exact (ranking_arrovian (h.pareto t) (h.coherent t)).toIP.1

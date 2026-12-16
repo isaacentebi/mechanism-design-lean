@@ -69,13 +69,21 @@ theorem joint_gross [MeasurableSpace A] (hv : ∀ i, Measurable (uncurry (v i)))
 
 variable [∀ i, IsProbabilityMeasure (μ i)]
 
+/-- For risk-neutral quasilinear agents with measurable types and a probability law for each agent’s
+truthful opponents independent of own type, if gross values are measurable and integrable over
+opponents’ reports for each comparison, prices based only on each agent’s report support truthful
+Bayes–Nash equilibrium exactly when honesty maximizes each type’s expected value minus its price. -/
 theorem ownPrice_iff (hv : ∀ i, Values (μ i) (gross v g i)) (p : ∀ i, T i → ℝ) :
     IBN μ v g (ownPrice p) ↔ ∀ i, IC.Honest (interim (μ i) (gross v g i)) (p i) := by
   apply forall_congr'
   intro i
   rw [charge_ownPrice, fixed_iff (hv i)]
 
-/-- Theorem 4.6.1 for arbitrary agents and type sets with type-independent opponent probability laws and measurable integrable interdependent values at every truth and report gives one implementing payment rule on full profiles exactly when each agent's graph in 4.31 has no negative finite cycle. -/
+/-- For any number of risk-neutral quasilinear agents with measurable types and a probability law
+for each agent’s truthful opponents independent of own type, if values and charges are measurable
+and integrable over opponents’ reports for each comparison, profile charges can support truthful
+Bayes–Nash equilibrium exactly when no agent has a negative finite cycle of expected gross losses,
+and charges based only on own reports suffice (Theorem 4.6.1). -/
 theorem ibn_iff (hv : ∀ i, Values (μ i) (gross v g i)) :
     (∃ P, IBN μ v g P) ↔ ∀ i, NoNegative (length (μ i) (gross v g i)) := by
   constructor
@@ -87,7 +95,11 @@ theorem ibn_iff (hv : ∀ i, Values (μ i) (gross v g i)) :
 
 variable [∀ i, StandardBorelSpace (T i)]
 
-/-- For standard Borel types, a fixed opponent probability law per agent and jointly measurable interdependent values integrable at every pair, jointly measurable full-profile charges implement the allocation exactly under the finite cycle test for each agent. -/
+/-- For risk-neutral quasilinear agents with standard Borel types and a probability law for each
+agent’s truthful opponents independent of own type, if gross values are jointly measurable in true
+type, report and opponents’ reports and integrable over opponents for each comparison, some jointly
+measurable charges integrable over opponents at every report support truthful Bayes–Nash equilibrium
+exactly when no agent has a negative finite cycle of expected gross losses. -/
 theorem measurable_ibn_iff (hj : ∀ i, JointValues (gross v g i))
     (hi : ∀ i t r, Integrable (gross v g i t r) (μ i)) :
     (∃ P, (∀ i, Measurable (P i)) ∧ IBN μ v g P) ↔
@@ -107,7 +119,11 @@ variable [Fintype I] (π : ∀ i, Measure (T i)) [∀ i, IsProbabilityMeasure (�
 abbrev opponents (i : I) : Measure (Others T i) :=
   Measure.pi (fun j : {k : I // k ≠ i} => π j.val)
 
-/-- For finitely many independent standard Borel types with arbitrary marginal probabilities, a measurable allocation and jointly measurable interdependent valuations integrable at every pair, measurable payments implement the allocation in Bayes–Nash equilibrium exactly when no agent has a negative finite cycle. -/
+/-- For finitely many risk-neutral quasilinear agents with independent standard Borel types drawn
+from possibly different laws, a measurable allocation and jointly measurable valuations with gross
+values integrable over truthful opponents’ reports for every comparison, some jointly measurable
+charges integrable over opponents at every report support truthful Bayes–Nash equilibrium exactly
+when no agent has a negative finite cycle of expected gross losses. -/
 theorem independent_iff [MeasurableSpace A] (hv : ∀ i, Measurable (uncurry (v i)))
     (hg : Measurable g) (hi : ∀ i t r, Integrable (gross v g i t r) (opponents π i)) :
     (∃ P, (∀ i, Measurable (P i)) ∧ IBN (opponents π) v g P) ↔

@@ -97,7 +97,10 @@ private theorem variation {f v w q : T → ℝ} (hw : Monotone w)
     ring
   exact (not_lt.mpr (sub_nonneg.mpr (hmin _ hm))) (heq ▸ mul_neg_of_pos_of_neg he hneg)
 
-/-- §6.2.4, ironing. For any finite ordered support, positive weights and real scores there are nondecreasing scores that weakly raise weighted surplus for every nondecreasing allocation and preserve it exactly for allocations constant on each pooled group. -/
+/-- On a finite ordered type set with positive weights, any real scores can be adjusted to be
+nondecreasing without lowering the weighted sum of scores times allocations for any nondecreasing
+allocation, with equality whenever types with equal adjusted scores receive equal allocations
+(§6.2.4). -/
 theorem ironing_exists {f : T → ℝ} (hf : ∀ t, 0 < f t) (v : T → ℝ) :
     ∃ w, Ironed f v w := by
   obtain ⟨w,hw,hmin⟩ := best_fit hf v

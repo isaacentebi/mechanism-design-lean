@@ -15,8 +15,9 @@ variable {V : Type} [Quiver.{0} V] {s t : V} {f : V → V → ℝ}
 
 def charge (f : V → V → ℝ) (i j : V) := -Real.log (f i j)
 
-/-- For strictly positive gross factors on all arcs, the compounded
-factor on any finite walk is the exponential of minus its additive cost. -/
+/-- If each allowed ordered pair in a directed network has a positive gross return factor
+and its cost is minus the natural logarithm of that factor, the product of factors along
+any finite walk is the exponential of minus its total cost. -/
 theorem compound (pos : ∀ ⦃i j⦄, (i ⟶ j) → 0 < f i j) (p : Path s t) :
     p.weightOfEPs f = Real.exp (-(cost (charge f) p)) := by
   induction p with
@@ -25,17 +26,20 @@ theorem compound (pos : ∀ ⦃i j⦄, (i ⟶ j) → 0 < f i j) (p : Path s t) :
     rw [Path.weightOfEPs_cons, cost_cons, charge, neg_add, neg_neg,
       Real.exp_add, Real.exp_log (pos e), ih]
 
-/-- Page 32. Exponentiating the length gives the reciprocal return,
-assuming strictly positive gross factors on each arc. -/
+/-- When each allowed ordered pair in a directed network costs minus the natural logarithm
+of its positive gross return factor, exponentiating a finite walk’s total cost gives the
+reciprocal of its compounded factor. -/
 theorem reciprocal (pos : ∀ ⦃i j⦄, (i ⟶ j) → 0 < f i j) (p : Path s t) :
     Real.exp (cost (charge f) p) = (p.weightOfEPs f)⁻¹ := by
   rw [compound pos, Real.exp_neg, inv_inv]
 
-/-- A zero-interest arc has length zero but reciprocal return one. -/
+/-- For cash earning zero interest, the absolute value of minus the natural logarithm of
+the gross factor is zero, whereas the reciprocal of the factor is one. -/
 theorem cash_counterexample : |-(Real.log 1)| ≠ (1:ℝ)⁻¹ := by simp
 
-/-- For positive gross factors, a longer route under negative log costs
-has a weakly smaller return, and conversely. -/
+/-- If every allowed ordered pair in a directed network costs minus the natural logarithm
+of its positive gross return factor, one finite walk costs no more than another between the
+same endpoints exactly when it yields at least as large a compounded factor. -/
 theorem cost_iff (pos : ∀ ⦃i j⦄, (i ⟶ j) → 0 < f i j) (p q : Path s t) :
     cost (charge f) p ≤ cost (charge f) q ↔ q.weightOfEPs f ≤ p.weightOfEPs f := by
   rw [compound pos p, compound pos q, Real.exp_le_exp, neg_le_neg_iff]
@@ -46,6 +50,9 @@ private theorem advances {time : V → ℕ} (forward : ∀ ⦃i j⦄, (i ⟶ j) 
   | nil => exact le_rfl
   | cons _ e ih => exact ih.trans (forward e).le
 
+/-- In any directed network with nonnegative integer dates increasing strictly along every
+arc, every finite closed walk has nonnegative cost for every choice of real costs per
+ordered pair. -/
 theorem acyclic {time : V → ℕ} (forward : ∀ ⦃i j⦄, (i ⟶ j) → time i < time j)
     (w : V → V → ℝ) : NoNegative w := by
   intro i p
@@ -53,9 +60,11 @@ theorem acyclic {time : V → ℕ} (forward : ∀ ⦃i j⦄, (i ⟶ j) → time 
   | nil => simp
   | cons p e => exact ((forward e).not_ge (advances forward p)).elim
 
-/-- Example 3. In a finite network of strictly later maturities with
-positive gross factors and a route to the horizon, a single simple
-maximum-return strategy attains minimum uncapacitated unit-flow cost. -/
+/-- In Example 3, if a finite network has strictly increasing nonnegative integer dates
+along arcs, a reachable horizon and a positive gross factor per allowed ordered pair, a
+simple route maximizes compounded return and sending one unit along it minimizes total cost
+among nonnegative real unit flows without capacities when each arc costs minus the natural
+logarithm of its factor. -/
 theorem best_strategy [Fintype V] [DecidableEq V] {time : V → ℕ}
     (forward : ∀ ⦃i j⦄, (i ⟶ j) → time i < time j)
     (pos : ∀ ⦃i j⦄, (i ⟶ j) → 0 < f i j) (route : Nonempty (Path s t)) :

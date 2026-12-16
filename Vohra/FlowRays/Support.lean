@@ -15,7 +15,9 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {s t : V} {x d : Flow V}
 
-/-- On a finite directed network any real circulation vanishing off the support of an extreme uncapacitated unit flow is zero, even when the circulation may have both signs. -/
+/-- If a nonnegative real unit flow is extreme among such flows on a finite directed
+network without capacity limits, any signed real circulation using only arcs where that
+flow is positive must be zero. -/
 theorem extreme_no_circulation (he : x ∈ (unitPoly E s t).extremePoints ℝ)
     (hb : balance d = 0) (hs : ∀ i j, x i j = 0 → d i j = 0) : d = 0 := by
   obtain ⟨hx,hbal,hE⟩ := he.1
@@ -44,7 +46,9 @@ theorem extreme_no_circulation (he : x ∈ (unitPoly E s t).extremePoints ℝ)
   have hz : c⁻¹ • d = 0 := add_left_cancel ((he.2 plus minus mid).trans (add_zero x).symm)
   exact (smul_eq_zero.mp hz).resolve_left (inv_pos.mpr hc).ne'
 
-/-- On a finite directed network a nonnegative circulation supported on the arcs of one simple directed cycle is a nonnegative multiple of its incidence, including when the cycle is a loop. -/
+/-- On a finite directed network, a nonnegative real circulation confined to one allowed
+simple directed cycle carries the same amount on every arc of that cycle, even for a
+self-loop. -/
 theorem circulation_on_cycle (hx : x ∈ cycleVectors E) (hd : 0 ≤ d)
     (hb : balance d = 0) (hs : ∀ i j, x i j = 0 → d i j = 0) :
     d ∈ ℝ ∙₊ x := by

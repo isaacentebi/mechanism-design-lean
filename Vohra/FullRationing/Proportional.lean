@@ -134,9 +134,10 @@ theorem proportionalPrice_eq :
   · rw [min_eq_right h, max_eq_right (by linarith)]
     ring
 
-/-- Corollary 4.3.6. For a finite nonempty group with private demands in (0,1]
-and linear shortfall losses, proportional sharing uses one unit and allows
-truthful refunds unique up to terms set by other reports. -/
+/-- For a finite nonempty group of retailers with private demands in (0,1] maximizing refund minus
+unmet demand, proportional sharing uses the whole unit and refunding each retailer the smaller of
+the others’ total demand and their combined share makes honesty dominant, with refunds unique up
+to amounts set by other reports (4.3.6). -/
 theorem proportional_rule [Nonempty I] :
     Feasible (proportional (I := I)) ∧ (∀ r : Profile I, ∑ i, proportional r i = 1) ∧
     DSIC values (proportional (I := I)) proportionalPrice ∧ UniquePrices (proportional (I := I)) := by
@@ -144,6 +145,9 @@ theorem proportional_rule [Nonempty I] :
   rw [proportionalPrice_eq]
   exact add_independent shareCharge_dsic.1 (fun i r t => congrArg Neg.neg (others_independent i r t))
 
+/-- For finitely many retailers reporting demands in (0,1] and splitting one unit proportionally,
+the refund equal to the smaller of the others’ total demand and their combined share also equals
+that combined share times the smaller of total demand and one. -/
 theorem proportionalPrice_formula (i : I) (r : Profile I) :
     proportionalPrice i r = (proportional r i - 1) * min (total r) 1 := by
   let : Nonempty I := ⟨i⟩
@@ -154,15 +158,17 @@ theorem proportionalPrice_formula (i : I) (r : Profile I) :
   rw [proportionalPrice, ← neg_sub 1 (proportional r i), neg_mul, mul_min_of_nonneg _ _ hn,
     mul_one, ho]
 
-/-- For n demands in (0,1], total proportional refunds equal (n−1) times
-the smaller of total demand and supply. -/
+/-- When n ≥ 1 retailers with demands in (0,1] split one unit proportionally and each receives the
+smaller of the others’ total demand and their combined share as a refund, total refunds equal (n −
+1) times the smaller of total demand and one (4.3.6). -/
 theorem proportional_total [Nonempty I] (r : Profile I) :
     ∑ i, proportionalPrice i r = (1 - Fintype.card I : ℝ) * min (total r) 1 := by
   simp only [proportionalPrice_formula, ← sum_mul, sum_sub_distrib, proportional_sum,
     sum_const, card_univ, nsmul_eq_mul, mul_one]
 
-/-- With positive demands at most one and linear shortfall losses, the
-explicit proportional refund is the price that covers the loss at demand one. -/
+/-- For a finite nonempty group with private demands in (0,1] sharing one unit proportionally and
+maximizing refund minus unmet demand, the truthful refund that exactly covers the loss at demand
+one equals the smaller of the others’ total demand and their combined share. -/
 theorem proportional_normalized [Nonempty I] :
     normalized (proportional (I := I)) = proportionalPrice := by
   obtain ⟨hf, _, hp, hu⟩ := proportional_rule (I := I)
@@ -183,8 +189,10 @@ theorem proportional_bounds (i : I) (r : Profile I) :
   rw [← proportional_normalized]
   exact (three_cases proportional_feasible proportional_regime).2.2 i r
 
-/-- With private demands in (0,1] and linear shortfall losses, every truthful
-proportional price equals the explicit refund plus a term set by others' reports. -/
+/-- For a finite nonempty group of retailers with private demands in (0,1] splitting one unit
+proportionally, honesty minimizes unmet demand plus charge for every profile exactly when each
+charge equals a term set by the other reports minus the smaller of the others’ total demand and
+their combined share. -/
 theorem proportional_charges_iff [Nonempty I] (P : Charges I) :
     DSIC values proportional P ↔ ∃ C, Independent C ∧ P = proportionalPrice + C :=
   prices_iff proportional_rule.2.2.2 proportional_rule.2.2.1 P

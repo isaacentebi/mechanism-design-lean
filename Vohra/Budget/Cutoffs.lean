@@ -163,7 +163,11 @@ theorem Cutoffs.binding_iff (h : Cutoffs n f v b η r k s q) (hn : 1 < n)
   · have le : t ≤ k := le_of_not_gt fun l => ts.not_ge (next.symm.trans_le (next_le l))
     exact lt.not_ge (same.trans_le (mono le))
 
-/-- Theorem 6.3.1, corrected for discrete boundaries: on a finite positive unit grid with positive nonincreasing masses totaling one, strictly increasing virtual values, a positive bidder count and a nonnegative common budget, every BOPT optimum excludes types below the first nonnegative corrected score, is efficient at positive scores below the top score, and pools from the top score or its successor, with the printed multiplier in the successor case. -/
+/-- For n ≥ 1 bidders, finitely many positive values one unit apart, positive nonincreasing masses
+totaling one, strictly increasing virtual values and a nonnegative budget, every BOPT optimum in the
+corrected Theorem 6.3.1 excludes negative scores (virtual value plus a supporting multiplier divided
+by type probability), gives efficient chances at positive scores below the first maximizer k of the
+adjusted upper-tail average and pools from k or its successor, with a rise after k forcing (6.28). -/
 theorem two_cutoffs [Nonempty T] (hn : 0 < n) (hf : ∀ i, 0 < f i) (total : ∑ i, f i = 1)
     (hv : StrictMono v) (pos : ∀ t, 0 < v t) (unit : UnitSteps v) (hb : 0 ≤ b)
     (dec : Antitone f) (reg : StrictMono (virtual f v)) (opt : Solves n f v b q) :
@@ -172,7 +176,11 @@ theorem two_cutoffs [Nonempty T] (hn : 0 < n) (hf : ∀ i, 0 < f i) (total : ∑
   obtain ⟨r, s, c⟩ := h.cutoffs hn hf total hv pos unit (corrected_strict hf dec h.nonneg reg)
   exact ⟨η, r, k, s, c⟩
 
-/-- For nonempty finite i.i.d. full-support bidders with positive unit-spaced private values, nonincreasing masses, strictly increasing virtual values and a nonnegative common budget, an anonymous lottery implementing the corrected cutoffs and charging only by own report maximizes revenue among all one-object Bayesian truthful interim-voluntary auctions obeying the budget at every profile. -/
+/-- For n ≥ 1 independent draws from a common finite distribution of positive unit-spaced private
+values with positive nonincreasing probabilities and strictly increasing virtual values, every
+nonnegative budget admits an anonymous one-item lottery with the corrected cutoffs and charges fixed
+by own report that maximizes revenue under the cap at every profile, Bayesian truthfulness and
+nonnegative interim payoffs. -/
 theorem budget_auction {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
     [Nonempty T] {F : Prior I T} (law : Common F f)
     (hv : StrictMono v) (pos : ∀ t, 0 < v t) (unit : UnitSteps v) (hb : 0 ≤ b)

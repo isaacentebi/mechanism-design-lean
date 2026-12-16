@@ -44,7 +44,9 @@ theorem budget_revenue : budget * (1 - law.cdf budget) = 357/4096 := by
   rw [cdf budget_mem]
   norm_num [budget]
 
-/-- Every solution of the one-bidder LR constraints using (6.30) for the example law and budget 7/32 has reserve 7/32 and earns exactly 357/4096. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and budget
+7/32, every rule of form (6.30) with ordered cutoffs in [0,1] meeting the LR constraints, including
+a binding top charge, sets a reserve of 7/32 and earns 357/4096. -/
 theorem binding_value (h : LR law 1 budget r c (chance law 1 r c)) :
     r = budget ∧ objective law r c (chance law 1 r c) = 357/4096 := by
   have hr := (candidate_LR_iff.mp h).2.2.2
@@ -58,7 +60,9 @@ private theorem factor (hr : r ∈ unit) (h : r ≤ budget) :
   unfold budget
   ring
 
-/-- Under this law with one bidder and a hard budget of 7/32, a posted price less nonnegative bottom utility earns at most 357/4096, with equality only at price 7/32 and zero bottom utility. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0), a posted price
+in [0,1] no greater than 7/32 plus a nonnegative subsidy earns at most 357/4096 after paying that
+subsidy to every type, with equality exactly at price 7/32 and zero subsidy. -/
 theorem posted_bound (hr : r ∈ unit) (hu : 0 ≤ u) (hb : r ≤ budget + u) :
     r * (1 - law.cdf r) - u ≤ 357/4096 ∧
       (r * (1 - law.cdf r) - u = 357/4096 ↔ r = budget ∧ u = 0) := by
@@ -76,7 +80,9 @@ theorem posted_bound (hr : r ∈ unit) (hu : 0 ≤ u) (hb : r ≤ budget + u) :
       mul_le_mul_of_nonneg_left hm hr.1]
   exact ⟨lt.le,by simp [lt.ne,h.ne']⟩
 
-/-- With one bidder under the example density, even allowing slack in the 7/32 budget, every feasible (6.30) rule with ordered cutoffs earns at most 357/4096. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and budget
+7/32, any feasible rule of form (6.30) with ordered cutoffs in [0,1] earns at most 357/4096 even
+with unused budget, below the 360/4096 earned by the equal lottery over thresholds 3/16 and 1/4. -/
 theorem slack_bound (hr : 0 ≤ r) (hrc : r ≤ c) (hc : c ≤ 1)
     (h : Feasible law 1 budget (chance law 1 r c)) :
     objective law r c (chance law 1 r c) ≤ 357/4096 ∧
@@ -87,7 +93,9 @@ theorem slack_bound (hr : 0 ≤ r) (hrc : r ≤ c) (hc : c ≤ 1)
   rw [candidate_objective positive hr hrc hc,lottery_objective]
   exact ⟨hv,hv.trans_lt (by norm_num)⟩
 
-/-- Page 139, equation (6.30). For the displayed continuous positive nonincreasing density with irregular virtual values, one bidder and budget 7/32, no choice of the two cutoffs in the conjectured rule maximizes LR. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and budget
+7/32, no choice of ordered cutoffs in [0,1] makes (6.30) optimal in the one-item LR program with a
+binding top charge. -/
 theorem conjecture_fails :
     ¬∃ r c, LR law 1 budget r c (chance law 1 r c) ∧
       ∀ r' c' B, LR law 1 budget r' c' B →

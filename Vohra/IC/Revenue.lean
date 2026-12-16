@@ -19,7 +19,9 @@ def RevenueEquivalent (U : Table T ℝ) : Prop :=
 def Menu (v : T → A → ℝ) (g : T → A) (price : A → ℝ) : Prop :=
   ∀ t a, v t a - price a ≤ v t (g t) - price (g t)
 
-/-- 4.2.3. When all outcomes are offered and private values are real, any quasilinear truthful payment rule is a menu of outcome prices at which each type chooses a best outcome. -/
+/-- With other reports fixed, if every outcome is attainable and honesty maximizes private value
+minus charge, each outcome has one price and each type receives an outcome maximizing its value
+minus that price (4.2.3). -/
 theorem menu_of_honest (hg : Surjective g) (hp : Honest (table v g) p) :
     ∃ price, p = price ∘ g ∧ Menu v g price := by
   let price := p ∘ surjInv hg
@@ -56,7 +58,10 @@ theorem menu_of_potential {price : A → ℝ} (h : Potential (outcomeArc v g) pr
     le_trans (h (i := a) (j := g t) ()) (csInf_le (hb a (g t)) ⟨t,rfl,rfl⟩)
   linarith
 
-/-- 4.2.4. With all outcomes offered, private real values and unrestricted quasilinear charges, implementation is possible precisely when every outcome arc has a finite lower bound on its value differences and no finite outcome cycle has negative cost. -/
+/-- With other reports fixed and every outcome attainable, real charges can make honesty maximize
+private value minus charge exactly when each step from a to b has a finite cost, the infimum of
+b’s value minus a’s among types assigned b, and no finite cycle of outcomes costs less than zero
+(4.2.4). -/
 theorem outcome_iff (hg : Surjective g) :
     Implementable (table v g) ↔
       (∀ a b, BddBelow (differences v g a b)) ∧ NoNegative (outcomeArc v g) := by
@@ -86,14 +91,18 @@ private theorem unique_potentials {w : A → A → ℝ} (h : NoNegative w) :
     obtain ⟨lq,uq⟩ := hb _ hq b
     linarith [hzero a b]
 
-/-- On any implementable table of private real values with quasilinear utility, all truthful charges differ by a constant precisely when both directed type distances sum to zero for every pair. -/
+/-- For any table of private values admitting charges that make honesty maximize value minus
+charge, all such charges differ by a constant exactly when the infima of total gross losses along
+finite paths between any two types sum to zero in opposite directions. -/
 theorem revenue_types {U : Table T ℝ} (h : Implementable U) :
     RevenueEquivalent U ↔ ∀ s t, dist (arc U) s t + dist (arc U) t s = 0 := by
   rw [← unique_potentials ((rochet _).mp h)]
   unfold RevenueEquivalent
   simp_rw [honest_iff]
 
-/-- 4.3.1. For an implementable allocation offering every outcome, with any private real values and quasilinear utility, all truthful charges differ by a constant precisely when each round trip of shortest outcome distances has length zero. -/
+/-- For a fixed rule reaching every outcome and admitting prices that make honesty maximize
+private value minus price, all such prices differ by a constant exactly when the infima of finite
+path costs in opposite directions sum to zero for every pair of outcomes (4.3.1). -/
 theorem revenue_equivalence (hg : Surjective g) (h : Implementable (table v g)) :
     RevenueEquivalent (table v g) ↔
       ∀ a b, dist (outcomeArc v g) a b + dist (outcomeArc v g) b a = 0 := by
@@ -115,7 +124,9 @@ theorem revenue_equivalence (hg : Surjective g) (h : Implementable (table v g)) 
 def TwoConnected (w : A → A → ℝ) : Prop :=
   ∀ S : Set A, S.Nonempty → Sᶜ.Nonempty → ∃ a ∈ S, ∃ b ∉ S, w a b + w b a = 0
 
-/-- 4.3.3. If all outcomes are offered and every nontrivial partition of the outcome graph has a zero-cost two-way pair across it, all quasilinear truthful charges for the private-value rule differ by a constant. -/
+/-- For a fixed rule reaching every outcome, all charges that make honesty maximize private value
+minus charge differ by a constant if every division of outcomes into two nonempty groups has a
+pair across the groups whose two direct arc costs sum to zero (4.3.3). -/
 theorem two_connected (hg : Surjective g) (hc : TwoConnected (outcomeArc v g)) :
     RevenueEquivalent (table v g) := by
   intro p q hp hq

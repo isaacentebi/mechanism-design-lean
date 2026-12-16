@@ -44,9 +44,10 @@ theorem fair_revenue (d : ℝ) : fair.expected (bill d) = 3/2 := by
   norm_num [Fintype.sum_bool, fair, half, vector]
   ring
 
-/-- With two independent equiprobable values 1 and 2, every low-tie chance
-from zero through one half per bidder gives a feasible, dominant-strategy
-truthful, ex-post voluntary auction earning the Bayesian optimum of 3/2. -/
+/-- For two bidders maximizing expected value minus payment with independent equiprobable private
+values 1 and 2, giving each any common chance in [0,1/2] in a low tie and otherwise awarding one
+object to high reports with fair ties and envelope charges is truthful and voluntary at every
+profile and earns the Bayesian truthful maximum 3/2 with interim participation at zero. -/
 theorem fair_optimal {d : ℝ} (hd : 0 ≤ d) (hu : d ≤ 1/2) :
     OptimalAuction fair value (lottery d) (bill d) ∧ fair.expected (bill d) = 3/2 := by
   obtain ⟨hf, hi, hr⟩ := truthful hd hu
@@ -56,9 +57,10 @@ theorem fair_optimal {d : ℝ} (hd : 0 ≤ d) (hu : d ≤ 1/2) :
   exact (best.2.2.2.2.2 y z hy hz hzr).trans_eq
     ((fair_revenue _).trans (fair_revenue _).symm)
 
-/-- With two independent equiprobable values 1 and 2, withholding in a low
-tie and splitting every tie give distinct optimal interim vectors, both
-implemented by truthful, ex-post voluntary auctions with revenue 3/2. -/
+/-- When two risk-neutral bidders independently value one object at 1 or 2 with equal chances and
+receive value minus payment, withholding in low ties or sharing them equally while favoring high
+reports with fair ties and charging envelope prices gives different interim chances and the same
+revenue maximum of 3/2 among Bayesian truthful auctions with interim participation at zero. -/
 theorem nonunique :
     OptimalAuction fair value (lottery 0) (bill 0) ∧
     OptimalAuction fair value (lottery (1/2)) (bill (1/2)) ∧
@@ -102,8 +104,9 @@ theorem fair_region {q : Bool → ℝ} (h : 0 ≤ q false) (k : q false ≤ 1/4)
     cases t <;> cases s <;> simp [show ¬true ≤ false by decide] at *
     linarith
 
-/-- With two independent equiprobable values 1 and 2, the entire set of
-OPT6 maximizers has high chance 3/4 and low chance between zero and 1/4. -/
+/-- For one object and two bidders with independent equiprobable values 1 and 2, common nonnegative
+nondecreasing interim chances satisfying both upper-tail bounds maximize expected virtual surplus
+exactly when the high chance is 3/4 and the low chance lies between 0 and 1/4 inclusive (OPT6). -/
 theorem opt6_iff (q : Bool → ℝ) :
     (q ∈ region 2 half ∧ ∀ x ∈ region 2 half,
       payoff half (vector 0 2) x ≤ payoff half (vector 0 2) q) ↔
@@ -119,9 +122,11 @@ theorem opt6_iff (q : Bool → ℝ) :
     intro x hx
     exact ((tails x).mp hx.1.2).1.trans_eq u.symm
 
-/-- For two independent equiprobable values 1 and 2, a common interim
-vector occurs in a revenue-optimal truthful auction exactly when the high
-chance is 3/4 and the low chance lies in the closed interval from zero to 1/4. -/
+/-- For two risk-neutral bidders with independent equiprobable private values 1 and 2 and payoffs
+equal to value minus payment, a common pair of interim chances occurs in a dominant-strategy
+truthful, ex-post voluntary one-object lottery maximizing revenue among Bayesian truthful auctions
+with unrestricted charges, optional withholding and interim participation at zero exactly when the
+low chance is in [0,1/4] and the high chance is 3/4. -/
 theorem optimal_interim_iff (q : Bool → ℝ) :
     (∃ x p, OptimalAuction fair value x p ∧ (∀ i, fair.interim x i = q)) ↔
       0 ≤ q false ∧ q false ≤ 1/4 ∧ q true = 3/4 := by
@@ -160,9 +165,9 @@ theorem zero_tail (i : Bool) :
   rw [low_outside]
   norm_num [mass, low_tail, Fintype.sum_bool, vector, half]
 
-/-- For two independent equiprobable values 1 and 2 the optimal vector
-(0, 3/4) is quasiefficient, yet splitting ties at priority zero changes it
-to (1/4, 3/4), whereas excluding zero priorities recovers it. -/
+/-- For one object and two bidders with independent equiprobable values 1 and 2, using the extreme
+interim chances (0, 3/4) as priorities and splitting top ties equally produces chances (1/4, 3/4) if
+zero priorities qualify and recovers (0, 3/4) if they do not. -/
 theorem priority_zero (i : Bool) :
     Quasi 2 half (vector 0 (3/4)) ∧
     chances fair (vector 0 (3/4)) i = vector (1/4) (3/4) ∧

@@ -29,8 +29,8 @@ theorem chance_top : pool uniform 2 (1/2) = 3/4 := by
 theorem budget : price uniform 2 (3/8) (1/2) = 41/128 := by
   norm_num [price,chance_top,cdf,integral_id]
 
-/-- With two uniform bidders the reserve 3/8 and pooling cutoff 1/2
-give a zero reserve score and exhaust the common budget 41/128. -/
+/-- For two independent uniform values on [0,1], a reserve of 3/8 and a pool starting at 1/2 give
+zero adjusted score at the reserve and a top charge equal to the common budget of 41/128. -/
 theorem cuts : Cutoffs uniform 2 (41/128) (3/8) (1/2) := by
   refine ⟨by norm_num,by norm_num,by norm_num,?_,budget.le,Or.inr budget⟩
   rw [score,uniform_virtual,eta,cdf]
@@ -62,9 +62,10 @@ theorem each : revenue uniform chances = 139/768 := by
   rw [p.revenue_eq regular, objective, middle, cdf]
   norm_num [chances,chance,chance_top]
 
-/-- Two independent uniform bidders with quasilinear payoffs, one item
-and hard budget 41/128 can earn the seller 139/384 in expectation,
-the maximum under Bayesian truthfulness and interim participation. -/
+/-- For two bidders with independent uniform private values on [0,1] and a hard budget of 41/128
+each, the lottery with reserve 3/8 and pool starting at 1/2 earns the maximum expected revenue of
+139/384 among measurable one-item auctions with charges integrable jointly and at each own report in
+which truth maximizes expected value won minus payment with payoff at least zero. -/
 theorem best : Best uniform (41/128) sale charges ∧
     expected (fun _ : Bool => uniform) charges = 139/384 := by
   have e := best_auction Bool regular

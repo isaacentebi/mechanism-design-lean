@@ -16,8 +16,9 @@ private theorem Demand.better_bundle (h : Demand p x B u) (hn : Nonsatiated u) (
   obtain ⟨z, _, hz, better⟩ := hn (x i) (h.feasible i).1 _ Filter.univ_mem
   exact ⟨z, hz, better, lt_of_not_ge fun le => better.not_ge (h.best i z hz le)⟩
 
-/-- For finitely many goods, if a locally nonsatiated consumer's budget optimum also
-maximizes the Lagrangian over nonnegative bundles, its multiplier must be strictly positive. -/
+/-- For finitely many divisible goods, if a purchase maximizes a locally nonsatiated utility
+over affordable nonnegative bundles and also maximizes that utility minus a multiple of cost
+over all nonnegative bundles, the multiplier must be strictly positive. -/
 theorem Demand.multiplier_pos (h : Demand p x B u) (hn : Nonsatiated u) (i : I) {s : ℝ}
     (support : ∀ z, 0 ≤ z → u z + s * (B i - spend (p i) z) ≤
       u (x i) + s * (B i - spend (p i) (x i))) : 0 < s := by
@@ -50,9 +51,10 @@ private theorem Demand.slope_bound (h : Demand p x B u)
   unfold a b at mix
   linarith
 
-/-- For finitely many goods, a locally nonsatiated concave utility maximized on the
-nonnegative budget set has a strictly positive price multiplier supporting it against
-every nonnegative bundle whenever one nonnegative bundle costs strictly less than budget. -/
+/-- For finitely many divisible goods, if a purchase maximizes a concave locally nonsatiated
+utility over affordable nonnegative bundles and some nonnegative bundle costs strictly less
+than the budget, the purchase also maximizes that utility minus a positive multiple of cost
+over all nonnegative bundles. -/
 theorem Demand.multiplier_of_cheaper (h : Demand p x B u)
     (hc : ConcaveOn ℝ (Set.Ici (0 : Bundle K)) u) (hn : Nonsatiated u) (i : I)
     (cheap : ∃ w, 0 ≤ w ∧ spend (p i) w < B i) :
@@ -80,9 +82,10 @@ theorem Demand.multiplier_of_cheaper (h : Demand p x B u)
     exact sub_nonpos.mpr (h.best i z hz eq.le)
   · exact (div_le_iff₀ (sub_pos.mpr gt)).mp (le_csInf ne (lower z hz gt))
 
-/-- With finitely many goods and positive budgets, any locally nonsatiated concave
-utility explaining the purchases admits positive multipliers that maximize the Lagrangian
-over all nonnegative bundles at each purchase and satisfy Afriat's inequalities at its values. -/
+/-- If purchases of finitely many divisible goods maximize one concave locally nonsatiated
+utility over nonnegative bundles within strictly positive budgets, each purchase maximizes
+that utility minus a positive multiple of cost over all nonnegative bundles and these
+multipliers satisfy Afriat’s inequalities for the actual utility values. -/
 theorem Demand.multipliers (h : Demand p x B u)
     (hc : ConcaveOn ℝ (Set.Ici (0 : Bundle K)) u) (hn : Nonsatiated u) (hb : ∀ i, 0 < B i) :
     ∃ s, Afriat (costGap p x) (fun i => u (x i)) s ∧ ∀ i z, 0 ≤ z →
@@ -93,9 +96,10 @@ theorem Demand.multipliers (h : Demand p x B u)
   intro i z hz
   linarith [support i z hz]
 
-/-- For finite observations and goods, any locally nonsatiated concave utility explaining
-the purchases satisfies Afriat's inequalities at its own observed values with positive
-row multipliers even when a budget is zero. -/
+/-- If finitely many purchases of finitely many divisible goods maximize one concave locally
+nonsatiated utility over affordable nonnegative bundles, every change in observed utility is
+at most the cost change at starting prices times a positive factor per starting observation,
+even at zero budgets. -/
 theorem Demand.afriat [Finite I] (h : Demand p x B u)
     (hc : ConcaveOn ℝ (Set.Ici (0 : Bundle K)) u) (hn : Nonsatiated u) :
     ∃ s, Afriat (costGap p x) (fun i => u (x i)) s := by

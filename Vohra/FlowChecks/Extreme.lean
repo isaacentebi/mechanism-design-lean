@@ -37,7 +37,9 @@ private theorem circulation_on_path (p : Route s t) (hn : p.vertices.Nodup)
     · rwa [h.1, h.2]
     exact hs i j (by simp [pulse, hij, h])
 
-/-- In a finite directed network without capacities, sending one unit along any simple path using only allowed arcs gives an extreme nonnegative real flow for its endpoints. -/
+/-- In a finite directed network with no capacity limits, sending one unit along any path
+of allowed arcs with no repeated vertex and zero elsewhere gives an extreme point of the
+nonnegative real flows with those endpoint balances. -/
 theorem path_extreme (p : Route s t) (hn : p.vertices.Nodup)
     (hE : ∀ i j, ¬ E i j → incidence p i j = 0) :
     incidence p ∈ (unitPoly E s t).extremePoints ℝ := by
@@ -51,7 +53,9 @@ theorem path_extreme (p : Route s t) (hn : p.vertices.Nodup)
     (mul_nonneg hb.le (hz.1 i j))).mp he
   simp [hij, (mul_eq_zero.mp hzero.1).resolve_left ha.ne']
 
-/-- For distinct endpoints in a finite directed network without capacities, the extreme nonnegative real unit flows are exactly the incidence vectors of simple paths using only allowed arcs. -/
+/-- In a finite directed network with no capacity limits and distinct source and sink, a
+flow is an extreme point of the nonnegative real unit flows exactly when it sends one unit
+along a simple source-to-sink path of allowed arcs and zero elsewhere. -/
 theorem extreme_iff_path (hst : s ≠ t) :
     x ∈ (unitPoly E s t).extremePoints ℝ ↔
       ∃ p : Route s t, p.vertices.Nodup ∧ (∀ i j, ¬ E i j → incidence p i j = 0) ∧
@@ -90,12 +94,16 @@ private theorem lift_route (p : Route s t)
       simpa [pulse, hn] using hE i j he)
     exact ⟨q.cons f, rfl⟩
 
-/-- In a finite directed graph without capacities, every simple directed path gives an extreme nonnegative real unit flow between its endpoints. -/
+/-- In a finite directed graph without capacity limits, sending one unit along any directed
+path with no repeated vertices and zero elsewhere gives an extreme point of the nonnegative
+real flows with those endpoint balances. -/
 theorem simple_path_extreme (p : Path s t) (hn : p.vertices.Nodup) :
     incidence (forget p) ∈ (unitPoly (arcs V) s t).extremePoints ℝ :=
   path_extreme _ (by rw [vertices_forget]; exact hn) (forget_zero p)
 
-/-- Between distinct vertices of a finite directed graph without capacities, a nonnegative real unit flow is extreme exactly when it comes from a simple directed path. -/
+/-- For distinct endpoints in a finite directed graph without capacity limits, a
+nonnegative real unit flow is extreme exactly when it sends one unit along a directed path
+with no repeated vertex and zero on all other arcs. -/
 theorem extreme_iff_simple_path (hst : s ≠ t) :
     x ∈ (unitPoly (arcs V) s t).extremePoints ℝ ↔
       ∃ p : Path s t, p.vertices.Nodup ∧ x = incidence (forget p) := by

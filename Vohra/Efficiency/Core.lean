@@ -26,6 +26,10 @@ variable {m : A → I → B} {v : I → B → ℝ} {u : I → ℝ} {r : ℝ} {p 
 
 theorem Core.seller (h : Core m v u r) : 0 ≤ r := by simpa using h.coalition ∅
 
+/-- For finitely many buyers with real bundle values and a finite nonempty set of assignments,
+if buyers earn nonnegative shares of maximum welfare and no group with the seller could earn
+more on its own, pricing each bundle at the greater of zero and its value minus that buyer’s
+share satisfies every buyer and seller bound. -/
 theorem Core.dual (h : Core m v u r) : Dual m v u r (price v u) := by
   refine ⟨h.buyers, h.seller, fun _ _ => le_max_right _ _,
     fun _ _ => sub_le_iff_le_add.mp (le_max_left _ _), ?_⟩
@@ -42,9 +46,10 @@ theorem Core.dual (h : Core m v u r) : Dual m v u r (price v u) := by
   rw [e, sum_sub_distrib]
   exact sub_le_iff_le_add.mpr ((assignment_le m v s a).trans (h.coalition s))
 
-/-- Theorem 5.3.1. In a finite bundle auction with nonnegative values
-a payoff division is in the core exactly when personalized bundle prices
-can make it optimal in DP3. Prices are specified for every bundle. -/
+/-- (Theorem 5.3.1) For finitely many buyers with nonnegative real bundle values and a finite
+nonempty set of assignments, a division of maximum welfare is supported by optimal nonnegative
+personalized prices exactly when no coalition can earn more by sharing its best total value with
+the seller or zero without the seller. -/
 theorem core_iff (hv : ∀ i b, 0 ≤ v i b) :
     Core m v u r ↔ ∃ p, Optimal m v u r p := by
   constructor
@@ -77,8 +82,10 @@ theorem Core.upper (h : Core m v u r) (i : I) : u i ≤ marginal m v i := by
   unfold marginal
   linarith
 
-/-- Lemma 5.2.2. With nonnegative values an optimal DP3 payoff for any
-bidder cannot exceed what the bidder adds to maximal total value. -/
+/-- (Lemma 5.2.2) For finitely many buyers with nonnegative real bundle values and a finite
+nonempty set of assignments, if nonnegative personalized prices and bounds minimize the sum of
+bounds on each buyer’s value minus price and the seller’s receipts, no buyer’s bound exceeds the
+fall in maximum total value when that buyer is removed. -/
 theorem optimal_upper (hv : ∀ i b, 0 ≤ v i b) (op : Optimal m v u r p) (i : I) :
     u i ≤ marginal m v i :=
   ((core_iff hv).mpr ⟨_, op⟩).upper i
@@ -87,8 +94,10 @@ theorem marginal_nonneg (m : A → I → B) (hv : ∀ i b, 0 ≤ v i b) (i : I) 
     0 ≤ marginal m v i :=
   sub_nonneg.mpr (value_mono m v hv (erase_subset i _))
 
-/-- Every single bidder can individually attain their marginal product
-in some core division, with the other bidders receiving zero. -/
+/-- For finitely many buyers with nonnegative real bundle values and a finite nonempty set of
+assignments, any one buyer can receive the welfare lost by removing them, with the others
+receiving zero and the seller keeping the rest, without any coalition improving by sharing its
+best total value with the seller or zero without the seller. -/
 theorem individual_attainment (m : A → I → B) (hv : ∀ i b, 0 ≤ v i b) (i : I) :
     ∃ u r, Core m v u r ∧ u i = marginal m v i := by
   let u := fun j => if i = j then marginal m v i else 0
@@ -106,9 +115,11 @@ theorem individual_attainment (m : A → I → B) (hv : ∀ i b, 0 ≤ v i b) (i
         fun j hj => mem_erase.mpr ⟨fun h => b (h ▸ hj), mem_univ j⟩
       simpa [u, b] using value_mono m v hv e
 
-/-- Theorem 5.3.2 and its converse. Paying all buyers their marginal
-products at once gives a core division exactly when deleting any group
-costs at least the sum of the members' individual marginal products. -/
+/-- (Theorem 5.3.2 and converse) For finitely many buyers with nonnegative real bundle values
+and a finite nonempty set of assignments, if groups can share their best total value with the
+seller and earn zero alone, giving each buyer the welfare lost by removing them and the seller
+the rest is in the core exactly when removing any group costs at least the sum of its members’
+separate losses. -/
 theorem marginal_core_iff (hv : ∀ i b, 0 ≤ v i b) :
     Core m v (marginal m v) (balance m v (marginal m v)) ↔ ASC m v := by
   constructor
@@ -125,8 +136,10 @@ theorem marginal_core_iff (hv : ∀ i b, 0 ≤ v i b) :
     unfold balance
     linarith
 
-/-- Under the agents-are-substitutes condition and nonnegative values
-the marginal-product division uniquely minimizes seller revenue in the core. -/
+/-- For finitely many buyers with nonnegative real bundle values and a finite nonempty
+assignment set, if groups share their best total value with the seller and earn zero alone, and
+each group’s removal costs at least its members’ separate welfare losses combined, giving each
+buyer the welfare lost by removing them uniquely minimizes the seller’s share in the core. -/
 theorem minimum_seller (hv : ∀ i b, 0 ≤ v i b) (asc : ASC m v) :
     Core m v (marginal m v) (balance m v (marginal m v)) ∧
     ∀ u r, Core m v u r → balance m v (marginal m v) ≤ r ∧

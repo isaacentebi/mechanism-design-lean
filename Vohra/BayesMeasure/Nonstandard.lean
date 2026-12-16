@@ -32,7 +32,10 @@ private theorem non_borel : ∃ A : Set ℝ, ¬ MeasurableSet A := by
 
 private def bit (A : Set ℝ) : ℝ → ℝ := A.indicator (fun _ => 1)
 
-/-- On two copies of the real line with one state, values measurable separately in the truth and report can pass every cycle test even when no jointly measurable transfers implement them. -/
+/-- For one risk-neutral quasilinear agent with one opponent state and types on two copies of the
+real line, private values measurable separately in true type and report can fail joint
+measurability, pass every finite cycle test and admit truthful charges while ruling out every
+jointly measurable truthful charge rule. -/
 theorem separate_counterexample :
     ∃ V : (ℝ × Bool) → (ℝ × Bool) → Unit → ℝ,
       (∀ t, Measurable (fun r => V t r ())) ∧ (∀ r, Measurable (fun t => V t r ())) ∧
@@ -186,7 +189,10 @@ private theorem no_measurable (ha : ¬ MeasurableSet A) :
     by_cases h : x ∈ A <;> simp [bit,h]
   exact ha (he ▸ hb (MeasurableSet.singleton 1))
 
-/-- With one opponent state and a nonstandard measurable report space, even bounded jointly measurable values can pass every cycle test even when no jointly measurable transfers implement them. -/
+/-- For one risk-neutral quasilinear agent with one opponent state and a report space formed by
+adding copies of the reals labelled by membership in a non-Borel set, jointly measurable private
+values in [−1,1] can pass every finite cycle test and admit truthful charges while ruling out every
+jointly measurable truthful charge rule. -/
 theorem counterexample :
     ∃ A : Set ℝ, ¬ MeasurableSet A ∧ ¬ StandardBorelSpace (Report A) ∧ JointValues (value A) ∧
       (∀ t r s, |value A t r s| ≤ 1) ∧ Values (Measure.dirac ()) (value A) ∧

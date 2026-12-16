@@ -57,7 +57,8 @@ theorem total_mass (hn : 0 < n) : ∑ i : Fin n, mass i = 1 := by
     (fun j => 2 * ((j : ℝ) + 1) / (n * ((n : ℝ) + 1))) n
   exact h.trans ((partial_sum n n).trans (div_self (by positivity)))
 
-/-- The probability through the i-th ring on the uniform grid is i(i+1) divided by n(n+1), counting the first ring as one. -/
+/-- With rings numbered 1 through n at radii i/n and probabilities 2i/[n(n+1)], the cumulative
+probability through ring i is i(i+1)/[n(n+1)]. -/
 theorem cdf (i : Fin n) :
     ∑ j with j ≤ i, mass j = index i * (index i + 1) / (n * ((n : ℝ) + 1)) := by
   rw [sum_filter]
@@ -95,7 +96,8 @@ private theorem weighted_step (i : Fin n) :
       omega
     rw [he, mul_zero, mul_zero]
 
-/-- On the uniform grid, the virtual value equals (3i+1)/(2n) minus (n+1)/(2i), including at the largest radius. -/
+/-- With rings numbered 1 through n at radii i/n and probabilities 2i/[n(n+1)], the radial virtual
+value at ring i is (3i+1)/(2n) minus (n+1)/(2i). -/
 theorem virtual_eq : virtual (@mass n) radius = marginal := by
   funext i
   have hi := index_pos i
@@ -104,7 +106,8 @@ theorem virtual_eq : virtual (@mass n) radius = marginal := by
   field_simp
   ring
 
-/-- For Wilson’s discrete ring probabilities proportional to their index, the radial virtual values strictly increase. -/
+/-- With rings numbered 1 through n at radii i/n and probabilities 2i/[n(n+1)], the radial virtual
+value rises strictly with the ring number. -/
 theorem marginal_strict : StrictMono (@marginal n) := by
   intro i j h
   have hn := size_pos i
@@ -125,7 +128,8 @@ theorem length_eq : @lengthAt n = positivePart marginal := by
   field_simp
   ring
 
-/-- Equation 6.57 is algebraically the positive virtual value at every radius of the uniform grid. -/
+/-- With rings numbered 1 through n at radii i/n and probabilities 2i/[n(n+1)], Wilson’s length in
+equation 6.57 equals the radial virtual value at ring i floored at zero. -/
 theorem formula (i : Fin n) :
     lengthAt i = ((n : ℝ) + 1) / (2 * index i) *
       max 0 (2 * index i / (n + 1 : ℝ) * radius i +
@@ -136,7 +140,11 @@ theorem formula (i : Fin n) :
   congr 1
   field_simp
 
-/-- On Wilson's uniform grid, with quadratic costs and arbitrary positive angle weights, the formula on page 149 and the corresponding radial charges are the unique truthful voluntary profit maximum. -/
+/-- For one buyer with private two-good values at radii i/n of probabilities 2i/[n(n+1)] for i
+from 1 to n, finitely many angles with positive weights independent of radius, quasilinear
+dot-product payoffs and cost equal to half the squared bundle length, the unique truthful profit
+maximum over signed bundles with voluntary participation at zero uses radial lengths equal to the
+virtual values floored at zero and their discrete envelope prices (6.57). -/
 theorem solution {A : Type} [Fintype A] {g angle : A → ℝ} (hg : ∀ a, 0 < g a)
     {q : A → Fin n → ℝ × ℝ} {p : A → Fin n → ℝ} :
     IsOpt radius mass angle g q p ↔ q = aligned angle lengthAt ∧ p = tariff radius lengthAt := by

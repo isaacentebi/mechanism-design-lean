@@ -49,7 +49,10 @@ private theorem clip_domination (n : ℕ) {d a b : ℝ} (hd : d ≤ b - a) :
   rw [Real.norm_eq_abs, abs_le]
   exact ⟨le_min (neg_abs_le d) (by linarith), (min_le_left _ _).trans (le_abs_self d)⟩
 
-/-- For a finite measure with equal marginals and integrable gain, truthful quasilinear prices measurable almost everywhere under that marginal rule out positive expected gain. -/
+/-- On any measurable type space with a finite joint measure giving truth and report the same
+distribution, if honesty maximizes value minus charge and charges are measurable almost everywhere
+under that distribution, the integral of any integrable gross gain is nonpositive even if charges
+have no finite mean. -/
 theorem expected_gain_nonpos [IsFiniteMeasure μ] {p : T → ℝ} (hp : Honest U p)
     (hm : AEMeasurable p μ.fst) (he : μ.fst = μ.snd) (hi : Integrable (gross U) μ) :
     ∫ z, gross U z ∂μ ≤ 0 := by
@@ -85,7 +88,9 @@ theorem expected_gain_nonpos [IsFiniteMeasure μ] {p : T → ℝ} (hp : Honest U
   exact Eventually.of_forall fun n =>
     (integral_mono (hf n) (hd n).1 (fun _ => min_le_right _ _)).trans (hd n).2.le
 
-/-- For arbitrary measurable type spaces, measurable truthful charges exclude a profitable equal-marginal reporting law whenever the gross gain is integrable. -/
+/-- On any measurable type space, if measurable charges make honesty maximize value minus charge,
+every joint probability law giving truth and report the same distribution and having integrable
+gross gain has nonpositive expected gross gain. -/
 theorem noProfitableLaw_of_honest {p : T → ℝ} (hp : Honest U p) (hm : Measurable p) :
     NoProfitableLaw U := by
   intro μ hμ he hi

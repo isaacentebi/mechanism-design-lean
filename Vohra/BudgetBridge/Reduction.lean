@@ -81,9 +81,10 @@ private theorem average_cap (hp : IntegrablePayments (fun _ => F) p)
   simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm b] using
     Finset.sum_le_sum (s := Finset.univ) (fun i _ => bound i)
 
-/-- For a nonempty finite set of bidders with i.i.d. values drawn from a density on [0,1],
-a feasible Bayesian truthful one-object auction with integrable charges capped at every profile
-has a mean interim allocation feasible at the cap plus mean bottom utility. -/
+/-- For n ≥ 1 private values drawn independently from one density on [0,1], if a measurable one-item
+auction makes truth maximize expected value won minus payment and charges are integrable jointly and
+at each own report and capped at every profile, the average interim chances are feasible at the cap
+plus mean utility at value zero. -/
 theorem average_feasible (hx : Continuous.Feasible 0 1 x)
     (hp : IntegrablePayments (fun _ => F) p) (hic : BIC (fun _ => F) x p)
     (cap : ∀ r, InBox 0 1 r → ∀ i, p r i ≤ b) :
@@ -99,9 +100,10 @@ theorem average_feasible (hx : Continuous.Feasible 0 1 x)
     apply sub_le_iff_le_add.mp
     simpa only [eq, one_mul, zero_mul, zero_sub, top, bottom_eq] using average_cap hp cap
 
-/-- For a nonempty finite set of bidders with i.i.d. values drawn from a density positive almost
-everywhere on [0,1], Bayesian truthfulness and integrable charges imply that revenue per bidder
-equals the virtual surplus of the mean interim allocation less mean bottom utility. -/
+/-- For n ≥ 1 private values drawn independently from one density positive almost everywhere on
+[0,1], if payments are integrable jointly and at every own report and truth maximizes expected value
+won minus payment, revenue per bidder equals the virtual surplus of the average interim chances
+minus mean utility at value zero. -/
 theorem average_revenue (hf : F.Positive) (hp : IntegrablePayments (fun _ => F) p)
     (hic : BIC (fun _ => F) x p) :
     expected (fun _ => F) p = (Fintype.card I : ℝ) * (revenue F (average F x) - bottom F p) := by
@@ -116,10 +118,11 @@ theorem average_revenue (hf : F.Positive) (hp : IntegrablePayments (fun _ => F) 
   rw [← integral_average F p le_rfl hp.1, F.revenue_eq hf (average_honest hic), virt,
     zero_mul, zero_sub, bottom_eq]
 
-/-- For a nonempty finite set of bidders with i.i.d. regular private values on [0,1], every
-feasible Bayesian truthful one-object auction with interim participation and integrable charges
-capped at every profile gives a feasible mean allocation at the cap plus nonnegative mean bottom
-utility and earns the program revenue less that utility per bidder. -/
+/-- For n ≥ 1 independent private values from a common positive continuous density on [0,1] with
+strictly increasing virtual values, a measurable one-item auction with Bayesian truthfulness,
+nonnegative interim payoffs and charges integrable jointly and at each own report under a common
+hard cap has average interim chances feasible at the cap plus mean utility at zero and earns their
+virtual surplus less that utility per bidder. -/
 theorem reduce (hf : Regular F) (hx : Continuous.Feasible 0 1 x)
     (hp : IntegrablePayments (fun _ => F) p) (hic : BIC (fun _ => F) x p)
     (hir : InterimIR (fun _ => F) x p) (cap : ∀ r, InBox 0 1 r → ∀ i, p r i ≤ b) :

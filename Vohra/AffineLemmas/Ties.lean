@@ -72,9 +72,11 @@ theorem pick_right : choose (tie 0) = right := by norm_num [choose, pick, tie, l
 theorem pick_left : choose (tie 1) = left := by norm_num [choose, pick, tie, left, right]
 theorem pick_outside : choose (tie 2) = none := by norm_num [choose, pick, tie, left, right]
 
-/-- On all nonnegative private values for two agents and three outcomes,
-choosing a favorite of the first agent with these ties is onto and truthful
-at zero charges. -/
+/-- For two quasilinear agents with all nonnegative private values for left, right and outside,
+choosing a favorite of the first agent at zero prices reaches every outcome and makes truth a
+dominant strategy when left beats right in a two-way tie exactly if outside has positive value,
+outside wins a tie with right alone and the second agent settles any top tie between left and
+outside, favoring outside if indifferent. -/
 theorem truthful : Surjective choose ∧ DSIC values choose (fun _ _ => 0) := by
   constructor
   · rintro (_ | (_ | _))
@@ -92,9 +94,10 @@ theorem rule : Rule values choose := of_dsic full_rich truthful.1 truthful.2
 
 theorem three : Arrow.Three Alt := ⟨none, left, right, by decide, by decide, by decide⟩
 
-/-- In this truthful example both agents can keep the winner's gap over one
-rival unchanged and strictly raise its gap over the third outcome while the
-tied rival replaces it. -/
+/-- For two quasilinear agents with unrestricted nonnegative private values, a truthful rule
+choosing a favorite of the first agent at zero prices can switch from left to right when both agents
+still value each at 2 but lower their outside value from 1 to 0, improving left’s advantage over
+outside for both. -/
 theorem weak_step_counterexample :
     choose (tie 1) = left ∧ choose (tie 0) = right ∧
     gap values (tie 1) left right = gap values (tie 0) left right ∧
@@ -111,8 +114,9 @@ theorem left_zero : (0 : Bool → ℝ) ∈ U values choose right left :=
 theorem right_zero : (0 : Bool → ℝ) ∈ U values choose left right :=
   ⟨tie 0, pick_right, funext fun _ => sub_self _⟩
 
-/-- In this truthful two-agent example the printed positive perturbation
-of the opposite of a winning gap can itself be a reverse winning gap. -/
+/-- For two quasilinear agents with unrestricted nonnegative private values for left, right and
+outside, a truthful rule choosing a favorite of the first agent at zero prices can select left when
+both agents tie left and right and select right when both value it 1 more than left. -/
 theorem sign_counterexample :
     (0 : Bool → ℝ) ∈ U values choose right left ∧
     -(0 : Bool → ℝ) + (1 : ℝ) • (1 : Bool → ℝ) ∈ U values choose left right := by
@@ -139,8 +143,10 @@ theorem first_pos {x : Bool → ℝ} (hx : x ∈ U values choose none right) : 0
   split_ifs at hr
   contradiction
 
-/-- For this truthful rule a winning gap can miss the interior even though
-its opposite is unavailable on the reverse arc. -/
+/-- For two quasilinear agents with unrestricted nonnegative private values for left, right and
+outside, a truthful rule choosing a favorite of the first agent at zero prices can select outside
+over right with both agents indifferent on the boundary of the winning gaps, yet never select right
+over outside with both indifferent. -/
 theorem reverse_counterexample :
     (0 : Bool → ℝ) ∈ U values choose right none ∧
     (0 : Bool → ℝ) ∉ interior (U values choose right none) ∧
@@ -156,8 +162,9 @@ theorem reverse_counterexample :
   intro mem
   simpa using first_pos mem
 
-/-- With these truthful ties the origin is a round trip for one pair but
-cannot be a round trip for a second pair. -/
+/-- For two quasilinear agents with unrestricted nonnegative private values for left, right and
+outside, a truthful rule choosing a favorite of the first agent at zero prices can allow opposite
+winning gaps to sum to zero for left and right while ruling out that sum for right and outside. -/
 theorem raw_sums_differ :
     (0 : Bool → ℝ) ∈ U values choose right left + U values choose left right ∧
     (0 : Bool → ℝ) ∉ U values choose right none + U values choose none right := by
@@ -184,9 +191,11 @@ private theorem outside_veto : vertical (-1) ∉ U values choose none left := by
   have outside : pick (r false).val = none := ite_eq_left ⟨f.le, k.trans f.le⟩
   simp [choose, outside, f, s, left] at hr
 
-/-- Even for three distinct outcomes under this truthful rule, omitting
-the positive increments in either 4.2.19 or 4.2.21 can make the resulting
-gap unattainable. -/
+/-- For two quasilinear agents with unrestricted nonnegative private values for left, right and
+outside, a truthful rule choosing a favorite of the first agent at zero prices can admit winning
+gaps along outside → left → right → left while both the two-step sum and the three-step sum fail to
+occur between their respective endpoints without the positive increments in Lemmas 4.2.19 and
+4.2.21. -/
 theorem zero_increment_counterexample :
     ∃ x ∈ U values choose none left, ∃ y ∈ U values choose left right,
     ∃ z ∈ U values choose right left, x + y ∉ U values choose none right ∧
@@ -214,8 +223,10 @@ theorem vertical_mem (s : ℝ) : vertical s ∈ U values choose right left := by
   · simp [gap, values, full, tie, vertical, left, right]
   simp [gap, values, val, vertical, left, right]
 
-/-- For this truthful rule even two distinct attainable round trips can
-have a midpoint outside the interior of their common pair's sum. -/
+/-- For two quasilinear agents with unrestricted nonnegative private values for left, right and
+outside, a truthful rule choosing a favorite of the first agent at zero prices can have distinct
+sums of opposite winning gaps between left and right whose midpoint lies on the boundary of the
+attainable sums. -/
 theorem midpoint_counterexample :
     let S := U values choose right left + U values choose left right
     ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ (1/2 : ℝ) • x + (1/2 : ℝ) • y ∉ interior S := by
@@ -232,8 +243,10 @@ theorem midpoint_counterexample :
 
 def secondWeight (i : Bool) : ℝ := if i then 1 else 0
 
-/-- In the truthful example putting all weight on the second agent makes
-a distinct pair's length unbounded below while the self-pair costs zero. -/
+/-- For two quasilinear agents with unrestricted nonnegative private values for left, right and
+outside, a truthful rule choosing a favorite of the first agent at zero prices can give the arc from
+right to left cost −∞ and that round trip negative cost when only the second agent counts, while the
+round trip from right to itself costs zero. -/
 theorem diagonal_counterexample :
     Feasible secondWeight ∧ arcInf values choose secondWeight right left = ⊥ ∧
     arcInf values choose secondWeight right left + arcInf values choose secondWeight left right < 0 ∧
@@ -249,8 +262,10 @@ theorem diagonal_counterexample :
     exact EReal.bot_lt_zero
   simp [rule.arcInf_self]
 
-/-- In the same truthful example the positive increments in Lemmas 4.2.19
-and 4.2.21 fail for equal endpoints because the only self-gap is zero. -/
+/-- For two quasilinear agents with unrestricted nonnegative private values for left, right and
+outside, a truthful rule choosing a favorite of the first agent at zero prices can attain zero gaps
+in both directions between left and right, yet adding 1 or 2 to each agent’s zero total cannot give
+a gap from right to itself. -/
 theorem closed_chain_counterexample :
     (0 : Bool → ℝ) ∈ U values choose right left ∧
     (0 : Bool → ℝ) ∈ U values choose left right ∧

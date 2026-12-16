@@ -25,7 +25,8 @@ def placement : Fin 25 ≃ Four.Allocation where
   left_inv := by decide
   right_inv := by decide
 
-/-- With two goods and four buyers, every placement has exactly one code. -/
+/-- With four buyers and two distinct goods each assigned to at most one buyer or left unsold,
+every placement has exactly one of the 25 codes. -/
 theorem all_assignments (a : Four.Allocation) : ∃! k : Fin 25, placement k = a :=
   (Function.bijective_iff_existsUnique placement).mp placement.bijective a
 
@@ -95,8 +96,10 @@ theorem charge_eq (i : Four.Buyer) (r : Profile 4 2) :
   rw [at_split, charges]
   by_cases hi : i = 3 <;> simp [hi]
 
-/-- Under the same group priorities from zero, every binary profile satisfies
-(5.4) and admits a legal clearing run with these bids as its final quotes. -/
+/-- If buyer 0 needs both goods and buyers 1 and 2 need the second for value one, buyer 3 needs
+the first for their binary value and failure pays zero, each group’s removal costs at least its
+members’ separate welfare losses combined and fixed group priorities allow unit raises from zero
+to clear at all 16 binary profiles. -/
 theorem legal_runs (r : Profile 4 2) :
     Ascending.Market held ∅ (bids bundles r) ∧
     (∀ i, Monotone (bids bundles r i)) ∧ ASC held (bids bundles r) ∧
@@ -124,8 +127,10 @@ private theorem split_gap (S : Four.Group) (n : ℕ)
   rw [sum_boole, Nat.cast_add, add_right_inj] at h
   exact_mod_cast h
 
-/-- At every binary profile these final quotes are reached in two legal
-rounds from zero using the original priority order. -/
+/-- If buyer 0 needs both goods and buyers 1 and 2 need the second for value one, buyer 3 needs
+the first for their binary value and failure pays zero, two unit rounds from zero under fixed
+group priorities can award the first good to buyer 3 at their bid and the second to buyer 1 for
+one unit at all 16 profiles. -/
 theorem two_rounds (r : Profile 4 2) :
     Path held ∅ (bids bundles r) (Four.select (bids bundles r)) 0 2 (bids bundles r) ∧
     Clears held (bids bundles r) (bids bundles r) (placement (market.give r)) ∧
@@ -139,21 +144,27 @@ theorem two_rounds (r : Profile 4 2) :
     · exact split_gap Four.absent n h (by decide)
   exact ⟨len ▸ path, clear, fun i => charge_eq i r⟩
 
-/-- With all 25 placements available, the common split maximizes total
-reported value at every binary profile. -/
+/-- If buyer 0 needs both goods and buyers 1 and 2 need the second for value one, buyer 3 needs
+the first for their binary value and failure pays zero, giving the first good to buyer 3 and the
+second to buyer 1 maximizes total value over all 25 placements at all 16 binary profiles. -/
 theorem efficient : Efficiency.Efficient market.realValue market.give := by
   intro r a
   simp only [Efficiency.welfare, value_eq]
   obtain ⟨_, _, _, run⟩ := legal_runs r
   exact supplies_iff.mp run.2.1 (placement a)
 
-/-- Under value minus charge, every buyer earns zero when reporting truthfully. -/
+/-- If buyer 0 needs both goods and buyers 1 and 2 need the second for value one, buyer 3 needs
+the first for their binary value and failure pays zero, awarding the first good to 3 at their
+bid and the second to 1 for one unit with losers paying zero leaves every truthful buyer with
+zero net payoff at all 16 profiles. -/
 theorem truthful_payoff (i : Four.Buyer) (r : Profile 4 2) :
     market.realValue i (r i) (market.give r) - realCharges charges i r = 0 := by
   rw [value_eq, charge_eq]
   exact sub_self _
 
-/-- With a zero outside option, every buyer can participate at every profile. -/
+/-- If four buyers have binary reports, the first good goes to buyer 3 at their reported value,
+the second goes to buyer 1 for its value of one and losers pay and receive zero, every truthful
+buyer’s value minus charge meets the zero outside option at every profile. -/
 theorem participates : Profiles.Participates market (realCharges charges) := by
   intro i r
   exact le_of_eq (truthful_payoff i r).symm
@@ -175,8 +186,10 @@ theorem pivot : Efficiency.Pivot market.realValue benchmark := by
     simp only [Efficiency.others, value_eq]
     exact assignment_le held (bids bundles r) _ (placement a)
 
-/-- Under Clarke pivot pricing with the same split at every binary profile,
-buyer 1 pays one and everyone else pays zero. -/
+/-- If buyer 0 needs both goods and buyers 1 and 2 need the second for value one, buyer 3 needs
+the first for their binary value and failure pays zero, awarding the first good to 3 and the
+second to 1 makes buyer 1 the only buyer paying a positive pivot charge, exactly one, across all
+16 profiles and 25 feasible placements. -/
 theorem pivot_charges (i : Four.Buyer) (r : Profile 4 2) :
     Efficiency.groves market.realValue market.give benchmark i r = if i = 1 then 1 else 0 := by
   have total : Efficiency.welfare market.realValue r (market.give r) =
@@ -192,15 +205,18 @@ theorem pivot_charges (i : Four.Buyer) (r : Profile 4 2) :
   rcases types with h | h <;> fin_cases i <;>
     simp [realCharges, charges, h, Four.true_marginal, Four.false_marginal]
 
-/-- With buyer 3 reporting one, the legal ascending charge is one even though
-the pivot charge for the same good is zero. -/
+/-- (Counterexample to Theorem 5.4.5) When buyer 0 needs both goods, buyers 1 and 2 need the
+second and buyer 3 needs the first, with success worth one and failure zero, two unit rounds
+from zero with fixed group priorities can give the first good to 3 and the second to 1 and
+charge buyer 3 one although the pivot charge across all 25 placements is zero. -/
 theorem overcharge (r : Profile 4 2) (h : r 3 = 1) :
     realCharges charges 3 r = 1 ∧
     Efficiency.groves market.realValue market.give benchmark 3 r = 0 := by
   simp [realCharges, charges, h, pivot_charges]
 
-/-- For any fixed opposing reports, the gain from changing a report is zero
-for buyers 0–2 and the amount of the bid reduction for buyer 3. -/
+/-- If four buyers have binary reports, the first good always goes to buyer 3 at their bid, the
+second to buyer 1 for one unit and losers pay zero, a unilateral change increases value minus
+charge by the bid reduction for buyer 3 and by zero for anyone else. -/
 theorem gains (i : Four.Buyer) (r : Profile 4 2) (t s : Fin 2) :
     IC.gain (market.input i r) (schedule charges i r) t s =
       if i = 3 then (t.val : ℚ) - s.val else 0 := by
@@ -209,15 +225,18 @@ theorem gains (i : Four.Buyer) (r : Profile 4 2) (t s : Fin 2) :
     simp [IC.gain, Profiles.Market.input, IC.table, schedule, charges, outcome]
   simp [IC.gain, Profiles.Market.input, IC.table, schedule, charges, outcome, hi]
 
-/-- For any fixed reports by the others, buyer 3 with value one earns
-zero by reporting one and one by reporting zero. -/
+/-- (Counterexample to Lemma 5.4.6) When buyer 0 needs both goods, buyers 1 and 2 need the
+second and buyer 3 needs the first, with success worth one and failure zero, with fixed group
+priorities and the same final split after two unit rounds from zero, buyer 3 keeps the first
+good and raises value minus charge from zero to one by bidding zero whatever the others report. -/
 theorem profitable_lie (r : Profile 4 2) :
     market.realValue 3 1 (market.give (update r 3 1)) - realCharges charges 3 (update r 3 1) = 0 ∧
     market.realValue 3 1 (market.give (update r 3 0)) - realCharges charges 3 (update r 3 0) = 1 := by
   simp [Profiles.Market.realValue, outcome, at_split, realCharges, charges]
 
-/-- For this four-buyer auction with quasilinear payoffs, sincere bidding
-is not a dominant strategy under the final quotes. -/
+/-- With four buyers submitting binary reports, if the first good always goes to buyer 3 at
+their bid and the second to buyer 1 for one unit, buyer 3 can gain by bidding zero when the
+first good is worth one, so honesty is not weakly dominant. -/
 theorem not_dsic : ¬IC.DSIC market.realValue market.give (realCharges charges) := by
   intro h
   let r : Profile 4 2 := fun _ => 1

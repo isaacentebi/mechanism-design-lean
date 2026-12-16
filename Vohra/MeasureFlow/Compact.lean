@@ -139,10 +139,10 @@ theorem Implements.cuts (h : Implements μ f d) :
     (Filter.Eventually.of_forall fun ω => hx.nn ω i)
     (Filter.Eventually.of_forall (show B i ⊆ U from subset_iUnion B i))
 
-/-- For any joint law of finitely many measurable real reports and
-finite target measures, the probability of hitting bidder-specific
-sets bounds their total target mass exactly when a measurable
-one-item lottery realizes every event total. -/
+/-- For finitely many bidders with measurable real reports on any probability space and finite
+nonnegative target measures, a measurable lottery awarding at most one item matches every
+bidder’s target on every measurable report set exactly when, for any choice of one such set per
+bidder, total promises never exceed the probability that at least one report falls in its set. -/
 theorem transport_iff [∀ i, IsFiniteMeasure (d i)] (hf : ∀ i, Measurable (fun ω => f ω i)) :
     Implements μ f d ↔ Cuts μ f d :=
   ⟨fun h => h.cuts,fun h => h.implements hf⟩

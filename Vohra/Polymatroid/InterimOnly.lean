@@ -8,9 +8,10 @@ namespace Vohra.Polymatroid
 open Finset Border Optimal Function
 noncomputable section
 
-/-- With two independent uniform binary bidders, splitting only on matching reports is Bayesian
-truthful for free and has a dominant-strategy interim equivalent, but no payments make the original
-assignment dominant. -/
+/-- For two bidders with independent equiprobable private values 1 and 2 who maximize expected value
+minus payment, sharing one object equally for free only on matching reports is Bayesian truthful and
+voluntary at zero but admits no payments making honesty dominant, while giving each a free 1/4
+chance at every profile makes honesty dominant with the same interim outcomes. -/
 theorem interim_only :
     let F : Prior Bool Bool := ⟨fun _ _ => 1/2, fun _ _ => by norm_num,
       fun _ => by norm_num [Fintype.sum_bool]⟩

@@ -13,7 +13,10 @@ noncomputable section
 
 variable {T : Type} [Fintype T] [LinearOrder T] {f v q : T → ℝ} {n : ℕ} {b : ℝ} {l : T}
 
-/-- On finite positive strictly increasing values and full-support probabilities, if the top price at a BOPT optimum is strictly below a nonnegative budget then that allocation also maximizes the unbudgeted objective. -/
+/-- For any finite bidder count and nonempty finite list of strictly increasing positive values with
+positive probabilities totaling one, a BOPT optimum whose top normalized charge falls short of a
+nonnegative budget still maximizes revenue over all nonnegative nondecreasing chances satisfying the
+one-item upper-tail supply bounds when the cap is removed. -/
 theorem slack [Nonempty T] (hf : ∀ t, 0 < f t) (total : ∑ i, f i = 1)
     (hv : StrictMono v) (pos : ∀ t, 0 < v t) (hb : 0 ≤ b) (opt : Solves n f v b q)
     (loose : bill v q < b) (a : T → ℝ) (ha : Relaxed n f a) (mono : Monotone a) :
@@ -66,7 +69,11 @@ theorem equal_at_budget (hf : ∀ t, 0 < f t) (total : ∑ i, f i = 1)
 
 variable {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] {F : Prior I T}
 
-/-- For nonempty finite i.i.d. full-support bidders with positive increasing values, if bidder count times the common nonnegative budget is at most the lowest value, the unique BOPT optimum pools all types and charges everyone the budget, achieving the largest possible revenue even among asymmetric Bayesian truthful interim-voluntary auctions. -/
+/-- For n ≥ 1 independent draws from a common finite list of strictly increasing positive values
+with full support, if the common nonnegative budget times n is at most the lowest value, the unique
+BOPT optimum gives everyone a chance equal to the budget divided by that value and an anonymous
+one-item auction charging the full budget maximizes revenue under Bayesian truthfulness and
+nonnegative interim payoffs. -/
 theorem small_budget (law : Common F f) (hv : StrictMono v) (pos : ∀ t, 0 < v t)
     (bot : ∀ t, l ≤ t) (hb : 0 ≤ b) (small : (Fintype.card I : ℝ) * b ≤ v l) :
     let a : T → ℝ := fun _ => b / v l

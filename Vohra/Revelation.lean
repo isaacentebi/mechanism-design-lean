@@ -42,23 +42,27 @@ theorem play_update (σ : Strategies T S) (r : Joint T) (i : I) (t : T i) :
     simp [play]
   · simp [play, e]
 
-/-- Every unilateral report in the simulated direct mechanism gives
-exactly the same outcome as the corresponding action in the original game. -/
+/-- If fixed pure strategies in a mechanism with individual type and action sets reproduce a
+direct rule at every profile, any one agent’s changed report gives the same outcome as playing
+that report’s prescribed action against the unchanged actions of the others. -/
 theorem Realizes.deviate (h : Realizes g σ f) (r : Joint T) (i : I) (t : T i) :
     f (update r i t) = g (update (play σ r) i (σ i t)) := by
   rw [← h (update r i t), play_update]
 
-/-- The revelation principle. If one profile of dominant strategies
-implements a rule at every type profile, then reporting one's own type
-is a dominant strategy in the direct rule, for arbitrary private utilities. -/
+/-- For arbitrary agents with individual type and action sets and real payoffs depending only
+on own type and outcome, if one fixed set of pure strategies is weakly dominant against all
+opposing actions and reproduces the rule at every type profile, truthful direct reporting is
+weakly dominant (2.3.1). -/
 theorem revelation (d : Dominant v g σ) (h : Realizes g σ f) :
     Dominant v f (truthful T) := by
   intro i t r u
   rw [h.deviate, h.deviate]
   exact d i t _ _
 
-/-- An outcome rule is implementable by some mechanism in pure dominant
-strategies exactly when the rule itself makes honest reports dominant. -/
+/-- For arbitrary agents with individual type sets and real payoffs depending only on own type
+and outcome, some mechanism with individual action sets reproduces a rule everywhere using one
+fixed set of weakly dominant pure strategies exactly when truthful reporting is weakly
+dominant in the direct rule. -/
 theorem revelation_iff :
     (∃ (B : I → Type) (m : Joint B → A) (s : Strategies T B),
       Dominant v m s ∧ Realizes m s f) ↔ Dominant v f (truthful T) :=
@@ -77,9 +81,10 @@ def Bayesian (b : Beliefs T W) (v : Values T A) (g : Joint S → A) (σ : Strate
     ∑ w, b.mass i t w * v i t (g (update (play σ (b.state i t w)) i s))
     expected a ≤ expected (σ i t)
 
-/-- Under any finite conditional beliefs and expected private utility,
-a pure Bayesian equilibrium implementing a rule at every profile makes
-truthful reporting a Bayesian equilibrium of the direct rule. -/
+/-- For arbitrary agents with individual type and action sets and real payoffs depending only
+on own type and outcome, if one fixed pure Bayesian equilibrium under finite conditional
+beliefs reproduces a rule at every type profile, truthful direct reporting is a Bayesian
+equilibrium under those beliefs. -/
 theorem bayesian_revelation {b : Beliefs T W} (d : Bayesian b v g σ) (h : Realizes g σ f) :
     Bayesian b v f (truthful T) := by
   intro i t u

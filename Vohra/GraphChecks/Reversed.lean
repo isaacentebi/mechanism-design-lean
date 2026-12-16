@@ -35,8 +35,9 @@ private theorem shorten
     rw [cost_cons, cost_cons]
     exact add_le_add_left le _
 
-/-- On any directed graph with real costs, all finite closed walks are
-nonnegative precisely when all nonempty simple directed cycles are. -/
+/-- In any directed graph with one real cost per allowed ordered pair, all finite closed
+walks have nonnegative total cost exactly when all nonempty directed cycles with no vertex
+repeated before the final return do. -/
 theorem noNegative_iff_simple :
     NoNegative w ↔ ∀ i, ∀ p : Path i i, SimpleCycle p → 0 ≤ cost w p := by
   refine ⟨fun h i p _ => h i p, ?_⟩
@@ -79,23 +80,24 @@ theorem lower_exists :
 theorem noPositive_iff : NoPositive w ↔ NoNegative (-w) := by
   simp [NoPositive, NoNegative, cost_neg]
 
-/-- With real costs on any directed network, ruling out positive simple
-cycles rules out all positive finite closed walks and conversely. -/
+/-- In any directed graph with one real cost per allowed ordered pair, all finite closed
+walks have nonpositive total cost exactly when all nonempty directed cycles with no vertex
+repeated before the final return do. -/
 theorem noPositive_iff_simple :
     NoPositive w ↔ ∀ i, ∀ p : Path i i, SimpleCycle p → cost w p ≤ 0 := by
   rw [noPositive_iff, noNegative_iff_simple]
   simp [cost_neg]
 
-/-- Page 35, footnote 5. On a finite directed graph, even if disconnected,
-real lower bounds on price differences are feasible exactly when no
-directed cycle has positive total cost. -/
+/-- In any finite directed graph, even if disconnected, real vertex prices can rise by at
+least the prescribed real cost on each allowed ordered pair exactly when every closed walk
+has nonpositive total cost (footnote 5 on page 35). -/
 theorem lower_finite [Fintype V] :
     (∃ u, Lower w u) ↔ NoPositive w := by
   rw [lower_exists, finite_feasible_iff, noPositive_iff]
 
-/-- On a strongly connected directed graph of any size, real lower bounds
-on price differences are feasible exactly when every finite closed walk
-has nonpositive cost. -/
+/-- In a strongly connected directed graph of any size, real vertex prices can rise by at
+least the prescribed real cost on each allowed ordered pair exactly when every finite
+closed walk has nonpositive total cost. -/
 theorem lower_connected (hc : Connected V) :
     (∃ u, Lower w u) ↔ NoPositive w := by
   rw [lower_exists, feasible_iff hc, noPositive_iff]

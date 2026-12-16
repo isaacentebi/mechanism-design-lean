@@ -59,9 +59,10 @@ theorem top (i : I) (r : I → S) :
   · rintro (rfl | ⟨rfl,h⟩) j <;> fin_cases j <;> norm_num [worth] <;>
       linarith [(r 1).property.2]
 
-/-- With three ordered unit signals, preserving a weak lead under every own
-increase allows an efficient fixed-priority sale to fail ex-post truthfulness
-when a strict lead becomes a tie. -/
+/-- For three quasilinear bidders with signals s, t and u in [0,1], winning values s+2t+u+1, s+t+u+2
+and s+t+u respectively and losing value zero, raising a weak leader’s own signal preserves a weak
+lead, yet awarding one object to a highest-valued bidder with ties going to bidder one admits no
+ex-post truthful prices because bidder two loses at t = 1. -/
 theorem weak_crossing :
     (∀ i r, 0 ≤ worth i r) ∧ allIncreasing worth ∧ Highest worth winner ∧
     weakTop worth ∧ ¬ TopCrossing worth ∧ ¬ ∃ p, EPIC (utility worth) (award winner) p := by

@@ -79,7 +79,10 @@ theorem implementable_of_laws (h : MeasurableSingletonClass T ∨ Measurable (gr
   obtain ⟨hp,he,hi,_,hpos⟩ := profitable_permLaw h S σ hg
   exact hpos.not_ge (hl _ hp he hi)
 
-/-- With measurable singletons or measurable gain and measurable prices whenever implementation is possible, the equal-marginal law test with integrable gain characterizes quasilinear implementation. -/
+/-- If singletons or gross gains are measurable and truthful prices can be chosen measurably
+whenever they exist, real prices can make honesty maximize value minus price exactly when every
+joint probability law giving truth and report the same distribution and having integrable gross
+gain has nonpositive expected gain. -/
 theorem laws_iff (h : MeasurableSingletonClass T ∨ Measurable (gross U))
     (hm : Implementable U → ∃ p, Measurable p ∧ Honest U p) :
     Implementable U ↔ NoProfitableLaw U := by
@@ -87,7 +90,10 @@ theorem laws_iff (h : MeasurableSingletonClass T ∨ Measurable (gross U))
   obtain ⟨p,hp,hh⟩ := hm hi
   exact noProfitableLaw_of_honest hh hp
 
-/-- On any discrete measurable type space, a real quasilinear table is implementable exactly when every equal-marginal probability law with integrable gross gain has nonpositive expected gain. -/
+/-- For any real private values on a type space where every subset is measurable, real charges can
+make honesty maximize value minus charge exactly when every joint probability law giving truth and
+report the same distribution and having integrable gross gain has nonpositive expected gain
+(4.2.2). -/
 theorem discrete_iff [DiscreteMeasurableSpace T] (U : Table T ℝ) :
     Implementable U ↔ NoProfitableLaw U := by
   apply laws_iff (.inl inferInstance)

@@ -11,8 +11,9 @@ namespace Vohra.FlowFigures.Figure34
 open Network Network.Flow Vertex
 noncomputable section
 
-/-- At unit supply and demand, three row constraints of Figure 3.4 determine the
-fourth for every real vector of arc quantities. -/
+/-- For real flows on only arcs s→x, s→y, x→y, x→t and y→t, the four balance equations for
+one unit from s to t hold exactly when s sends one unit and inflow equals outflow at x and
+y. -/
 theorem conservation (z : Fin 5 → ℝ) :
     N.mulVec z = demand s t ↔ z 0 + z 1 = 1 ∧ z 0 = z 2 + z 3 ∧ z 4 = z 1 + z 2 := by
   constructor
@@ -26,8 +27,9 @@ theorem conservation (z : Fin 5 → ℝ) :
     funext i
     cases i <;> norm_num [Matrix.mulVec,dotProduct,N,demand,Fin.sum_univ_succ] <;> linarith
 
-/-- For Figure 3.4 nonnegativity and the three independent balance equations on
-the five arc quantities are equivalent to membership in the unit-flow polyhedron. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t and no capacity limits, a real flow vector
+gives a feasible unit flow from s to t exactly when all entries are nonnegative, s sends
+one unit and inflow equals outflow at x and y. -/
 theorem unit_iff (z : Fin 5 → ℝ) :
     table edge z ∈ unit ↔
       0 ≤ z ∧ z 0 + z 1 = 1 ∧ z 0 = z 2 + z 3 ∧ z 4 = z 1 + z 2 := by
@@ -42,8 +44,9 @@ private theorem supported {f : Flow Vertex} (h : f ∈ unit) : OnArcs edge f :=
 
 def mixture (a b c : ℝ) := a • route viaX + b • route viaXY + c • route viaY
 
-/-- Sending a, b and c units down the three paths costs 9a+16b+17c and loads
-the five arcs in the order sx, sy, xy, xt, yt as a+b, c, b, a, b+c. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t costing 1, 5, 3, 8 and 12 respectively, real
+amounts a, b and c on s→x→t, s→x→y→t and s→y→t give arc loads (a+b,c,b,a,b+c) in that order
+and cost 9a+16b+17c. -/
 theorem route_amounts (a b c : ℝ) :
     entries edge (mixture a b c) = ![a+b,c,b,a,b+c] ∧
     expense w (mixture a b c) = 9*a + 16*b + 17*c := by
@@ -65,8 +68,9 @@ private theorem table_mixture (a b c : ℝ) :
   have hz (p : Quiver.Path s t) : route p i j = 0 := supported (path_feasible p) i j he
   simp [mixture,hz]
 
-/-- Every nonnegative real unit flow in Figure 3.4 is the convex combination of
-the three simple path flows with weights given by its xt, xy and sy quantities. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t and no capacity limits, the nonnegative real
+unit flows from s to t are exactly the weighted averages of the unit flows on s→x→t,
+s→x→y→t and s→y→t with weights given by the loads on x→t, x→y and s→y respectively. -/
 theorem decompose (f : Flow Vertex) :
     f ∈ unit ↔ 0 ≤ f x t ∧ 0 ≤ f x y ∧ 0 ≤ f s y ∧
       f x t + f x y + f s y = 1 ∧ f = mixture (f x t) (f x y) (f s y) := by
@@ -92,16 +96,17 @@ theorem decompose (f : Flow Vertex) :
     all_goals norm_num
     all_goals linarith
 
-/-- In Figure 3.4 even a signed linear combination of the three routes determines
-all three amounts uniquely. -/
+/-- For the routes s→x→t, s→x→y→t and s→y→t in Figure 3.4, two triples of real shipment
+amounts, even signed ones, coincide whenever they produce the same flow on every arc. -/
 theorem unique_amounts {a b c a' b' c' : ℝ} (h : mixture a b c = mixture a' b' c') :
     a = a' ∧ b = b' ∧ c = c' := by
   have he := congrArg (entries edge) h
   rw [(route_amounts _ _ _).1,(route_amounts _ _ _).1] at he
   exact ⟨congrFun he 3,congrFun he 2,congrFun he 1⟩
 
-/-- For any feasible real unit flow, cost above nine is seven times its xy
-quantity plus eight times its sy quantity. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t costing 1, 5, 3, 8 and 12 respectively and no
+capacity limits, each nonnegative real unit flow from s to t costs 9 plus seven times its
+x→y flow and eight times its s→y flow. -/
 theorem excess {f : Flow Vertex} (h : f ∈ unit) :
     expense w f = 9 + 7 * f x y + 8 * f s y := by
   obtain ⟨_,_,_,hsum,he⟩ := (decompose _).mp h
@@ -109,8 +114,9 @@ theorem excess {f : Flow Vertex} (h : f ∈ unit) :
     expense w f = _ := congrArg (expense w) he
     _ = _ := ((route_amounts _ _ _).2).trans (by linarith)
 
-/-- With the Figure 3.4 costs in page 26's arc order, a feasible nonnegative
-real vector has objective at least nine and equality exactly at (1,0,0,1,0). -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t costing 1, 5, 3, 8 and 12 respectively and no
+capacity limits, every nonnegative real flow vector sending one unit from s to t costs at
+least 9, with equality exactly at (1,0,0,1,0) in that arc order. -/
 theorem vector_minimum (z : Fin 5 → ℝ) (hz : 0 ≤ z) (hb : N.mulVec z = demand s t) :
     9 ≤ dotProduct ![1,5,3,8,12] z ∧
     (dotProduct ![1,5,3,8,12] z = 9 ↔ z = ![1,0,0,1,0]) := by
@@ -130,8 +136,9 @@ theorem vector_minimum (z : Fin 5 → ℝ) (hz : 0 ≤ z) (hb : N.mulVec z = dem
     rw [he]
     norm_num
 
-/-- In Figure 3.4 the only minimum-cost real nonnegative unit flow sends the
-whole unit along s → x → t, attaining the cost nine of the indivisible route. -/
+/-- With only arcs s→x, s→y, x→y, x→t and y→t costing 1, 5, 3, 8 and 12 respectively and no
+capacity limits, the unique cheapest nonnegative real unit flow from s to t sends the whole
+unit along s→x→t. -/
 theorem minimum (f : Flow Vertex) :
     f ∈ unit ∧ (∀ g ∈ unit, expense w f ≤ expense w g) ↔ f = route viaX := by
   have hf : route viaX ∈ unit := path_feasible viaX

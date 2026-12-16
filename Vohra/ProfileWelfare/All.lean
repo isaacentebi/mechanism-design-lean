@@ -19,16 +19,18 @@ maximizer passes the exhaustive efficiency check. -/
 theorem efficientMarket_ok : inefficient (efficientMarket M) = none :=
   (inefficient_iff _).mpr (efficientRule_efficient M)
 
-/-- For finite rational private values and quasilinear payoffs, a successful
-efficiency check guarantees no profitable deviation under the computed pivot
-charges, which are nonnegative even for signed values. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with rational private values of either sign, if the efficiency check passes,
+computed Clarke pivot charges are nonnegative and no bidder can increase value minus charge by
+changing their report alone. -/
 theorem pivot_audit (h : inefficient M = none) :
     profitable M (pivot M) = none ∧ ∀ i r, 0 ≤ pivot M i r :=
   ⟨(profitable_iff _ _).mpr (pivot_truthful M h), pivot_nonnegative M⟩
 
-/-- With finite nonnegative rational private values and quasilinear bidders
-whose outside option is zero, the computed allocation and pivot charges
-pass all three checks and never subsidize a bidder. -/
+/-- For a finite table listing all feasible outcomes and all combinations of a shared report set
+for bidders with nonnegative rational private values, the computed welfare maximizer and Clarke
+pivot charges maximize total value, make truth weakly dominant, charge no negative amounts and
+give every truthful bidder value minus charge at least zero at every profile. -/
 theorem efficientMarket_vcg (hv : ∀ i t a, 0 ≤ M.value i t a) :
     let E := efficientMarket M
     inefficient E = none ∧ profitable E (pivot E) = none ∧

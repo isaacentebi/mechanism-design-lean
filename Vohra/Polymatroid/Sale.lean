@@ -58,9 +58,11 @@ theorem reserve_sorted (hw : Monotone w) : StrictMono (reserveScore w) := by
   unfold reserveScore
   split_ifs <;> linarith
 
-/-- With i.i.d. full-support draws and nondecreasing scores, breaking ties by higher type and
-excluding negative scores gives a monotone optimum of (6.11) whose mass-weighted vector is an
-extreme optimum even without monotonicity. -/
+/-- For n ≥ 1 bidders drawing independently from one finite ordered type distribution with positive
+probabilities and common nondecreasing scores, awarding one object at the highest nonnegative score,
+favoring higher types then sharing equally and withholding if none qualify, gives a nondecreasing
+extreme optimum for expected score whose probability-weighted chances remain an extreme optimum
+without monotonicity. -/
 theorem regular_greedy (law : Common F f) (i : I) (hw : Monotone w) :
     let n := Fintype.card I
     let a := chances F (reserveScore w) i

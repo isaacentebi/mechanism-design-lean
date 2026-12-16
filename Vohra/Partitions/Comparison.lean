@@ -49,9 +49,10 @@ private theorem distribution_supply (δ : Assignment I G → ℝ) (b : Finset G)
   intro a _
   rw [← sum_mul, sum_filter, point_supply]
 
-/-- For finite buyers and goods with zero value for nothing, every
-fractional CAP3 allocation projects to CAP2 with exactly the same welfare
-after deleting the empty-bundle columns. -/
+/-- For finitely many buyers and goods with real bundle values and zero value for nothing, if
+nonnegative weights totaling at most one on whole assignments with unsold goods allowed cover
+each buyer’s nonnegative bundle quantities totaling at most one, grouping those assignments by
+partition and dropping empty bundles preserves welfare and satisfies CAP2. -/
 theorem cap3_projection (empty : ∀ i, v i ∅ = 0) {y : I → Finset G → ℝ}
     {δ : Assignment I G → ℝ} (h : Relaxation held y δ) :
     Feasible (nonemptyBids y) (distribution δ) ∧

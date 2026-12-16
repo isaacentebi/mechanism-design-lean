@@ -46,9 +46,10 @@ theorem Triangles.potential (h : Triangles S (integral v g)) : Potential S v g :
   refine ⟨integral v g a, fun s hs t ht => ?_⟩
   linarith [h a ha s hs t ht, h a ha t ht a ha, h a ha a ha a ha]
 
-/-- With convex types, private values affine in type and the two-cycle
-condition, implementation, zero triangle integrals and equality of all
-polygonal integrals with the same endpoints are equivalent. -/
+/-- On a convex set of types in a real vector space with affine private values, if no pair gains
+in total by swapping outcomes, real charges can make honesty maximize value minus charge exactly
+when integrals along polygonal paths depend only on their endpoints, or equivalently when every
+triangle has zero integral (4.4.2). -/
 theorem polygon_iff (hS : Convex ℝ S) (hv : AffineValues S v) (h : Pairwise S v g) :
     (Implementable (restricted S v g) ↔ Triangles S (integral v g)) ∧
     (Triangles S (integral v g) ↔ Polygonal S (integral v g)) := by

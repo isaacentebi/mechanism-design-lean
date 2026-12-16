@@ -63,17 +63,20 @@ theorem optimal_payments (i : Bool) :
   constructor <;> funext ⟨v,j⟩ <;> fin_cases v <;> fin_cases j <;>
     norm_num [tariff_eq, sum_filter, sum2, four, level]
 
-/-- With one unit, two bidders and the four-type joint law, filling to
-exhaustion earns 25/16, withholding negative printed scores earns 7/8 and
-the true optimum earns 101/64. -/
+/-- For one divisible unit and two independent bidders whose private (unit value, capacity) pairs
+(1, 1), (1, 2), (2, 1) and (2, 2) have probabilities 1/8, 3/8, 1/4 and 1/4, serving the highest
+printed scores first with equal shares at ties and discrete envelope charges earns 25/16 when
+filling supply, 7/8 when skipping negative scores and 101/64 when skipping scores below −1. -/
 theorem one_receipts :
     receipts 1 (-6) = 25/16 ∧ receipts 1 0 = 7/8 ∧ receipts 1 (-1) = 101/64 := by
   simp only [revenue (Q := 1) (by norm_num), conditional_table]
   norm_num [one_interim, sum4, f, four]
 
-/-- With two units, two bidders and the four-type joint law, filling to
-exhaustion earns 21/8, withholding negative printed scores earns 7/4 and
-the true optimum earns 87/32. -/
+/-- For two divisible units and two independent bidders whose private (unit value, capacity) pairs
+(1, 1), (1, 2), (2, 1) and (2, 2) have probabilities 1/8, 3/8, 1/4 and 1/4, serving the highest
+printed scores first up to capacity with equal shares at ties and discrete envelope charges earns
+21/8 when filling supply, 7/4 when skipping negative scores and 87/32 when skipping scores below
+−1. -/
 theorem two_receipts :
     receipts 2 (-6) = 21/8 ∧ receipts 2 0 = 7/4 ∧ receipts 2 (-1) = 87/32 := by
   simp only [revenue (Q := 2) (by norm_num), conditional_table]

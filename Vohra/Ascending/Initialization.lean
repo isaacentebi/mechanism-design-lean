@@ -12,9 +12,10 @@ namespace Vohra.Ascending
 open Finset Efficiency.Packages
 noncomputable section
 
-/-- At normalized nonnegative prices, the displayed reduced DRP always
-admits nonnegative price changes if RP is infeasible. With no compatible
-supply this certificate alone need not improve the actual DP3 objective. -/
+/-- For finitely many buyers and bundles, a finite nonempty set of assignments and nonnegative
+real values and personalized prices with the empty bundle free and worth zero, the restricted
+allocation problem is infeasible exactly when the alternative system testing only revenue
+maximizers that assign best bundles or nothing admits nonnegative price changes. -/
 theorem nonnegative_alternative {I A B : Type} [Fintype I] [Fintype A] [Nonempty A]
     [Fintype B] [Nonempty B] [DecidableEq I] [DecidableEq B]
     {m : A → I → B} {e : B} {v p : I → B → ℝ} (hv : Normal e v) (hp : Normal e p) :
@@ -51,8 +52,9 @@ theorem high_normal : Normal false high := by
   refine ⟨?_, fun _ => rfl⟩
   rintro _ (_|_) <;> norm_num [high, quote]
 
-/-- At zero prices even a strictly positive bidder can already receive
-a demanded allocation, so strict initial overdemand is not automatic. -/
+/-- For a buyer valuing one good at one and nothing at zero, selling at zero already clears the
+market without overdemand when the buyer maximizes value minus price and the seller may withhold
+the good. -/
 theorem zero_clears : Clears give values 0 true ∧ ¬Overdemand give false values 0 := by
   have clear : Clears give values 0 true := by
     refine ⟨supplies_iff.mpr (by simp [sales]), fun i => demands_iff.mpr ?_⟩
@@ -71,9 +73,10 @@ private theorem current : bound give values high = 2 := by
   simp [sales, ← buy]
   norm_num [values, high, quote, give]
 
-/-- A single bidder values the item at one but faces price two. RP
-is infeasible and reduced DRP has a nonnegative certificate. Nevertheless
-no weak increase in quoted prices can lower the true price bound. -/
+/-- If a buyer values one good at one and nothing at zero and the seller may withhold it,
+quoting two for the good and zero for nothing makes the seller want to sell and the buyer
+decline, yet testing only revenue maximizers assigning a best bundle or nothing allows
+nonnegative price changes even though none lowers the actual welfare bound. -/
 theorem overpriced :
     Market give false values ∧ Normal false high ∧
     (¬∃ y δ, RP give false values high y δ) ∧

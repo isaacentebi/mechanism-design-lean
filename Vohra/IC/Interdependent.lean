@@ -36,8 +36,9 @@ private theorem ordered_key {B : Type} [LinearOrder B] (v q : S → ℝ)
     constructor <;> linarith [mul_nonneg (sub_nonneg.mpr l) (sub_nonneg.mpr o),
       mul_nonneg (sub_nonneg.mpr n) (sub_nonneg.mpr m)]
 
-/-- For marginal value times quantity, a private real value need not
-identify a unique signal. Quantities may vary arbitrarily at equal values. -/
+/-- For any set of signals with real marginal values and quantities, real charges can make honesty
+maximize marginal value times quantity minus charge exactly when quantity never falls as marginal
+value strictly rises, with no restriction between signals of equal value. -/
 theorem marginal_iff (v q : S → ℝ) :
     Implementable (fun t r => v t * q r) ↔ ∀ s t, v s < v t → q s ≤ q t := by
   classical
@@ -68,6 +69,9 @@ def EPIC (v : I → (I → S) → A → ℝ) (g : (I → S) → A)
     (p : I → (I → S) → ℝ) : Prop :=
   ∀ i r, Honest (conditional v g i r) (fun s => p i (update r i s))
 
+/-- For agents sharing a nonempty signal set with possibly interdependent values, real charges can
+make truth maximize value minus charge against truthful opponents exactly when each agent admits
+such charges separately for every fixed profile of other signals. -/
 theorem epic_iff [Nonempty S] (v : I → (I → S) → A → ℝ) (g : (I → S) → A) :
     (∃ p, EPIC v g p) ↔ ∀ i r, Implementable (conditional v g i r) := by
   constructor
@@ -79,9 +83,10 @@ theorem epic_iff [Nonempty S] (v : I → (I → S) → A → ℝ) (g : (I → S)
     intro i r t s
     simpa [conditional] using hp i (update r i x) t s
 
-/-- With interdependent values, any nonempty common signal set and
-quasilinear utility, ex-post truthful charges exist exactly when every
-agent's graph at every fixed profile of other true signals has no negative cycle. -/
+/-- For agents sharing a nonempty signal set with possibly interdependent values, real charges
+based on all reports can make truth maximize value minus charge against truthful opponents exactly
+when each agent’s gross losses sum to at least zero on every finite reporting cycle at fixed other
+signals (4.27). -/
 theorem epic_cycles [Nonempty S] (v : I → (I → S) → A → ℝ) (g : (I → S) → A) :
     (∃ p, EPIC v g p) ↔ ∀ i r, NoNegative (arc (conditional v g i r)) := by
   simp only [epic_iff, rochet]
@@ -94,9 +99,10 @@ def ByValue (v : Marginal I S) (q : (I → S) → I → ℝ) :=
   ∀ i r s t, v i (update r i s) < v i (update r i t) →
     q (update r i s) i ≤ q (update r i t) i
 
-/-- With quasilinear utility and value linear in own quantity, ex-post
-truthful charges exist exactly when quantity never falls as the agent's
-marginal value strictly rises at fixed other signals. -/
+/-- For any agents sharing a nonempty signal set with marginal values that may depend on all
+signals, real charges can make honesty maximize marginal value times own quantity minus charge
+against truthful opponents exactly when each agent’s quantity never falls as its marginal value
+strictly rises with other signals fixed (4.5.1). -/
 theorem epic_value [Nonempty S] (v : Marginal I S) (q : (I → S) → I → ℝ) :
     (∃ p, EPIC (utility v) q p) ↔ ByValue v q := by
   rw [epic_iff]
@@ -108,9 +114,10 @@ variable [LinearOrder S] [Nonempty S] {v : Marginal I S}
 def Increasing (v : Marginal I S) :=
   ∀ i r, StrictMono fun t => v i (update r i t)
 
-/-- Theorem 4.5.1 on an ordered signal line. For strictly increasing own
-marginal values at each fixed profile of others, ex-post truthful charges
-exist exactly when the quantity rule is nondecreasing in each own signal. -/
+/-- For agents sharing a nonempty linearly ordered signal set with marginal values strictly
+increasing in own signal at fixed other signals, real charges can make honesty maximize marginal
+value times own quantity minus charge against truthful opponents exactly when raising just one’s
+own signal never reduces one’s quantity (4.5.1). -/
 theorem epic_mono (hv : Increasing v) (q : (I → S) → I → ℝ) :
     (∃ p, EPIC (utility v) q p) ↔ ∀ i r, Monotone (fun t => q (update r i t) i) := by
   rw [epic_value]
@@ -130,9 +137,10 @@ def TopCrossing (v : Marginal I S) :=
   ∀ i r s t, s < t → (∀ j, v j (update r i s) ≤ v i (update r i s)) →
     ∀ j, j ≠ i → v j (update r i t) < v i (update r i t)
 
-/-- For one object and strictly increasing own marginal values on a signal
-line, an efficient rule is ex-post implementable if every weakly top
-bidder becomes strictly top after raising its own signal, with arbitrary ties. -/
+/-- For bidders sharing a nonempty linearly ordered signal set, with losing worth zero and winning
+values strictly increasing in own signal, any sale of one object to a highest-value bidder allows
+charges making truth maximize value minus charge against truthful rivals if raising a weak
+leader’s signal alone always makes that bidder the sole leader (4.5.3). -/
 theorem top_crossing (hv : Increasing v) (hc : TopCrossing v)
     {winner : (I → S) → I} (high : Highest v winner) :
     ∃ p, EPIC (utility v) (award winner) p := by

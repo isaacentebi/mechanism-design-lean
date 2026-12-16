@@ -64,11 +64,13 @@ theorem per_bidder_failure {Q c : ℝ} (hQ : Q = 1 ∨ Q = 2) (hc : c = -1 ∨ c
     norm_num [a, b, d, e, one_receipts.2.1, one_receipts.2.2,
       two_receipts.2.1, two_receipts.2.2]
 
-/-- With two independent bidders of joint masses 1/8, 3/8, 1/4, 1/4,
-one or two divisible units, no capacity inflation and outside option zero,
-distinct strictly increasing printed scores give a suboptimal sale whether
-it fills supply or stops at zero, and the printed bound fails at both
-the true optimum and the sale maximizing the printed objective. -/
+/-- For two independent risk-neutral bidders whose private (unit value, capacity) pairs (1, 1),
+(1, 2), (2, 1) and (2, 2) have probabilities 1/8, 3/8, 1/4 and 1/4, with quasilinear payoffs up to
+capacity, no overstating capacity, Bayesian truthfulness and interim participation at zero,
+serving the distinct increasing printed scores highest first with equal shares for identical
+reports misses the optimum of 101/64 for one divisible unit or 87/32 for two whether supply is
+exhausted or negative scores are skipped, and each bidder’s expected envelope payment exceeds the
+printed bound at both the true and printed optima (6.5.11 and 6.5.12). -/
 theorem two_bidder_capacity {Q : ℝ} (hQ : Q = 1 ∨ Q = 2) :
     StrictMono w ∧ Function.Injective w ∧ Monotone (score f) ∧
     Optimum F Q (sale Q (-1)) (charges (sale Q (-1))) ∧

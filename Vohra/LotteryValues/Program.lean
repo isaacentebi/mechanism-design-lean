@@ -9,9 +9,10 @@ namespace Vohra.LotteryValues.Program
 open Optimal IC Finset LotteryValues Border
 noncomputable section
 
-/-- In OPT1 with a zero-price dummy and positive weight at every real
-    type, every maximum over adjacent truthful prices for the fixed
-    finite allocation binds the downward constraint at each step. -/
+/-- For finitely many ordered types with fixed expected values, a lowest dummy with zero own value
+and price, and nonnegative weights positive on real types, unrestricted prices maximizing revenue
+under both neighbor checks for expected value minus price make each higher type indifferent to
+reporting one step lower, including the step to the dummy (OPT1, 6.2.4). -/
 theorem opt1_binding {T : Type} [Fintype T] [LinearOrder T]
     {U : Table T ℝ} {p f : T → ℝ} {b : T} (bottom : ∀ s, b ≤ s)
     (dummy : U b b = 0) (zero : p b = 0) (ok : Adjacent U p)
@@ -36,8 +37,9 @@ theorem opt1_binding {T : Type} [Fintype T] [LinearOrder T]
   rw [eq]
   exact prices_step U
 
-/-- With one positive objective coefficient, the three hypotheses printed
-    before Theorem 6.2.7 allow an infeasible program. -/
+/-- A single nonnegative variable with weight and objective coefficient 1 and tail bound −1 has
+nonincreasing bounds and nondecreasing return per unit of weight but no feasible value under the
+three printed hypotheses of Theorem 6.2.7. -/
 theorem three_hypotheses :
     ∃ a b c : Fin 1 → ℝ, Antitone b ∧ (∀ t, 0 < a t) ∧
       Monotone (fun t => c t / a t) ∧ (∀ t, 0 < c t) ∧ ¬∃ x, Chain a b x :=

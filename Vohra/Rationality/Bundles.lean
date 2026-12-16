@@ -50,8 +50,9 @@ theorem utility_le (i : I) (z : Bundle K) :
     utility p x y s z ≤ plane p x y s i z :=
   inf'_le _ (mem_univ i)
 
-/-- The minimum of the finitely many supporting affine functions is a concave
-utility on all nonnegative bundles, for arbitrary real levels, prices and slopes. -/
+/-- For a finite nonempty set of observations on finitely many goods, taking the minimum over
+observations of the assigned value plus a real factor times the cost change from that purchase
+at its prices gives a concave utility on nonnegative bundles. -/
 theorem utility_concave : ConcaveOn ℝ (Set.Ici (0 : Bundle K)) (utility p x y s) := by
   refine ⟨fun _ hu _ hv _ _ ha hb _ => nonneg_mix hu hv ha hb, ?_⟩
   intro u _ v _ a b ha hb e
@@ -67,6 +68,10 @@ theorem utility_concave : ConcaveOn ℝ (Set.Ici (0 : Bundle K)) (utility p x y 
 
 variable {p x y s}
 
+/-- For a finite nonempty set of observations on finitely many goods, if each assigned value
+is at most every starting value plus the change in cost at starting prices times the starting
+observation’s factor, the minimum of those upper bounds equals the assigned value at each
+purchase. -/
 theorem utility_interpolates (h : ∀ i j, y j - y i ≤ s i * costGap p x i j) (j : I) :
     utility p x y s (x j) = y j := by
   apply le_antisymm
@@ -88,8 +93,10 @@ theorem utility_mono (hp : ∀ i, 0 ≤ p i) (hs : ∀ i, 0 ≤ s i) :
     sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (huv k) (hp i k)
   exact add_le_add_right (mul_le_mul_of_nonneg_left (sub_le_sub he le_rfl) (hs i)) _
 
-/-- Positive row multipliers and a positive sum of prices in each observation
-give a strictly better nonnegative bundle in every neighborhood of each bundle. -/
+/-- For a finite nonempty set of observations on finitely many goods with a positive price sum
+and positive factor at each observation, the minimum of the assigned values plus the
+corresponding scaled cost changes at those prices gives every nonnegative bundle arbitrarily
+close, strictly better nonnegative alternatives. -/
 theorem utility_nonsatiated (hp : ∀ i, 0 < ∑ k, p i k) (hs : ∀ i, 0 < s i) :
     Nonsatiated (utility p x y s) := by
   intro w hw N hN

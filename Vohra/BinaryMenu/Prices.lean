@@ -26,9 +26,9 @@ private theorem price_bound {r : A → ℝ} (hp : Honest (table v g) (r ∘ g))
     linarith
   exact ⟨⟨_, bound⟩, le_csInf ⟨_, t, ht, rfl⟩ bound⟩
 
-/-- For any real private values with just a and b offered, outcome prices make
-truth optimal under quasilinear payoffs exactly when both arc infima are finite
-and the extra charge for b lies between the negated reverse arc and the forward arc. -/
+/-- If precisely a and b are attainable, honesty maximizes private value minus outcome price
+exactly when b’s price minus a’s lies between two finite bounds inclusive, the supremum of b’s
+value advantage among types assigned a and the infimum among types assigned b. -/
 theorem price_iff (hg : range g = {a, b}) (r : A → ℝ) :
     Honest (table v g) (r ∘ g) ↔
       BddBelow (differences v g a b) ∧ BddBelow (differences v g b a) ∧
@@ -49,9 +49,10 @@ theorem price_iff (hg : range g = {a, b}) (r : A → ℝ) :
     · have le : outcomeArc v g a b ≤ v t b - v t a := csInf_le ab ⟨t, ht, rfl⟩
       linarith
 
-/-- With real private values, quasilinear utility, just a and b offered and
-all pairwise tests passing, the truthful report charges are precisely outcome
-prices with the extra charge for b in the closed interval of arc bounds. -/
+/-- If only a and b are attainable and no pair gains in total by swapping them, honesty maximizes
+private value minus charge exactly when charges depend only on the outcome and b’s extra price
+lies between the supremum of its value advantage among types getting a and the infimum among types
+getting b, inclusive. -/
 theorem all_charges (hg : range g = {a, b}) (h : Geometry.Pairwise univ v g) (p : T → ℝ) :
     Honest (table v g) p ↔ ∃ r : A → ℝ, p = r ∘ g ∧
       r b - r a ∈ Icc (-outcomeArc v g b a) (outcomeArc v g a b) := by
@@ -86,9 +87,10 @@ theorem price_endpoints (h : Geometry.Pairwise univ v g) (ha : a ∈ range g) (h
     have le : v u b - v u a ≤ z := hz ⟨u, hu, rfl⟩
     linarith
 
-/-- If exactly two distinct outcomes are offered and every pair of private
-types passes, the possible truthful quasilinear price differences form the
-entire nonempty closed interval of arc bounds, including both endpoints. -/
+/-- If exactly two distinct outcomes a and b are attainable and no pair of types gains in total by
+swapping them, the extra price of b that makes honesty maximize private value minus price can take
+every value from the supremum of b’s advantage among types getting a to the infimum among types
+getting b, including both endpoints. -/
 theorem price_interval (hg : range g = {a, b}) (ab : a ≠ b)
     (h : Geometry.Pairwise univ v g) :
     (Icc (-outcomeArc v g b a) (outcomeArc v g a b)).Nonempty ∧
@@ -114,9 +116,9 @@ theorem constant_iff (hg : (range g).Subsingleton) (p : T → ℝ) :
   have eq (s t : T) : g s = g t := hg (mem_range_self s) (mem_range_self t)
   exact ⟨fun hp s t => taxation hp (eq s t), fun he t s => by rw [table, table, eq s t, he s t]⟩
 
-/-- On any private type space with real values and at most two
-outcomes ever assigned, unrestricted quasilinear charges make truth optimal
-exactly when no pair gains in combined value by swapping outcomes. -/
+/-- With other reports fixed and at most two outcomes ever assigned, on any set of private types,
+even an empty one, real charges can make honesty maximize value minus charge exactly when swapping
+any two types’ outcomes never raises their combined value (page 45). -/
 theorem binary_iff (few : (range g).encard ≤ 2) :
     Implementable (table v g) ↔ Geometry.Pairwise univ v g := by
   constructor
@@ -133,9 +135,9 @@ theorem binary_iff (few : (range g).encard ≤ 2) :
     obtain ⟨_, _, hr, _⟩ := ne
     exact ⟨_, hr⟩
 
-/-- On any subset of private types, including infinite or nonconvex subsets,
-a rule taking at most two values there admits truthful quasilinear charges
-exactly when all pairwise swaps on that subset pass. -/
+/-- On any subset of private types where at most two outcomes are assigned, real charges can make
+honesty maximize value minus charge exactly when no pair in that subset can raise its combined
+value by swapping outcomes. -/
 theorem restricted_iff {S : Set T} (few : (g '' S).encard ≤ 2) :
     Implementable (Geometry.restricted S v g) ↔ Geometry.Pairwise S v g := by
   have test := binary_iff (v := S.domRestrict v) (g := S.domRestrict g)
@@ -143,10 +145,10 @@ theorem restricted_iff {S : Set T} (few : (g '' S).encard ≤ 2) :
   exact test.trans ⟨fun h s hs t ht => h ⟨s, hs⟩ trivial ⟨t, ht⟩ trivial,
     fun h s _ t _ => h _ s.property _ t.property⟩
 
-/-- For any agents with real private values and a common type space, if
-each agent can induce at most two outcomes at fixed rival reports, unrestricted
-quasilinear charges implement the rule in dominant strategies exactly when
-every such pairwise test passes. -/
+/-- For agents sharing any type space and earning private value minus charge, if each can induce
+at most two outcomes at fixed rival reports, real charges can make honesty dominant exactly when
+no two types of any agent can raise their combined value by swapping outcomes at any fixed rival
+reports (page 45). -/
 theorem dominant_iff [DecidableEq I] (w : I → T → A → ℝ) (f : (I → T) → A)
     (few : ∀ i r, (range fun t => f (Function.update r i t)).encard ≤ 2) :
     (∃ P, DSIC w f P) ↔

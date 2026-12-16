@@ -15,8 +15,9 @@ variable {V : Type} [Quiver V] {i x y : V}
 
 def SimpleCycle (p : Path i i) := 0 < p.length ∧ p.vertices.dropLast.Nodup
 
-/-- In a directed graph, a finite closed walk through two vertices splits
-at those vertices into opposite walks preserving the total number of arcs. -/
+/-- Given two vertices on a finite closed walk in any directed graph, there are walks
+between them in both directions whose combined length in arcs equals the length of the
+original walk. -/
 theorem split_closed (p : Path i i) (hx : x ∈ p.vertices) (hy : y ∈ p.vertices) :
     ∃ a : Path x y, ∃ b : Path y x, a.length + b.length = p.length := by
   obtain ⟨l, r, rfl⟩ := p.exists_eq_comp_of_mem_vertices hx
@@ -33,8 +34,9 @@ theorem split_closed (p : Path i i) (hx : x ∈ p.vertices) (hy : y ∈ p.vertic
   refine ⟨a,b,?_⟩
   rw [← Path.length_comp, ← eq, Path.length_comp, Path.length_comp, Nat.add_comm]
 
-/-- On any directed graph, strong connectivity is equivalent to a finite
-closed walk through every pair of distinct vertices, allowing repetitions. -/
+/-- In a directed graph of any size, every vertex can reach every other by a finite walk
+exactly when each pair of distinct vertices lies on some finite closed walk, allowing
+repeated vertices and arcs. -/
 theorem connected_iff_closed :
     Connected V ↔ ∀ x y : V, x ≠ y →
       ∃ i : V, ∃ p : Path i i, x ∈ p.vertices ∧ y ∈ p.vertices := by
@@ -83,8 +85,9 @@ def fromHub : (v : Vertex) → Path hub v
   | right => .cons .nil Arc.hr
   | hub => .nil
 
-/-- On the three-vertex bidirected path, every vertex can reach every
-other vertex but no simple directed cycle contains both endpoints. -/
+/-- On three vertices in a line with an arc each way between neighbors, every vertex can
+reach every other but no directed cycle with distinct vertices before the final return
+contains both endpoints. -/
 theorem no_common_simple_cycle :
     Connected Vertex ∧
     ¬∃ i : Vertex, ∃ p : Path i i, SimpleCycle p ∧

@@ -138,7 +138,9 @@ theorem support_iff (f : Beliefs T S) (t : T) (b : T → ℝ) :
   unfold mean
   linarith
 
-/-- With finitely many types and opponent states, the cone condition is equivalent to offering each type a real lottery costing it zero in expectation and costing every other type at least one. -/
+/-- For finitely many types each with a conditional probability distribution over finitely many
+opponent states, every type has an unrestricted state-dependent charge averaging zero for it and at
+least 1 for every other type exactly when no type’s distribution is a mixture of the others. -/
 theorem cone_iff_lotteries (f : Beliefs T S) :
     f.Cone ↔ ∀ t, ∃ p, f.mean t p = 0 ∧ ∀ u, u ≠ t → 1 ≤ f.mean u p := by
   classical

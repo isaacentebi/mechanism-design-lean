@@ -24,7 +24,10 @@ theorem ConvexValues.price_gap (hv : ConvexValues S v g) (hS : Convex ℝ S)
   unfold rent at eq
   linarith
 
-/-- On a convex type domain with convex private values lower semicontinuous along segments at the reports receiving each outcome, all truthful quasilinear charges differ by a constant. -/
+/-- For one quasilinear agent on a convex set in a real vector space, if each offered outcome’s
+private value is convex and cannot jump up along a segment at a type receiving it, any two truthful
+price schedules for the same rule differ by one constant across all types, including boundary
+types. -/
 theorem ConvexValues.revenue (hv : ConvexValues S v g) (hS : Convex ℝ S) :
     RevenueEquivalent (restricted S v g) := by
   classical
@@ -68,7 +71,10 @@ theorem glue_triangles_at (a : S)
   rw [align s hs, align t ht]
   linarith [hq _ ht _ hs]
 
-/-- On a convex domain with convex private values lower semicontinuous along segments at the reports receiving them, unrestricted truthful quasilinear charges exist exactly when every triangle through one fixed report can be priced truthfully. -/
+/-- For one quasilinear agent on a nonempty convex set in a real vector space, if each offered
+outcome’s private value is convex and cannot jump up along a segment at a type receiving it, real
+prices make the rule truthful exactly when every triangle with one fixed report as a vertex admits
+its own truthful prices, including triangles that collapse to a segment or point. -/
 theorem ConvexValues.triangles_at (hv : ConvexValues S v g) (hS : Convex ℝ S) (a : S) :
     Implementable (restricted S v g) ↔
       ∀ s ∈ S, ∀ t ∈ S, Implementable (restricted (convexHull ℝ {a.val, s, t}) v g) :=
@@ -77,7 +83,10 @@ theorem ConvexValues.triangles_at (hv : ConvexValues S v g) (hS : Convex ℝ S) 
       (hv.mono (hS.segment_subset a.property hs) (convex_segment _ _)).revenue
         (convex_segment _ _))⟩
 
-/-- On a convex domain with convex private values lower semicontinuous along segments at the reports receiving them, unrestricted truthful quasilinear charges exist exactly when every triangle, including degenerate ones, can be priced truthfully. -/
+/-- For one quasilinear agent on a convex set in a real vector space, if each offered outcome’s
+private value is convex and cannot jump up along a segment at a type receiving it, real prices make
+the rule truthful exactly when every triangle in the set admits its own truthful prices, including
+triangles that collapse to a segment or point. -/
 theorem ConvexValues.triangles (hv : ConvexValues S v g) (hS : Convex ℝ S) :
     Implementable (restricted S v g) ↔ OnTriangles S v g := by
   refine ⟨fun hi _ ha _ hb _ hc => restrict_implementation (triangle_subset hS ha hb hc) hi, ?_⟩

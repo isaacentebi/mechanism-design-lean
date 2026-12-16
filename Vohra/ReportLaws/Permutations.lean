@@ -97,7 +97,9 @@ private theorem honest_sum {U : Table T ℝ} {p : T → ℝ} (hp : Honest U p)
       linarith [hp (v i) (v (σ i))]
     _ = 0 := by rw [sum_sub_distrib, Equiv.sum_comp σ (fun i => p (v i)), sub_self]
 
-/-- On any private type space with real values and quasilinear utility, unrestricted charges implement truth exactly when no permutation of any finite subset increases total gross value. -/
+/-- For any set of private types with real values and other reports fixed, real charges can make
+honesty maximize value minus charge exactly when permuting the reports of any finite subset while
+leaving all others truthful never raises total gross value (4.2.2, footnote 5). -/
 theorem finite_permutation_iff (U : Table T ℝ) :
     Implementable U ↔ ∀ (S : Finset T) (σ : Equiv.Perm S), permGain U S σ ≤ 0 := by
   classical
@@ -121,7 +123,9 @@ theorem finite_permutation_iff (U : Table T ℝ) :
   obtain ⟨q,hn,hq⟩ := simplify (arc U) hc r
   exact le_trans (by simpa [arc] using hc q hn) hq
 
-/-- On a finite quasilinear table, some balanced lottery is profitable exactly when some deterministic permutation is profitable. -/
+/-- For finitely many equally weighted private types with real values, a random reporting plan
+with nonnegative probabilities summing to one in each row and column can raise total expected
+gross value exactly when a deterministic permutation of reports can. -/
 theorem profitable_balanced_iff [Fintype T] (U : Table T ℝ) :
     (∃ x, Balanced x ∧ 0 < grossGain U x) ↔
       ∃ σ : Equiv.Perm T, 0 < ∑ t, (U t (σ t) - U t t) := by
@@ -147,7 +151,9 @@ theorem profitable_balanced_iff [Fintype T] (U : Table T ℝ) :
   rw [← sum_add_sum_compl S, hz, add_zero, ← he] at hh
   exact hh
 
-/-- On a finite real table, any profitable balanced lottery implies a profitable balanced matrix with only zeros and ones. -/
+/-- For a finite table of real private values, if a nonnegative reporting matrix with each row and
+column summing to one raises total expected gross value, some matrix of zeros and ones with the
+same row and column sums also raises it (page 42). -/
 theorem integral_witness [Fintype T] {U : Table T ℝ} {x : Flow T}
     (hx : Balanced x) (hg : 0 < grossGain U x) :
     ∃ y, Balanced y ∧ (∀ s t, y s t = 0 ∨ y s t = 1) ∧ 0 < grossGain U y := by

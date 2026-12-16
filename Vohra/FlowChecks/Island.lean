@@ -37,7 +37,10 @@ private theorem from_source {v : Vertex} (p : Path s v) :
     cases e <;> simp [w] at ih ⊢
     exact ih
 
-/-- With just a cost-one arc from s to t and an unreachable two-node cycle costing minus one, the direct walk is shortest and its unit flow is extreme, yet nonnegative uncapacitated unit-flow costs are unbounded below. -/
+/-- On four distinct vertices with only arcs s→t, a→b and b→a costing 1, −1 and 0
+respectively, the direct walk is shortest at cost 1 and its unit flow is extreme, yet the
+unreachable cycle makes nonnegative real unit-flow costs unbounded below without capacity
+limits. -/
 theorem unreachable_cycle :
     ¬ Nonempty (Path s a) ∧ ¬ Nonempty (Path s b) ∧
     cost w cycle = -1 ∧ ¬ NoNegative w ∧

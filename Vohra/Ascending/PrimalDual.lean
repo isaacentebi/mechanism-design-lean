@@ -69,8 +69,11 @@ theorem Path.demand (env : Market m e v) (hp : Prices e v p) (h : Path m e v rul
   | refl => exact Subset.refl _
   | step path _ _ ih => exact ih.trans (demand_mono env.integer (path.prices env hp).integer _ i)
 
-/-- Theorem 5.4.3. Starting at zero, OD stays feasible for every
-sequence of choices. Overdemand holds exactly until a clearing allocation exists. -/
+/-- (Theorem 5.4.3) In a finite bundle market with at least one assignment, freedom to discard
+any buyer’s bundle and nonnegative integer values (zero for nothing), unit raises from zero on
+every demanded bundle of a minimally undersupplied group keep the overdemand problem feasible
+and leave a shortage exactly while no revenue maximizer gives everyone a best bundle by value
+minus price. -/
 theorem overdemand_until (env : Market m e v) (h : Path m e v rule 0 n p) :
     (∃ y δ z, OD m e v p y δ z) ∧
     (Overdemand m e v p ↔ ¬∃ a, Clears m v p a) ∧
@@ -129,14 +132,19 @@ theorem Finished.prices (env : Market m e v) (h : Finished m e v rule p a) :
   obtain ⟨n, path⟩ := h.1
   exact path.prices env (initial _ _)
 
-/-- Any completed primal-dual run from zero with nonnegative normalized
-integer values and free disposal reaches efficient welfare and optimal DP3 prices. -/
+/-- In a finite bundle market with at least one assignment, freedom to discard any buyer’s
+bundle and nonnegative integer values (zero for nothing), every run clearing after unit raises
+from zero on every demanded bundle of a minimally undersupplied group maximizes welfare and
+minimizes maximum receipts plus buyers’ best net payoffs. -/
 theorem Finished.optimal (env : Market m e v) (h : Finished m e v rule p a) :
     value m v univ = ∑ i, v i (m a i) ∧ Optimal m v (surplus v p) (revenue m p) p :=
   h.2.optimal env.values (h.prices env).normal
 
-/-- Every primal-dual run from zero stops after the sum of stand-alone
-maximum values minus efficient welfare, independently of tie breaking. -/
+/-- (Theorem 5.4.3) In a finite bundle market with at least one assignment, freedom to discard
+any buyer’s bundle and nonnegative integer values (zero for nothing), if a rule always permits
+unit raises from zero on every demanded bundle of a minimally undersupplied group whenever
+needed, clearing is efficient and the number of rounds equals the sum of individual maximum
+values minus maximum total welfare. -/
 theorem termination (env : Market m e v) (choice : CanChoose m e v rule) :
     ∃ n p a, Path m e v rule 0 n p ∧ Clears m v p a ∧
       value m v univ = ∑ i, v i (m a i) ∧

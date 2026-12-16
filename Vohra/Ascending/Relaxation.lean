@@ -56,9 +56,11 @@ theorem upper (m : A → I → B) (hv : Normal e v) (hp : Normal e p) (h : Feasi
   exact add_le_add (average (dual m hv hp).seller (sales_le _ _) h.mass h.total)
     (sum_le_sum (fun i _ => average (surplus_nonneg hv hp i) (net_le v p i) (h.qty i) (h.unit i)))
 
-/-- At nonnegative normalized values and prices, choosing any best bundle
-per bidder and one seller optimum solves the relaxed CAP3 program, even
-against fractional competitors. Its value is the DP3 price bound. -/
+/-- For finitely many buyers and bundles, a finite nonempty set of assignments and nonnegative
+real values with nothing worth zero, at nonnegative personalized prices with the empty bundle
+free, any best bundle by value minus price for each buyer and any assignment maximizing receipts
+solve relaxed CAP3 when nonnegative weights total at most one separately for each buyer and the
+seller and prices replace constraints linking purchases to supply. -/
 theorem solution [DecidableEq A] (hv : Normal e v) (hp : Normal e p)
     (round : Bundle.Round m v p a b) :
     let y := fun i x => if b i = x then (1:ℝ) else 0
@@ -82,8 +84,10 @@ theorem solution [DecidableEq A] (hv : Normal e v) (hp : Normal e p)
   exact ⟨feasible, eq, fun _ _ h => (upper m hv hp h).trans_eq eq.symm⟩
 
 omit [DecidableEq B] in
-/-- The smallest relaxed value over nonnegative normalized prices
-equals efficient welfare. Charging full value is one attaining vector. -/
+/-- For finitely many buyers and bundles, a finite nonempty set of assignments and nonnegative
+real values with nothing worth zero, the least sum of maximum receipts and buyers’ best values
+minus prices over nonnegative personalized prices with the empty bundle free equals maximum
+total value. -/
 theorem minimum (m : A → I → B) (hv : Normal e v) :
     IsLeast {r | ∃ p, Normal e p ∧ r = bound m v p} (value m v univ) := by
   have zero (i : I) : surplus v v i = 0 := by
@@ -98,8 +102,10 @@ def imbalance (m : A → I → B) (a : A) (b : I → B) (ix : I × B) : ℝ :=
 
 def flat (p : I → B → ℝ) (ix : I × B) := p ix.1 ix.2
 
-/-- At any seller and buyer best responses the supplied quantities
-minus individual demands support the price bound from below. -/
+/-- For finitely many buyers and bundles, a finite nonempty set of assignments and real values
+and personalized prices, any assignment maximizing receipts and any choice of one best bundle by
+value minus price per buyer give a subgradient of maximum receipts plus buyers’ best net payoffs
+by subtracting each buyer’s demand from their supply for each bundle. -/
 theorem subgradient (round : Bundle.Round m v p a b) (q : I → B → ℝ) :
     bound m v p + LP.dot (flat q - flat p) (imbalance m a b) ≤ bound m v q := by
   have eq : LP.dot (flat q - flat p) (imbalance m a b) =

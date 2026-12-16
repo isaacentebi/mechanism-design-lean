@@ -43,7 +43,9 @@ theorem award_feasible (w : I → T → ℝ) : Feasible (award w) := by
   · simp only [share, he, notMem_empty, ↓reduceIte, sum_const_zero, zero_le_one]
   exact (share_sum _ hn).le
 
-/-- OPT5. For finite real scores and one object, equal chances among the highest nonnegative scores maximize total score times probability over every nonnegative probability vector summing to at most one. -/
+/-- For one object and finitely many bidders with arbitrary scores, splitting equally among the
+highest nonnegative scores and withholding if all are negative maximizes expected score over all
+nonnegative winning chances totaling at most one (OPT5). -/
 theorem share_best (s y : I → ℝ) (hy : ∀ i, 0 ≤ y i) (hs : ∑ i, y i ≤ 1) :
     ∑ i, s i * y i ≤ ∑ i, s i * share s i := by
   rcases (winners s).eq_empty_or_nonempty with he | hn
@@ -122,7 +124,12 @@ theorem weighted_best (F : Prior I T) (w : I → T → ℝ) {y : Rule I T} (hy :
   sum_le_sum fun r _ => mul_le_mul_of_nonneg_left
     (share_best _ _ (hy.1 r) (hy.2 r)) (F.prob_pos r).le
 
-/-- Myerson, §6.2.2. For one object and finite independent private types of positive mass with strictly increasing values and nondecreasing virtual values, awarding to the highest nonnegative virtual value with equal tie chances and charging the discrete envelope is dominant-strategy truthful, ex-post voluntary and revenue-optimal even against Bayesian truthful, interim-voluntary randomized auctions with risk-neutral quasilinear payoffs. -/
+/-- For finitely many bidders maximizing expected private value minus payment with strictly
+increasing values, nondecreasing virtual values and independent full-support draws on a common
+finite ordered type set, a fair draw for one object among the highest nonnegative virtual values,
+with withholding if none qualify and discrete envelope charges, is truthful and voluntary at every
+profile and maximizes revenue among Bayesian truthful lotteries with unrestricted payments and
+interim participation at zero (§6.2.2). -/
 theorem myerson_regular (F : Prior I T) {v : I → T → ℝ} (hv : ∀ i, StrictMono (v i))
     (hreg : ∀ i, Monotone (scores F v i)) :
     OptimalAuction F v (award (scores F v)) (charges v (award (scores F v))) := by

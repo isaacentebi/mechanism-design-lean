@@ -131,10 +131,11 @@ theorem Rule.outside_interior_iff (h : Rule v g) (three : Arrow.Three A) (ab : a
   simp only [mem_ofPred_eq, dotProduct_neg, not_lt]
   constructor <;> intro k <;> linarith [h.height_reverse a b]
 
-/-- Lemma 4.2.21. With a finite nonempty set of agents, unrestricted
-differences, at least three outcomes and an onto rule satisfying unilateral
-two-cycle inequalities, adding a round trip and twice any positive common
-increment preserves a winning gap between distinct endpoints. -/
+/-- For a finite nonempty group with all private value vectors available up to a constant per agent
+and at least three outcomes, if every outcome can win and swapping two types’ outcomes for one agent
+with other reports fixed never raises their combined value, a winner’s gaps over a distinct rival
+remain attainable after adding the winning gaps in both directions between that winner and any
+outcome plus twice any common positive increment (Lemma 4.2.21). -/
 theorem Rule.loop_U (h : Rule v g) (three : Arrow.Three A) (ab : a ≠ b)
     (hx : x ∈ U v g a b) (hy : y ∈ U v g b c) (hz : z ∈ U v g c b)
     {ε : ℝ} (pos : 0 < ε) : x + y + z + (2 * ε) • (1 : I → ℝ) ∈ U v g a b := by
@@ -148,9 +149,10 @@ theorem Rule.loop_U (h : Rule v g) (three : Arrow.Three A) (ab : a ≠ b)
   rw [dotProduct_add, dotProduct_add, dotProduct_add, hw.dot_const]
   linarith [(cut a b ab).bound hx]
 
-/-- For any finite nonempty set of agents, unrestricted differences and an
-onto rule satisfying unilateral two-cycle inequalities, no sum of opposite
-winning sets contains the origin in its interior. -/
+/-- For a finite nonempty group with all private value vectors available up to a constant per agent,
+if every outcome can win and swapping two types’ outcomes for one agent with other reports fixed
+never raises their combined value, for any two outcomes the sums of opposite winning gaps never
+contain zero in their interior in the full space of gap vectors. -/
 theorem Rule.zero_not_interior_sum (h : Rule v g) (a b : A) :
     (0 : I → ℝ) ∉ interior (U v g a b + U v g b a) := by
   intro zero
@@ -167,10 +169,11 @@ theorem Rule.zero_not_interior_sum (h : Rule v g) (a b : A) :
     rw [sub_eq_add_neg, ← eq, neg_add_cancel_left]
   rwa [e]
 
-/-- With a finite nonempty set of agents, at least three outcomes,
-unrestricted differences and an onto rule satisfying unilateral two-cycle
-inequalities, every distinct pair has the same open half-space of interior
-round trips, equal to the sum of the two interiors. -/
+/-- For a finite nonempty group with all private value vectors available up to a constant per agent
+and at least three outcomes, if every outcome can win and swapping two types’ outcomes for one agent
+with other reports fixed never raises their combined value, all distinct pairs share one open
+half-space as the interior of their sums of opposite winning gaps, where the same nonnegative
+weights summing to one give a positive total. -/
 theorem Rule.sum_geometry (h : Rule v g) (three : Arrow.Three A) :
     ∃ w, Feasible w ∧ ∀ a b, a ≠ b →
       interior (U v g a b + U v g b a) = {x | 0 < w ⬝ᵥ x} ∧
@@ -182,10 +185,11 @@ theorem Rule.sum_geometry (h : Rule v g) (three : Arrow.Three A) :
   rw [h.height_reverse] at sum
   exact ⟨sum.interior_eq hw, sum.closure_eq hw, (cut a b ab).interior_add (cut b a ab.symm) hw⟩
 
-/-- Lemma 4.2.22. With a finite nonempty set of agents, at least three
-outcomes, unrestricted differences and an onto rule satisfying unilateral
-two-cycle inequalities, the interior of each sum of opposite winning sets
-is convex, including the case of equal outcomes. -/
+/-- For a finite nonempty group with all private value vectors available up to a constant per agent
+and at least three outcomes, if every outcome can win and swapping two types’ outcomes for one agent
+with other reports fixed never raises their combined value, each pair’s sums of opposite winning
+gaps have a convex interior in the full space of gap vectors, even for equal outcomes (Lemma
+4.2.22). -/
 theorem Rule.convex_interior_sum (h : Rule v g) (three : Arrow.Three A) (a b : A) :
     Convex ℝ (interior (U v g a b + U v g b a)) := by
   rcases eq_or_ne a b with rfl | ab

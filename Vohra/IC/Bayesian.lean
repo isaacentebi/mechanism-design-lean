@@ -25,7 +25,10 @@ theorem bayesian_interim (μ : S → ℝ) (V : T → T → S → ℝ) (P : T →
     Bayesian μ V P ↔ Honest (interim μ V) (expectedPay μ P) := by
   simp only [Bayesian, Honest, interim, expectedPay, mul_sub, sum_sub_distrib]
 
-/-- 4.6.1. For a risk-neutral agent with any own types, finitely many truthful opponent states with the same probability law for every own type, real possibly interdependent values and quasilinear payoffs, unrestricted contingent charges make truth optimal in expectation exactly when the interim value graph has no negative finite cycle. -/
+/-- For one risk-neutral agent with arbitrary types, possibly interdependent values and finitely
+many truthful opponent states with probabilities independent of own type, real charges based on
+all reports can make honesty maximize expected value minus expected charge exactly when expected
+gross losses from lying sum to at least zero around every finite cycle (4.6.1). -/
 theorem bayesian_iff (μ : S → ℝ) (_hμ : ∀ s, 0 ≤ μ s) (hm : ∑ s, μ s = 1)
     (V : T → T → S → ℝ) :
     (∃ P, Bayesian μ V P) ↔ NoNegative (arc (interim μ V)) := by

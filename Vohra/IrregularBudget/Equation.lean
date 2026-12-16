@@ -78,7 +78,9 @@ theorem upper_eta : eta law upper = 23/128 := by
   unfold upper
   nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 23)]
 
-/-- With one bidder under the example density and budget 7/32, the reserve and budget equations select precisely the reserve 7/32 and pooling cutoff 1 − √23/8. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and budget
+7/32, the only ordered cutoffs in [0,1] satisfying the adjusted reserve and budget conditions are
+reserve 7/32 and pooling cutoff 1 − √23/8. -/
 theorem cutoffs_iff :
     Cutoffs law 1 budget r c ↔ r = budget ∧ c = upper := by
   constructor
@@ -121,7 +123,10 @@ theorem corrected_fall :
     (show (1/4:ℝ) ∈ unit by norm_num [unit]) (by norm_num)
   linarith
 
-/-- Page 139. With one bidder under this density and budget 7/32, the cutoffs solving both equations give a feasible (6.30) rule whose LR objective is 3/4096 below that of the feasible two-threshold lottery. -/
+/-- For one bidder with value t drawn on [0,1] from density 1/2 + 16 max(1/4 − t, 0) and budget
+7/32, the posted price in (6.30) with reserve 7/32 and pooling cutoff 1 − √23/8 satisfies both
+cutoff equations and earns 357/4096 in LR, while the feasible equal lottery over thresholds 3/16 and
+1/4 earns 360/4096. -/
 theorem LR_gap :
     let A := chance law 1 budget upper
     Cutoffs law 1 budget budget upper ∧ LR law 1 budget budget upper A ∧

@@ -24,7 +24,9 @@ theorem level_step {i t : Fin (r + 1)} (h : i < t) :
   rw [he, next_cast]
   simp [level]
 
-/-- First formula of 6.5.10. On the unit grid the normalized charge is own linear value less the sum of the quantities at all lower values in that capacity column. -/
+/-- On finite grids of integer unit values and capacities starting at 1, the discrete envelope
+charge for any quantity table equals unit value times own quantity minus the sum of quantities at
+all lower values at the same capacity (6.5.10). -/
 theorem tariff_eq (A : Menu r k) (i : Fin (r + 1)) (j : Fin (k + 1)) :
     tariff A (i,j) = level i * A (i,j) - ∑ a with a < i, A (a,j) := by
   rw [tariff, price_eq]
@@ -34,7 +36,10 @@ theorem tariff_eq (A : Menu r k) (i : Fin (r + 1)) (j : Fin (k + 1)) :
   rw [level_step (mem_filter.mp ha).2, one_mul]
   rfl
 
-/-- 6.5.10 in the book's value notation. If no quantity exceeds the reported capacity, subtracting each preceding change in gross value from own value gives the zero-bottom-rent charge. -/
+/-- On finite grids of integer unit values and capacities starting at 1, with units valued only up
+to true capacity and quantities within reported capacity, the discrete envelope charge equals
+gross value minus the sum of the gains from raising unit value by one at each lower report’s fixed
+quantity and the same capacity (6.5.10). -/
 theorem tariff_values (ha : Bounded A) (i : Fin (r + 1)) (j : Fin (k + 1)) :
     tariff A (i,j) = value (i,j) (A (i,j)) -
       ∑ a with a < i, (value (nextType a,j) (A (a,j)) - value (a,j) (A (a,j))) := by
@@ -63,7 +68,9 @@ theorem tariff_step (A : Menu r k) (i : Fin r) (j : Fin (k + 1)) :
 def previous (A : Menu r k) (i : Fin (r + 1)) (j : Fin (k + 1)) : ℝ :=
   Fin.cases 0 (fun a => A (a.castSucc,j)) i
 
-/-- Second formula of 6.5.10. With zero quantity before the first value, the normalized charge sums each successive quantity increase times the new marginal value. -/
+/-- On finite grids of integer unit values and capacities starting at 1, taking zero quantity at
+value 0, the discrete envelope charge for any quantity table sums each value up to the report
+times the change in quantity from the previous value at that capacity (6.5.10). -/
 theorem tariff_changes (A : Menu r k) (i : Fin (r + 1)) (j : Fin (k + 1)) :
     tariff A (i,j) = ∑ a with a ≤ i, level a * (A (a,j) - previous A a j) := by
   induction i using Fin.induction with
@@ -105,7 +112,11 @@ theorem tariff_vertical (ha : Bounded A)
   rw [prefers_iff ha h, tariff_eq, tariff_eq, sub_sub_cancel, sub_sub_cancel]
   exact sum_le_sum fun a _ => hc a h
 
-/-- For nonnegative monotone quantities bounded by capacity, the normalized charges satisfy every permitted incentive and participation constraint, and bind all adjacent horizontal downward comparisons. -/
+/-- On finite grids of private integer unit values and capacities starting at 1, with risk-neutral
+quasilinear payoffs up to true capacity and no overstating capacity, nonnegative interim
+quantities within reported capacity that never fall in either coordinate admit discrete envelope
+charges that make honesty optimal, give each type at least zero payoff and make every one-step
+understatement of value break even. -/
 theorem tariff_implements (ha : Bounded A) (hn : ∀ t, 0 ≤ A t) (hm : Monotone A) :
     Truthful A (tariff A) ∧ Voluntary A (tariff A) ∧
       ∀ (i : Fin r) j, value (i.succ,j) (A (i.succ,j)) - tariff A (i.succ,j) =
@@ -114,7 +125,10 @@ theorem tariff_implements (ha : Bounded A) (hn : ∀ t, 0 ≤ A t) (hm : Monoton
   have hv := tariff_vertical ha (fun _ _ _ h => hm ⟨le_rfl,h⟩)
   exact ⟨(truthful_iff ha).mpr ⟨hh,hv⟩, tariff_voluntary ha hn, tariff_bind ha⟩
 
-/-- For any capacity-bounded allocation, even without monotonicity, first-value participation at each capacity and only adjacent downward value comparisons bound every charge by the normalized one. -/
+/-- On finite grids of private integer unit values and capacities starting at 1, with quasilinear
+payoffs up to true capacity and quantities at most reported capacity, deterring one-step
+understatements of value and giving value 1 at least zero payoff at every capacity bounds each
+charge by its discrete envelope price even if quantities fall. -/
 theorem tariff_upper (ha : Bounded A) (hd : HDown A P)
     (hp : ∀ j, P (0,j) ≤ A (0,j)) (t : Bid r k) : P t ≤ tariff A t := by
   obtain ⟨i,j⟩ := t

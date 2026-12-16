@@ -96,10 +96,11 @@ theorem collect_revenue (I : Type) [Fintype I] [DecidableEq I] (hf : F.Positive)
   simp_rw [each]
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-/-- With finite i.i.d. regular unit-interval private values, ordered cutoffs in the interval
-and a feasible interim rule (6.30), the lottery with fixed charges for each own report is
-feasible, Bayesian truthful, interim voluntary and within budget at every profile, and earns
-the bidder count times the program revenue. -/
+/-- For n independent private values from a common positive continuous density on [0,1] with
+strictly increasing virtual values, if cutoffs 0 ≤ r ≤ c ≤ 1 make (6.30) feasible with c in the
+pool, charging the normalized price of each report even on losses respects the common budget, makes
+truth maximize expected value won minus payment with nonnegative payoff and earns n times the
+program objective. -/
 theorem implement (I : Type) [Fintype I] [DecidableEq I] (hf : Regular F)
     (hr : 0 ≤ r) (le : r ≤ c) (hc : c ≤ 1)
     (h : Feasible F (Fintype.card I) b (chance F (Fintype.card I) r c)) :

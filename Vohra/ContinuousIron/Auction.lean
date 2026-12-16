@@ -13,12 +13,12 @@ noncomputable section
 
 variable {a b : ℝ} {I : Type} [Fintype I] [DecidableEq I] (F : I → Law a b)
 
-/-- With independent risk-neutral linear private values on a compact
-interval and densities positive almost everywhere, sharing one object
-at the highest strictly positive ironed score and charging the envelope
-is dominant-strategy truthful, voluntary at every profile in lottery
-expectation and revenue-optimal among feasible Bayesian truthful and
-interim-voluntary auctions with integrable charges. -/
+/-- For finitely many independent private values with densities positive almost everywhere on
+one compact interval and payoffs of value times winning chance minus payment, a fair draw among
+bidders tied for the highest strictly positive ironed score with envelope charges giving the
+lowest type zero payoff makes truth dominant, ensures nonnegative payoffs at every profile and
+maximizes expected revenue among Bayesian truthful one-item auctions with measurable
+allocations, nonnegative interim payoffs and payments integrable jointly and at every fixed bid. -/
 theorem myerson_ironed (hf : ∀ i, (F i).Positive) {w : I → ℝ → ℝ}
     (hw : ∀ i, Ironed (F i).μ (F i).virtual (w i)) :
     OptimalAuction F (sale w) (charges a (sale w)) := by
@@ -33,12 +33,12 @@ theorem myerson_ironed (hf : ∀ i, (F i).Positive) {w : I → ℝ → ℝ}
   rw [charges_revenue F hf hx hd]
   exact (revenue_bound F hf hy hz h hIR).trans (best_surplus F hf hw hy h)
 
-/-- For finitely many independent risk-neutral bidders with quasilinear
-linear private values and possibly different densities positive almost
-everywhere on one compact interval, ironed scores exist and the resulting
-one-item auction with envelope payments attains the best expected revenue
-among feasible Bayesian truthful and interim-voluntary auctions with
-integrable charges, even for irregular distributions. -/
+/-- For finitely many independent private values with densities positive almost everywhere on
+one compact interval and payoffs of value times winning chance minus payment, ironed scores
+exist for which a fair draw at the highest strictly positive score with normalized envelope
+charges makes truth dominant, ensures nonnegative payoffs at every profile and maximizes
+expected revenue among Bayesian truthful one-item auctions with measurable allocations,
+nonnegative interim payoffs and payments integrable jointly and at every fixed bid. -/
 theorem myerson (hf : ∀ i, (F i).Positive) :
     ∃ w : I → ℝ → ℝ, (∀ i, Ironed (F i).μ (F i).virtual (w i)) ∧
       OptimalAuction F (sale w) (charges a (sale w)) := by

@@ -13,7 +13,8 @@ noncomputable section
 
 def buy (t : ℝ) : ℝ := if 1 / 2 < t then 1 else 0
 
-/-- On the unit interval a nondecreasing step function has derivative zero almost everywhere yet fails absolute continuity. -/
+/-- The nondecreasing function that is zero up to and including ½ and one thereafter has
+derivative zero almost everywhere yet fails to be absolutely continuous on [0,1]. -/
 theorem derivative_insufficient :
     Monotone buy ∧ (∀ᵐ t : ℝ, HasDerivAt buy 0 t) ∧ ¬ AbsolutelyContinuousOnInterval buy 0 1 := by
   have hd : ∀ᵐ t : ℝ, HasDerivAt buy 0 t := by
@@ -65,7 +66,10 @@ theorem posted_revenue : (∫ t, posted t ∂uniform.μ) = 1 / 4 := by
     ← intervalIntegral.integral_of_le (by norm_num : (1 / 2 : ℝ) ≤ 1)]
   norm_num [intervalIntegral.integral_const]
 
-/-- With one uniform buyer on the unit interval, the virtual value increases strictly and the truthful voluntary half-price sale earns one quarter while every truthful voluntary compulsory sale earns at most zero. -/
+/-- For one buyer earning private value times winning chance minus payment with value uniform on
+[0,1], virtual value rises strictly and selling only above ½ at a price of ½ is truthful, gives
+every type nonnegative payoff and earns ¼, while any truthful sale that always awards the item
+and gives every type nonnegative payoff earns at most zero. -/
 theorem forced_sale_loses :
     StrictMono uniform.virtual ∧ HonestOn (Icc 0 1) buy posted ∧
     (∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ t * buy t - posted t) ∧
@@ -85,7 +89,9 @@ theorem forced_sale_loses :
   rw [he]
   simpa using sub_nonneg.mp (hr 0 h0)
 
-/-- For one uniform buyer on the unit interval, every truthful voluntary lottery over a single object earns at most one quarter, attained by posting one half. -/
+/-- For one buyer earning private value times winning chance minus payment with value uniform on
+[0,1], every truthful lottery awarding at most one item and giving type zero nonnegative payoff
+earns at most ¼, attained by selling for ½ to types above ½. -/
 theorem uniform_optimum {q p : ℝ → ℝ} (h : HonestOn (Icc 0 1) q p)
     (hq : ∀ t ∈ Icc (0 : ℝ) 1, q t ∈ Icc 0 1) (hr : 0 ≤ 0 * q 0 - p 0) :
     (∫ t, p t ∂uniform.μ) ≤ (∫ t, posted t ∂uniform.μ) ∧
@@ -127,7 +133,9 @@ private theorem gap_cdf {t : ℝ} (ht : t ∈ Ioc (1 : ℝ) 2) : gap.cdf t = t -
     min_eq_left ht.2, ← intervalIntegral.integral_of_le ht.1.le]
   simp
 
-/-- A unit density on the upper half of the type interval from zero to two and a truthful free allocation to all types give zero revenue, but the density-ratio formula without almost-everywhere positivity gives one. -/
+/-- For one buyer with reports in [0,2], private value uniform on (1,2] and payoff equal to
+value times winning chance minus payment, giving the item away at every report is truthful and
+earns zero even though expected virtual surplus is one because the density vanishes on [0,1]. -/
 theorem zero_density_gap :
     HonestOn (Icc 0 2) (fun _ => 1) (fun _ => 0) ∧
     (∫ _ : ℝ, (0 : ℝ) ∂gap.μ) = 0 ∧ (∫ t, gap.virtual t ∂gap.μ) = 1 ∧ ¬gap.Positive := by

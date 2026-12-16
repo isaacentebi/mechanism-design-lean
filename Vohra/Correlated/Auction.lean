@@ -186,7 +186,10 @@ theorem Admissible.bound (h : m.Admissible v w x y p q) :
     m.revenue p q ≤ m.benchmark v w :=
   (revenue_bound h.firstIR h.secondIR).1.trans (m.welfare_bound v w h.feasible).1
 
-/-- For any feasible one-object allocation, finite conditional laws satisfying the cone condition for each bidder permit Bayesian truthful, interim voluntary real charges extracting that allocation's entire welfare. -/
+/-- For two bidders maximizing expected private value minus payment under a finite common prior with
+positive type marginals, if neither bidder has a belief that is a mixture of their other types’
+beliefs, every feasible one-object lottery with optional withholding admits unrestricted contingent
+charges making honesty optimal at zero interim payoff and earning its expected welfare. -/
 theorem fixed_rule (hf : m.belief.Cone) (hg : m.swap.belief.Cone)
     (v : T → ℝ) (w : S → ℝ) (h : Feasible x y) :
     ∃ p q, m.Admissible v w x y p q ∧ m.belief.ZeroRent (linear v x) p ∧
@@ -196,7 +199,11 @@ theorem fixed_rule (hf : m.belief.Cone) (hg : m.swap.belief.Cone)
   exact ⟨p,q,⟨h,hp.bic,hp.ir,hq.bic,hq.ir⟩,hp.zero,hq.zero,
     (revenue_bound hp.ir hq.ir).2.mpr ⟨hp.zero,hq.zero⟩⟩
 
-/-- With a finite common prior, positive marginals, both cone conditions and unrestricted quasilinear transfers, selling to a highest nonnegative value with equal tie chances attains the full-information revenue bound. -/
+/-- For two bidders maximizing expected private value minus payment under a finite common prior with
+positive type marginals and no type’s beliefs a mixture of the other types’ beliefs for either
+bidder, awarding one object to the highest nonnegative value with fair ties and withholding at zero
+value if neither qualifies admits unrestricted contingent charges achieving full-information revenue
+with Bayesian honesty and interim participation at zero. -/
 theorem attain (hf : m.belief.Cone) (hg : m.swap.belief.Cone)
     (v : T → ℝ) (w : S → ℝ) :
     let a := fun t s => award (v t) (w s)
@@ -207,7 +214,11 @@ theorem attain (hf : m.belief.Cone) (hg : m.swap.belief.Cone)
   obtain ⟨p,q,ok,_,_,eq⟩ := fixed_rule hf hg v w h
   exact ⟨p,q,ok,eq.trans ((m.welfare_bound v w h).2.mpr (fun _ _ _ => (award_spec _ _).2))⟩
 
-/-- Under both finite cone conditions a feasible Bayesian truthful interim-voluntary sale maximizes revenue exactly when both bidders earn zero conditional rent and the allocation is efficient on the prior's support. -/
+/-- For two bidders maximizing expected private value minus payment under a finite common prior with
+positive type marginals, if neither bidder has a belief that is a mixture of their other types’
+beliefs, a Bayesian truthful one-object lottery with unrestricted contingent charges, interim
+participation at zero and withholding worth zero maximizes revenue exactly when every type earns
+zero interim payoff and every positive-probability profile allocates efficiently. -/
 theorem optimal_iff (hf : m.belief.Cone) (hg : m.swap.belief.Cone)
     (h : m.Admissible v w x y p q) :
     (∀ a b c d, m.Admissible v w a b c d → m.revenue c d ≤ m.revenue p q) ↔

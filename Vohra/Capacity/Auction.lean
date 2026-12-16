@@ -103,7 +103,11 @@ theorem expected_identity (F : Prior I (Bid r k)) (x : Rule I (Bid r k)) :
   rw [interim_charges]
   exact revenue_identity (F.pos i) _
 
-/-- 6.5.12 across all bidders. With finite independent positive joint laws, feasible quantities, adjacent downward value constraints and lowest-value participation at each capacity, expected revenue is at most expected conditional virtual surplus. -/
+/-- For finitely many independent risk-neutral bidders with full support on finite grids of
+private integer unit values and capacities starting at 1 and quasilinear payoffs up to true
+capacity, nonnegative deliveries within supply and reported capacity yield at most expected
+conditional virtual surplus in revenue if each bidder passes the interim one-step downward value
+checks and value 1 gets at least zero expected payoff at each capacity (6.5.12). -/
 theorem expected_bound (hx : Feasible Q x)
     (hd : ∀ i, HDown (F.interim x i) (F.interim p i))
     (hp : ∀ i j, F.interim p i (0,j) ≤ F.interim x i (0,j)) :
@@ -148,7 +152,13 @@ theorem Optimum.best (h : Optimum F Q x p) (y z : Rule I (Bid r k))
     F.expected z ≤ F.expected p :=
   h.relaxed y z hy (downward_of_bic hy ht hr)
 
-/-- 6.5.11 and the conclusion after 6.5.12. For finite independent positive joint laws with monotone conditional virtual values, nonnegative divisible supply, no capacity inflation and outside option zero, serving nonnegative scores in descending order with normalized charges is dominant-strategy truthful, ex-post voluntary and optimal even in the downward relaxation without monotonicity. -/
+/-- For finitely many independent bidders with full support on finite grids of private integer
+unit values and capacities starting at 1, risk-neutral quasilinear payoffs up to capacity and no
+overstating capacity, if each bidder’s conditional virtual values never fall in either coordinate,
+allocating nonnegative divisible supply by descending nonnegative scores with envelope charges and
+ties settled by higher value, higher capacity then equal shares is dominant-strategy truthful,
+ex-post voluntary and revenue-maximizing even against feasible rules facing only adjacent downward
+checks on both coordinates and interim participation at zero for type (1, 1) (6.5.11). -/
 theorem optimal (F : Prior I (Bid r k)) (hq : 0 ≤ Q) (h : ∀ i, Monotone (scores F i)) :
     Optimum F Q (allocate Q (scores F)) (charges (allocate Q (scores F))) := by
   have hf := feasible hq (scores F)

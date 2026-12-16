@@ -21,9 +21,9 @@ def joint : Measure (ℝ × ℝ) := uniform.prod uniform
 instance : IsProbabilityMeasure uniform where
   measure_univ := by simp [uniform, Real.volume_Icc]
 
-/-- Example 1. The two independent uniform values on the unit interval
-have total probability one and give the lower rectangle ending at x,y
-probability x times y. -/
+/-- For two independent uniform values on [0,1] and any thresholds x and y in [0,1], the total
+probability is one and the probability that the first value is at most x and the second at
+most y is x times y (Example 1). -/
 theorem prior (x y : Bid) :
     joint univ = 1 ∧ joint (Iic x.val ×ˢ Iic y.val) = ENNReal.ofReal (x.val * y.val) := by
   have law (t : Bid) : uniform (Iic t.val) = ENNReal.ofReal t.val := by
@@ -38,8 +38,9 @@ def axis (i : Bool) (x : ℝ) : Bool → ℝ := fun j => if i = j then x else 0
 def utility : Values (fun _ : Bool => Bid) (Bool → ℝ) :=
   fun i t a => ∑ j : Bool, axis i t.val j * a j
 
-/-- With either private value axis in Example 1 the dot product gives
-the bidder's value times her own winning probability. -/
+/-- For either of two bidders with private value in [0,1], zero value for losing and no
+payments, the linear payoff from any allocation vector is the bidder’s value times their own
+share (Example 1). -/
 theorem value (i : Bool) (t : Bid) (a : Bool → ℝ) :
     utility i t a = t.val * a i := by
   simp [utility, axis, ite_mul]
@@ -61,22 +62,25 @@ def chance : Move → Move → ℝ
 
 def play (s : Bool → Move) : Bool → ℝ := fun i => chance (s i) (s (!i))
 
-/-- The good is always allocated, and each tie gives the two bidders
-equal chances. -/
+/-- When two bidders play rock, paper, scissors for one object and split ties equally, each
+winning probability lies between zero and one, the two sum to one and each is one half on a
+tie. -/
 theorem allocation (s : Bool → Move) :
     (∀ i, play s i ∈ Icc (0:ℝ) 1) ∧ play s false + play s true = 1 ∧
     (s false = s true → play s false = 1/2 ∧ play s true = 1/2) := by
   simp only [play, Bool.not_false, Bool.not_true, Bool.forall_bool]
   cases s false <;> cases s true <;> norm_num [chance]
 
-/-- Against an opponent who imitates a fixed move, a positive-value
-bidder can strictly improve by playing the move that defeats it. -/
+/-- For a risk-neutral bidder valuing a win at a positive amount at most 1 and a loss at zero,
+beating a known rock, paper, scissors move gives strictly higher expected payoff than tying it
+when ties split the chance equally and no money changes hands. -/
 theorem better (t : Bid) (pos : 0 < t.val) (m : Move) :
     t.val * chance m m < t.val * chance (beats m) m := by
   cases m <;> norm_num [chance, beats] <;> linarith
 
-/-- With all unit-interval private values and risk-neutral utility,
-no profile of pure strategies in Example 1 is dominant. -/
+/-- When two risk-neutral bidders play rock, paper, scissors for one object without payments,
+ties are settled by a fair draw and each bidder can value a win anywhere in [0,1] and a loss
+at zero, no pair of pure strategies is weakly dominant (Example 1). -/
 theorem no_dominant (σ : Strategies (fun _ : Bool => Bid) (fun _ => Move)) :
     ¬ Dominant utility play σ := by
   let t : Bid := ⟨1,by simp⟩
@@ -86,8 +90,9 @@ theorem no_dominant (σ : Strategies (fun _ : Bool => Bid) (fun _ => Move)) :
   simp [value, play, Function.update] at k
   exact (not_le_of_gt (better t (by simp [t]) m)) k
 
-/-- Each action wins with probability one half against a uniformly
-random independent opposing action, counting a tie as half a win. -/
+/-- In rock, paper, scissors with ties settled by a fair draw, every fixed move wins with
+probability one half against an opponent choosing each of the three moves with equal
+probability. -/
 theorem uniform_response (m : Move) :
     (chance m rock + chance m paper + chance m scissors)/3 = 1/2 := by
   cases m <;> norm_num [chance]

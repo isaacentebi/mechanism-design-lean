@@ -96,10 +96,11 @@ theorem Rule.arc_triangle (h : Rule v g) (hw : Feasible w) (ac : a ≠ c)
   have le := csInf_le bd (mem_image_of_mem (dotProduct w) (h.chain_U ac hx hy pos))
   rwa [dotProduct_add, dotProduct_add, hw.dot_const] at le
 
-/-- Lemma 4.2.20. With finitely many agents, unrestricted differences,
-an onto rule satisfying unilateral two-cycle inequalities and feasible
-weights, every opposite pair has nonnegative total length exactly when
-all lengths are finite and every finite closed walk has nonnegative cost. -/
+/-- If finitely many agents can each report any private value vector up to a constant, every outcome
+can win, no two types of one agent gain combined value by swapping outcomes with other reports fixed
+and nonnegative agent weights sum to one, all two-arc round trips cost at least zero exactly when
+arc costs are finite and all finite cycles cost at least zero, where each arc costs the infimum of
+its destination’s weighted advantage when it wins, possibly −∞ (Lemma 4.2.20). -/
 theorem Rule.pairs_iff (h : Rule v g) (hw : Feasible w) :
     (∀ a b, 0 ≤ arcInf v g w a b + arcInf v g w b a) ↔
       (∀ a b, BddBelow (differences (aggregate v w) g a b)) ∧
@@ -235,10 +236,11 @@ theorem Rule.arc_dichotomy (h : Rule v g) (three : Arrow.Three A) :
     have hx := (cut a b ab).above (show height v g a b < w ⬝ᵥ x by linarith)
     exact (arcInf_le hx).trans_lt (EReal.coe_lt_coe_iff.mpr (by linarith))
 
-/-- Lemma 4.2.23. With a finite nonempty set of agents, at least three
-outcomes, unrestricted differences and an onto rule satisfying unilateral
-two-cycle inequalities, feasible weights giving a negative round trip on
-one pair give a negative round trip on every pair of distinct outcomes. -/
+/-- For a finite nonempty group of agents with unrestricted private value differences, at least
+three outcomes, every outcome attainable, no gain in combined value from swapping two types’
+outcomes for one agent with other reports fixed and nonnegative agent weights summing to one, one
+negative round trip forces a negative round trip for every distinct pair if each arc costs the
+infimum of its destination’s weighted advantage when it wins, possibly −∞ (Lemma 4.2.23). -/
 theorem Rule.negative_pairs (h : Rule v g) (three : Arrow.Three A) (hw : Feasible w)
     (bad : arcInf v g w a b + arcInf v g w b a < 0) (cd : c ≠ d) :
     arcInf v g w c d + arcInf v g w d c < 0 := by
@@ -247,10 +249,12 @@ theorem Rule.negative_pairs (h : Rule v g) (three : Arrow.Three A) (hw : Feasibl
   rw [h.negative_iff_interior hw ab, h.interior_sum_eq three ab cd] at bad
   exact (h.negative_iff_interior hw cd).mpr bad
 
-/-- Reading the free third index of Lemma 4.2.20 as a fixed outcome also
-suffices for a finite nonempty set of agents, at least three outcomes,
-unrestricted differences, an onto rule satisfying unilateral two-cycle
-inequalities and feasible weights. -/
+/-- For a finite nonempty group of agents with unrestricted private value differences, at least
+three outcomes, every outcome attainable, no gain in combined value from swapping two types’
+outcomes for one agent with other reports fixed and nonnegative agent weights summing to one, if
+each arc costs the infimum of its destination’s weighted advantage when it wins and every two-arc
+walk to one fixed outcome costs at least zero, all arcs have finite costs and no finite cycle is
+negative (Lemma 4.2.20). -/
 theorem Rule.fixed_endpoint (h : Rule v g) (three : Arrow.Three A) (hw : Feasible w) (o : A)
     (pairs : ∀ a b, 0 ≤ arcInf v g w a b + arcInf v g w b o) :
     (∀ a b, BddBelow (differences (aggregate v w) g a b)) ∧

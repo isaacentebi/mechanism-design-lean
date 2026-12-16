@@ -122,9 +122,11 @@ theorem Result.unique (env : Market m e v) (h : Result m e v p a) (g : Result m 
   obtain ⟨_, rfl⟩ := hz
   exact ⟨rfl, rfl⟩
 
-/-- Only reported demands along the realized run matter. Two normalized
-integer profiles giving the same demand sets at all visited prices have
-identical terminal prices and allocations under the same tie rules. -/
+/-- In a finite bundle market with at least one assignment, freedom to discard any buyer’s
+bundle and nonnegative integer values (zero for nothing), two profiles give identical final
+prices and assignments if full demands agree along the first run and both use fixed group and
+assignment choices with unit raises from zero on every demanded bundle of a minimally
+undersupplied group. -/
 theorem demand_only (env : Market m e v) (env' : Market m e w)
     (seen : ∀ n r, Path m e v (selected m e v) 0 n r → SameDemand v w r)
     (h : Result m e v p a) (g : Result m e w q z) : p = q ∧ a = z := by

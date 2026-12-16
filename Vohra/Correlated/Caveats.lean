@@ -54,7 +54,10 @@ def V := linear v x
 def price (t s : Bool) : ℝ :=
   if t then (if s then 1 else 2) else (if s then 1/2 else 0)
 
-/-- For an exchangeable prior with unequal marginals, reading the column in place of bidder two's row gives mass 3/4 and apparent truthful rent 1/8 where the actual rent is zero. -/
+/-- For two bidders with values 1 and 2 and joint probabilities (1,1,1,3)/6 in low-to-high order, if
+the highest report wins one object with fair ties and a low report pays 0 against low and 1/2
+against high, using a column of conditional probabilities instead of bidder two’s low-type row gives
+mass 3/4 and an apparent expected net payoff of 1/8 instead of zero. -/
 theorem wrong_column :
     tilted.swap = tilted ∧ tilted.swap.belief.prob false true = 1/2 ∧
       tilted.belief.prob true false = 1/4 ∧ (∑ t, tilted.belief.prob t false) = 3/4 ∧
@@ -74,7 +77,10 @@ theorem tilted_extracts : tilted.belief.Extracts V price := by
     cases t <;> cases r <;> norm_num [Beliefs.mean,Joint.belief,Joint.marginal,tilted,
       Fintype.sum_bool,V,linear,x,v,share,value,price]
 
-/-- With full-support masses (1,1,1,3)/6 and values 1 and 2, the efficient sale with these charges is Bayesian truthful, individually rational in expectation and earns the full-information bound 11/6. -/
+/-- When two bidders maximize expected value minus payment with private values 1 and 2 and joint
+probabilities (1,1,1,3)/6 in low-to-high order, awarding one object to the highest report with fair
+ties and charging (0,1/2,2,1) in own-report-first order earns the full-information maximum 11/6 with
+Bayesian truth and zero interim payoffs. -/
 theorem tilted_optimum :
     tilted.Admissible v v x x price price ∧ tilted.belief.ZeroRent V price ∧
       tilted.revenue price price = 11/6 ∧ tilted.benchmark v v = 11/6 ∧
@@ -89,7 +95,10 @@ theorem tilted_optimum :
   rw [Joint.revenue_eq]
   norm_num [Joint.average,tilted,price,Fintype.sum_bool]
 
-/-- With the same prior and efficient sale every fully extracting Bayesian charge makes the losing low type pay at least 1/4 against a high opponent. -/
+/-- When two bidders with private values 1 and 2 and joint probabilities (1,1,1,3)/6 in low-to-high
+order compete for one object awarded to the highest report with fair ties, every contingent charge
+making honesty optimal at zero expected value minus payment for both types charges a losing low type
+at least 1/4 against a high opponent. -/
 theorem losing_charge {p : Bool → Bool → ℝ} (h : tilted.belief.Extracts V p) :
     x false true = 0 ∧ 1/4 ≤ p false true := by
   obtain ⟨a,b⟩ := (Beliefs.extracts_iff _ _ _).mp h false
@@ -98,7 +107,10 @@ theorem losing_charge {p : Bool → Bool → ℝ} (h : tilted.belief.Extracts V 
     V,linear,x,v,share,value] at a b
   exact ⟨rfl,by linarith⟩
 
-/-- Under both cone conditions always giving the object to bidder one admits truthful zero rents but earns only 5/3 against the attainable 11/6. -/
+/-- When two bidders with private values 1 and 2 and joint probabilities (1,1,1,3)/6 in low-to-high
+order maximize expected value minus payment, always giving one object to bidder one admits
+unrestricted contingent charges with Bayesian honesty and zero interim payoffs but earns only 5/3
+against the attainable 11/6. -/
 theorem zero_rents_insufficient :
     let a := fun (_ _ : Bool) => (1 : ℝ)
     let b := fun (_ _ : Bool) => (0 : ℝ)
@@ -123,7 +135,10 @@ def opposite : Joint Bool Bool where
   rows t := by cases t <;> norm_num [Fintype.sum_bool]
   cols t := by cases t <;> norm_num [Fintype.sum_bool]
 
-/-- With masses (1,3,3,1)/8 and values 1 and 2, the efficient sale admits full Bayesian extraction but every extracting charge pays the losing low type a subsidy of at least 3/16 against a high opponent. -/
+/-- When two bidders with private values 1 and 2 and joint probabilities (1,3,3,1)/8 in low-to-high
+order compete for one object awarded to the highest report with fair ties, unrestricted contingent
+charges can make honesty optimal at zero expected value minus payment for both types only by paying
+the losing low type at least 3/16 against a high opponent. -/
 theorem subsidy_needed :
     opposite.belief.Cone ∧ (∃ p, opposite.belief.Extracts V p) ∧
       ∀ p, opposite.belief.Extracts V p → p false true ≤ -3/16 := by

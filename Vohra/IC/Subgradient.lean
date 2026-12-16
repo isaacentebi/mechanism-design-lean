@@ -19,9 +19,10 @@ def Subgradients (S : Set (K → ℝ)) (g : (K → ℝ) → (K → ℝ)) (u : (K
 theorem subgradients_iff : Subgradients S g u ↔ Supports S dot g u := by
   simp only [Subgradients, Supports, dot, sub_dotProduct]
 
-/-- With private dot-product values, a convex type domain and quasilinear
-utility, truth maximizes payoff exactly when truthful utility is convex and
-the assigned vector supports it at every type, including the boundary. -/
+/-- For fixed charges on a convex set of finite-dimensional private types, honesty maximizes the
+dot product of type and allocation minus the charge exactly when truthful payoff is convex and
+each assigned vector supports it from below at its type, including boundary types (corrected
+4.4.1). -/
 theorem subgradient_iff (hS : Convex ℝ S) :
     Obeys S dot g p ↔ ConvexOn ℝ S (rent dot g p) ∧ Subgradients S g (rent dot g p) := by
   rw [supports_iff, subgradients_iff]
@@ -61,9 +62,10 @@ theorem Subgradients.continuous (h : Subgradients S g u) {M : ℝ}
     have e : u s - u t ≤ d s := h.bound hb hs ht
     linarith
 
-/-- For bounded allocations and quasilinear private dot-product utility on
-a finite-dimensional convex domain, truthful reporting is equivalent to
-continuous convex truthful utility with the assigned subgradient at every type. -/
+/-- For fixed charges and uniformly bounded allocations on a convex set of finite-dimensional
+private types, honesty maximizes the dot product of type and allocation minus the charge exactly
+when truthful payoff is continuous and convex with each assigned vector supporting it from below
+at its type. -/
 theorem bounded_iff (hS : Convex ℝ S) {M : ℝ} (hb : ∀ s ∈ S, ∀ k, |g s k| ≤ M) :
     Obeys S dot g p ↔ ConvexOn ℝ S (rent dot g p) ∧ ContinuousOn (rent dot g p) S ∧
       Subgradients S g (rent dot g p) := by
@@ -79,10 +81,9 @@ theorem zero_utility : truthfulUtility = fun _ => 0 := by
   funext t
   by_cases k : t = 0 <;> simp [truthfulUtility, allocation, k]
 
-/-- On [0,1] with private linear value and zero prices, giving the good only
-to the zero report makes truthful utility continuous and convex with correct
-interior subgradients, yet type one gains one by claiming zero and no charges
-can implement this rule. -/
+/-- For a buyer valuing one good at a private amount in [0,1], giving it free only at report zero
+gives constant zero truthful payoff and passes every interior slope test, yet type 1 gains 1 by
+claiming zero and no charges can make honesty maximize value minus charge (page 69). -/
 theorem interior_insufficient :
     ContinuousOn truthfulUtility (Icc 0 1) ∧ ConvexOn ℝ (Icc 0 1) truthfulUtility ∧
     (∀ s ∈ Ioo (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,

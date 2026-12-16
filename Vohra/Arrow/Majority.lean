@@ -49,9 +49,9 @@ theorem majority_honest : StrategyProof majority := by
     exact Bool.false_ne_true (b.symm.trans t)
   · exact (P i).irrefl _ k
 
-/-- With only two alternatives, majority voting by three voters respects
-unanimous strict preferences, is strategy-proof and monotone, and is
-not dictated by any one voter. -/
+/-- For three voters allowed any strict ranking of two alternatives, majority voting respects
+unanimity, keeps any winner who loses no supporters, gives no voter a profitable unilateral
+lie and gives no voter their favorite on every profile. -/
 theorem two_alternatives :
     Pareto majority ∧ StrategyProof majority ∧ Positive majority ∧ ¬Dictator majority := by
   refine ⟨majority_pareto, majority_honest, strategyproof_positive majority_honest, ?_⟩
