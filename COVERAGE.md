@@ -7,11 +7,11 @@ The 2011 edition has **93 numbered mathematical results** across Chapters 2–7.
 | 1 · Introduction | 0 | Overview of the later chapters | — |
 | 2 · Social choice | 13 | 2.1.1–5, 2.2.1–6, 2.2.8, 2.3.1 | — |
 | 3 · Network flows | 5 | 3.3.1, 3.4.1–4 | — |
-| 4 · Incentives | 36 | 4.2.1–16, 4.2.19, 4.3.1–6, 4.4.1–3, 4.5.1–3, 4.6.1 | 4.2.17–18 and 4.2.20–23 in the original notation |
+| 4 · Incentives | 36 | 4.2.1–23, 4.3.1–6, 4.4.1–3, 4.5.1–3, 4.6.1 | — |
 | 5 · Efficiency | 16 | 5.1.1, 5.2.1–2, 5.3.1–2, 5.5.1, 5.6.1 | 5.4.1–9 |
 | 6 · Revenue | 21 | 6.2.1–8, 6.5.5–12 | 6.3.1, 6.5.1–4 |
 | 7 · Demand | 2 | 7.2.1–2 | — |
-| **Total** | **93** | **73** | **20** |
+| **Total** | **93** | **79** | **14** |
 
 Definition 2.2.7 specifies the decisions used in 2.2.8. The three observations in §3.2 and the following examples are separate from the 93 results. There are also unnumbered arguments, interpretations, equations and references to other authors. Counting the numbered results does not measure how many pages have been formalized.
 
@@ -19,7 +19,9 @@ Definition 2.2.7 specifies the decisions used in 2.2.8. The three observations i
 
 | Example | What has been checked |
 |---|---|
-| 1–3 | Open |
+| 1 | Open |
+| 2 | [Unit flows and worker-job bijections](Vohra/Network/Assignment.lean) |
+| 3 | [Compounded returns and minimum-cost routes](Vohra/Network/Returns.lean) |
 | 4 | [Unit demand on the nonconvex type domain](Vohra/TypeExamples/UnitDemand.lean) |
 | 5 | [Whole value square and finite witness](Vohra/TypeExamples/Cycles.lean) and [checker run](evidence/examples.txt) |
 | 6 | [Convex values on the unit interval](Vohra/TypeExamples/Cycles.lean) |

@@ -1,6 +1,8 @@
 module
 
 public import Vohra.Network.Duality
+public import Vohra.Network.Assignment
+public import Vohra.Network.Returns
 public import Vohra.IC.Reporting
 public import Vohra.IC.Connected
 public import Vohra.IC.SplitExamples
@@ -30,3 +32,5 @@ public import Vohra.Rationality.Counterexamples
 public import Vohra.Capacity.All
 public import Vohra.TypeExamples.All
 public import Vohra.Correlated.All
+public import Vohra.AffineLemmas.All
+public import Vohra.FlowChecks.All
