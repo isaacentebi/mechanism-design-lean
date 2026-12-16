@@ -17,7 +17,7 @@ public import Vohra.Roberts.Examples
 public import Vohra.Examples
 public import Vohra.Efficiency.Single
 public import Vohra.Efficiency.Pivot
-public import Vohra.Items.Substitutes
+public import Vohra.Items.Assignment
 public import Vohra.Efficiency.Ascending
 public import Vohra.Optimal.Myerson
 public import Vohra.Optimal.Reserve
