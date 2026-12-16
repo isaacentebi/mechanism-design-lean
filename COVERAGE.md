@@ -1,0 +1,29 @@
+# Where the book stands
+
+The 2011 edition has **93 numbered mathematical results** across Chapters 2–7. This count includes claims, lemmas, corollaries and theorems. A result in the checked column has a Lean proof of the version stated in the [theorem guide](README.md#theorem-guide) or a Lean counterexample. It does **not** necessarily hold as printed. See the [proof notes](NOTES.md) for what changed.
+
+| Chapter | Numbered results | Checked in Lean | Still open in this edition of the project |
+|---|---:|---|---|
+| 1 · Introduction | 0 | Overview of the later chapters | — |
+| 2 · Social choice | 13 | 2.1.3–5, 2.2.1–5, 2.3.1 | 2.1.1–2, 2.2.6, 2.2.8 |
+| 3 · Network flows | 5 | 3.3.1, 3.4.1–4 | — |
+| 4 · Incentives | 36 | 4.2.1–16, 4.2.19, 4.3.1–6, 4.4.1–3, 4.5.1–3, 4.6.1 | 4.2.17–18 and 4.2.20–23 in the original notation |
+| 5 · Efficiency | 16 | 5.1.1, 5.2.1–2, 5.3.1–2, 5.5.1, 5.6.1 | 5.4.1–9 |
+| 6 · Revenue | 21 | 6.2.1–8 | 6.3.1, 6.5.1–12 |
+| 7 · Demand | 2 | 7.2.1–2 | — |
+| **Total** | **93** | **61** | **32** |
+
+Definition 2.2.7 specifies the decisions used in 2.2.8. The three observations in §3.2 and the following examples are separate from the 93 results. There are also unnumbered arguments, interpretations, equations and references to other authors. Counting the numbered results does not measure how many pages have been formalized.
+
+## Numbered examples
+
+| Example | What has been checked |
+|---|---|
+| 1–4 | Open |
+| 5 | [Exact finite witness](Vohra/Examples.lean) and [checker run](evidence/examples.txt) |
+| 6 | Open |
+| 7–8 | [Limits of Roberts’s theorem](Vohra/Roberts/Examples.lean) |
+| 9 | [Two representative types](Vohra/Examples.lean) and [checker run](evidence/examples.txt) |
+| 10 | [Demand and nonunique payments](Vohra/IC/Rationing.lean) |
+| 11 | [Whole simplex](Vohra/Simplex.lean) and [checker run](evidence/examples.txt) |
+| 12–14 | Open |
