@@ -20,6 +20,7 @@ public import Vohra.Efficiency.Pivot
 public import Vohra.Items.Assignment
 public import Vohra.Efficiency.Ascending
 public import Vohra.Optimal.Myerson
+public import Vohra.Border.Anonymous
 public import Vohra.Optimal.Reserve
 public import Vohra.Arrow.Candidacy
 public import Vohra.Arrow.Majority
