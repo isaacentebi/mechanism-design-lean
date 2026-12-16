@@ -163,6 +163,8 @@ theorem path_iff (hS : Convex ℝ S) (hv : AffineValues S v) :
     rw [hu s hs t ht, direction, line_zero] at k
     linarith
 
+/-- With finitely many coordinates, valuing a fixed allocation by its dot product with type
+makes that value affine in type on any subset of the type space. -/
 theorem dot_affine {K : Type} [Fintype K] (S : Set (K → ℝ)) :
     AffineValues S (fun t a => t ⬝ᵥ a) := by
   intro s _ t _ a b _ _ _ z

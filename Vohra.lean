@@ -116,3 +116,8 @@ public import Vohra.OutsideReport.All
 public import Vohra.PriceTree.All
 public import Vohra.AuctionExistence.All
 public import Vohra.InterimProgram.All
+public import Vohra.InformationTables.All
+public import Vohra.Interpretation.All
+public import Vohra.AscendingReading.All
+public import Vohra.CutoffReading.All
+public import Vohra.LineReading.All

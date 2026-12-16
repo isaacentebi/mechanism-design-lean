@@ -22,6 +22,9 @@ done
 "$run" examples/6.30.txt 0 9/64 41/128 > "$d/budget.txt"
 "$run" examples/13.txt 0 1/4 3/2 > "$d/observed.txt"
 "$run" examples/13.txt 0 1/4 5/4 > "$d/interim.txt"
+for version in base shifted flat; do
+  "$run" --profiles "examples/13-$version.txt" > "$d/13-$version.txt"
+done
 "$run" examples/5-six.txt > "$d/six.txt"
 "$run" --profiles examples/5.4.6.txt > "$d/ascending.txt"
 t="$d/vcg.in"
@@ -30,6 +33,8 @@ sed '/^rule /s/ 1$/ 0/' examples/5.4.6.txt >"$t"
 rm "$t"
 python3 tests/checker.py >"$d/crosscheck.txt"
 python3 tests/profiles.py >"$d/profiles.txt"
+python3 -B tests/information.py >"$d/information.txt"
+python3 -B tests/lines.py >"$d/lines.txt"
 cat "$d/crosscheck.txt" "$d/profiles.txt"
 
 diff -rq evidence "$d"

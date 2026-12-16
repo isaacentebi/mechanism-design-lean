@@ -20,5 +20,5 @@ path = "examples"
 
 [[lean_lib]]
 name = "TableFiles"
-roots = ["Vohra.InputTables.All"]
+roots = ["Vohra.InputTables.All", "Vohra.InformationTables.All"]
 needs = ["exampleFiles"]

@@ -1,0 +1,4 @@
+matrix · 45 types, 45 different awards, 10557 collinear detours tie the direct cost, triangle cost -3.
+nonlinear · 45 types, 45 different awards, 10557 collinear detours tie the direct cost, triangle cost -3.
+finite · 45 types, 3 different awards, 10557 collinear detours tie the direct cost, triangle cost -1.
+The checker found a profitable cycle in each case.

@@ -86,6 +86,9 @@ theorem horizontal_iff (ha : Bounded A) :
   exact fun hp j i i' =>
     (prefers_iff (s := (i',j)) (t := (i,j)) ha le_rfl).mpr (hp j i i')
 
+/-- On finite grids of positive integer unit values and capacities with value linear up to
+capacity, if assigned mean quantities respect capacity and never fall with value, the
+cumulative charges deter every change of value report at fixed capacity. -/
 theorem tariff_horizontal (ha : Bounded A) (hm : ∀ j, Monotone (column A j)) :
     Horizontal A (tariff A) :=
   (horizontal_iff ha).mpr fun j => price_IC level_strict (hm j)

@@ -35,6 +35,8 @@ theorem rank_anti (v : I → B → ℝ) (pq : p ≤ q) : rank v q ≤ rank v p :
   fun i => Prod.Lex.toLex_le_toLex'.mpr
     ⟨surplus_anti v pq i, fun eq => card_le_card (shrink pq eq)⟩
 
+/-- With real values and a finite nonempty menu, if no price falls and a previously best
+bundle costs more, the buyer's best net payoff falls or stays fixed with fewer best bundles. -/
 theorem rank_falls (pq : p ≤ q) (d : Demands v p i x) (lt : p i x < q i x) :
     rank v q i < rank v p i := by
   apply Prod.Lex.toLex_lt_toLex'.mpr

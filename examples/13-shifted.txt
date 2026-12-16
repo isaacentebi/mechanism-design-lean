@@ -1,0 +1,20 @@
+agents A B
+types 0 1 2
+outcomes none A B split
+
+value A 0 0 0 0 0
+value A 1 0 1 0 1/2
+value A 2 0 2 0 1
+value B 0 0 0 0 0
+value B 1 0 0 1 1/2
+value B 2 0 0 2 1
+
+rule 0 0 none 0 0
+rule 0 1 B 0 1
+rule 0 2 B 0 1
+rule 1 0 A 1 0
+rule 1 1 split 1/2 1/2
+rule 1 2 B 0 7/4
+rule 2 0 A 1 0
+rule 2 1 A 7/4 0
+rule 2 2 split 3/4 3/4

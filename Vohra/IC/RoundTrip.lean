@@ -15,6 +15,8 @@ variable {E A : Type} [AddCommGroup E] [Module ℝ E]
 as walking to the destination and returning over the same edges. -/
 def both (U : Table S ℝ) (i j : S) := arc U i j + arc U j i
 
+/-- On a convex type set with values affine in type for each fixed outcome, bisecting every step
+of a route out and back halves the combined loss at each round, for any allocation rule. -/
 theorem halving (hS : Convex ℝ S) (hv : AffineValues S v) (g : E → A) (a b : S) (n : ℕ) :
     ∃ p : Route a b, 2^n * cost (both (restricted S v g)) p = both (restricted S v g) a b := by
   induction n generalizing a b with

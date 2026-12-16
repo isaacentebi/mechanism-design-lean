@@ -1,6 +1,6 @@
 # Where the book stands
 
-The 2011 edition has **93 numbered mathematical results** across Chapters 2–7. This count includes claims, lemmas, corollaries and theorems. A result in the checked column has a Lean proof of the version stated in the [theorem guide](README.md#theorem-guide) or a Lean counterexample. It does **not** necessarily hold as printed. The [result-by-result review](FINDINGS.md) separates counterexamples from extra assumptions and repaired proofs. See the [proof notes](NOTES.md) for details.
+The 2011 edition has **93 numbered mathematical results** across Chapters 2–7. This count includes claims, lemmas, corollaries and theorems. A result in the checked column has a Lean proof of the version stated in the [theorem guide](README.md#theorem-guide) or a Lean counterexample. It does **not** necessarily hold as printed. The [result-by-result review](FINDINGS.md) separates counterexamples from extra assumptions and repaired proofs. The [reading review](READINGS.md) gives a question for each result. See the [proof notes](NOTES.md) for details.
 
 | Chapter | Numbered results | Checked in Lean | Still open in this edition of the project |
 |---|---:|---|---|
@@ -30,5 +30,5 @@ Definition 2.2.7 specifies the decisions used in 2.2.8. The three observations i
 | 10 | [Full demand rule and nonunique payments](Vohra/FullRationing/Dictator.lean) |
 | 11 | [Whole simplex](Vohra/Simplex.lean), [least unavoidable gain](Vohra/Regret/Simplex.lean) and [checker run](evidence/examples.txt) |
 | 12 | [Path independence without incentives](Vohra/TypeExamples/Parabola.lean) |
-| 13 | [Interim and contingent charges](Vohra/Correlated/Example13.lean), [profitable lie](evidence/observed.txt) and [highest truthful prices](evidence/interim.txt) |
+| 13 | [Interim and contingent charges](Vohra/Correlated/Example13.lean), [profitable lie](evidence/observed.txt) and [highest truthful prices](evidence/interim.txt), plus [three ways of collecting them and the effects of extra information](INTERPRETATION.md) |
 | 14 | [Equal tie chances and the distribution of the maximum](Vohra/Polymatroid/Efficient.lean) |

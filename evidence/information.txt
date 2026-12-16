@@ -1,0 +1,18 @@
+Value of seeing a clue before bidding, for a bidder worth 2 with shifted bills
+The rival is initially equally likely to bid 1 or 2.
+50% correct in either state · gain 0 per auction
+75% correct in either state · gain 1/16 per auction
+100% correct in either state · gain 1/8 per auction
+
+Payoff after a clue, for a bidder worth 2 with shifted bills
+Chance of rival bid 1     Bid 2     Bid 1     Gain from switching
+0%                        1/4       0         -1/4
+25%                       1/4       1/8       -1/8
+50%                       1/4       1/4       0
+75%                       1/4       3/8       1/8
+100%                      1/4       1/2       1/4
+
+All three tables give the same allocation and average bills.
+With a hidden fair rival, all three pass honesty and participation in expectation.
+Verified both bidders, 101 beliefs and all nine responses to each of 441 binary
+clue distributions under the base and shifted bills, using exact fractions.
