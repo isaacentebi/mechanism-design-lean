@@ -9,6 +9,9 @@ public import Vohra.IC.Envelope
 public import Vohra.IC.SaksYu
 public import Vohra.IC.Subgradient
 public import Vohra.IC.RoundTrip
+public import Vohra.IC.TriangleCycles
+public import Vohra.IC.ConvexValues
+public import Vohra.Simplex
 public import Vohra.Examples
 public import Vohra.Efficiency.Single
 public import Vohra.Optimal.Myerson

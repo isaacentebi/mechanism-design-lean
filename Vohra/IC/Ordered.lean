@@ -35,9 +35,15 @@ theorem Honest.monotone (h : IncreasingDifferences v) {p : T → ℝ}
   unfold table at hh
   linarith [h hs hgt]
 
-/-- On any finite subset it suffices to add types from low to high, setting each new price at the largest increase compatible with the new type telling the truth. -/
-theorem finite_prices (h : IncreasingDifferences v) (hg : Monotone g) (S : Finset T) :
-    ∃ p : T → ℝ, ∀ t ∈ S, ∀ s ∈ S, v t (g s) - p s ≤ v t (g t) - p t := by
+def OrderedBounds (U : Table T ℝ) :=
+  ∀ a b c, a ≤ b → b ≤ c →
+    arc U a b + arc U b c ≤ arc U a c ∧ arc U c b + arc U b a ≤ arc U c a
+
+/-- On a finite subset, add types from low to high, setting each new price at
+the largest increase compatible with the new type telling the truth. -/
+theorem finite_prices {U : Table T ℝ} (pair : ∀ a b, U a b + U b a ≤ U a a + U b b)
+    (bounds : OrderedBounds U) (S : Finset T) :
+    ∃ p : T → ℝ, ∀ t ∈ S, ∀ s ∈ S, U t s - p s ≤ U t t - p t := by
   induction S using Finset.induction_on_max with
   | empty => exact ⟨fun _ => 0, by simp⟩
   | insert a S ha ih =>
@@ -47,18 +53,22 @@ theorem finite_prices (h : IncreasingDifferences v) (hg : Monotone g) (S : Finse
     let m := S.max' hn
     have hm : m ∈ S := S.max'_mem hn
     have lt : ∀ i ∈ S, i ≠ a := fun i hi => (ha i hi).ne
-    let q := Function.update p a (p m + (v a (g a) - v a (g m)))
+    let q := Function.update p a (p m + (U a a - U a m))
     have old (i : T) (hi : i ∈ S) : q i = p i := Function.update_of_ne (lt i hi) _ _
-    have new : q a = p m + (v a (g a) - v a (g m)) := Function.update_self _ _ _
+    have new : q a = p m + (U a a - U a m) := Function.update_self _ _ _
     refine ⟨q, ?_⟩
     intro t ht s hs
     rcases mem_insert.mp ht with rfl | hti <;> rcases mem_insert.mp hs with rfl | hsi
     · exact le_rfl
     · rw [new, old _ hsi]
       have hsm : s ≤ m := S.le_max' s hsi
-      linarith [hp m hm s hsi, h.weak (ha m hm).le (hg hsm)]
+      have k := (bounds s m t hsm (ha m hm).le).1
+      unfold arc at k
+      linarith [hp m hm s hsi]
     · rw [new, old _ hti]
-      linarith [hp t hti m hm, h.weak (ha t hti).le (hg (ha m hm).le)]
+      have k := (bounds t m s (S.le_max' t hti) (ha m hm).le).2
+      unfold arc at k
+      linarith [hp t hti m hm, pair m s]
     · rw [old _ hsi, old _ hti]
       exact hp t hti s hsi
 
@@ -77,6 +87,18 @@ theorem local_bound {U : Table T ℝ} {p : T → ℝ} {s t : T} (r : Route s t)
     unfold arc at *
     linarith
 
+/-- On any ordered type set, pairwise monotonicity and the property that
+splitting an arc at an intermediate type cannot raise its cost give truthful
+prices for the given table of private values and quasilinear payoffs. -/
+theorem ordered_bounds_implement {U : Table T ℝ} (pair : ∀ a b, U a b + U b a ≤ U a a + U b b)
+    (bounds : OrderedBounds U) : Implementable U := by
+  apply (rochet _).mpr
+  intro i r
+  obtain ⟨p,hp⟩ := finite_prices pair bounds r.vertices.toFinset
+  have hb := local_bound (U := U) (p := p) r
+    (fun a ha b hb => hp a (List.mem_toFinset.mpr ha) b (List.mem_toFinset.mpr hb))
+  simpa using hb
+
 /-- 4.2.5. With linearly ordered private types and allocations, strict increasing differences in real value, unrestricted charges and quasilinear utility, an allocation can make truth optimal exactly when it is nondecreasing. -/
 theorem ordered_iff (h : IncreasingDifferences v) :
     Implementable (table v g) ↔ Monotone g := by
@@ -84,12 +106,13 @@ theorem ordered_iff (h : IncreasingDifferences v) :
   · rintro ⟨_,hp⟩
     exact hp.monotone h
   · intro hg
-    apply (rochet _).mpr
-    intro i r
-    obtain ⟨p,hp⟩ := finite_prices h hg r.vertices.toFinset
-    have hb := local_bound (U := table v g) (p := p) r
-      (fun a ha b hb => hp a (List.mem_toFinset.mpr ha) b (List.mem_toFinset.mpr hb))
-    simpa using hb
+    apply ordered_bounds_implement
+    · intro a b
+      unfold table
+      rcases le_total a b with k | k <;> linarith [h.weak k (hg k)]
+    · intro a b c ab bc
+      simp only [arc, table]
+      constructor <;> linarith [h.weak bc (hg ab), h.weak ab (hg bc)]
 
 theorem linear_increasing : IncreasingDifferences (fun t x : ℝ => t * x) := by
   intro s t hs a b hab
