@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incentive Lab</title>
+  <meta name="description" content="Describe how people or bots compete. Find a profitable change of report, inspect payments, and run a model on the same decision.">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="#work"><img src="/mark.svg" alt="" width="33" height="33">Incentive Lab</a>
+      <nav aria-label="Workspace"><a id="labTab" href="#work">Grader</a><a id="studyTab" href="#study">Model trials</a></nav>
+      <a class="guide" href="https://github.com/isaacentebi/mechanism-design-lean/blob/main/LAB.md" target="_blank" rel="noopener">How it works <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="workspace">
+    <div class="intro">
+      <div>
+        <h1>Does honesty pay?</h1>
+        <p>Check the rules, find the best move and see what an AI actually chooses.</p>
+      </div>
+      <div class="actions">
+        <button id="copy" class="outline" type="button"><span data-icon="link"></span>Copy link</button>
+        <button id="export" class="outline" type="button"><span data-icon="download"></span>Export</button>
+      </div>
+    </div>
+    <div class="columns">
+      <div class="editor">
+        <section class="card describe">
+          <div class="between"><h2><label for="prose">Your rules</label></h2>
+            <label class="picker"><span data-icon="grid"></span><select id="examples" aria-label="Load an example"><option>Examples</option></select></label>
+          </div>
+          <textarea id="prose" rows="6" placeholder="Who competes? What do they know, and what do they get for winning?"></textarea>
+          <div class="runline"><button class="text-btn" type="button" id="readAI"><span data-icon="sparkle"></span>Ask AI to interpret</button>
+            <button type="button" id="check" class="primary">Check rules <span data-icon="arrow"></span></button></div>
+          <div id="readingStatus" role="status"></div>
+        </section>
+        <section class="card assumptions" id="assumptions">
+          <div class="between"><h2>Interpretation</h2><button class="text-btn" id="edit" type="button"><span data-icon="edit"></span>Edit</button></div>
+          <div id="reading"></div>
+          <form id="fields" hidden></form>
+          <div id="info"></div>
+          <div id="issue" role="alert"></div>
+        </section>
+        <div id="estimates"></div>
+      </div>
+      <div id="right">
+        <section id="report" class="card results" aria-live="polite">
+          <p>Running the checker…</p>
+        </section>
+        <section id="lab" class="card model"></section>
+        <div id="evidence"></div>
+      </div>
+    </div>
+  </main>
+  <main class="wrap" id="study" hidden></main>
+  <footer class="wrap">
+    <p>Based on Rakesh Vohra’s <em>Mechanism Design</em>. The proofs cover the stated assumptions.</p>
+    <a target="_blank" rel="noopener" href="https://github.com/isaacentebi/mechanism-design-lean/blob/main/READINGS.md">93 readings ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/isaacentebi/mechanism-design-lean">Proofs &amp; source ↗</a>
+  </footer>
+  <div id="toast" role="status" hidden></div>
+  <noscript>Turn on JavaScript to run the checker and model trials.</noscript>
+</body>
+</html>

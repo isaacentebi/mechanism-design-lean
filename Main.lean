@@ -2,6 +2,9 @@ module
 
 public import Vohra.Examples
 public import Vohra.Regret.Report
+import Lean.Data.Json
+import Vohra.Beliefs.All
+import Vohra.Forecast.Panel
 meta import Vohra.Examples
 meta import Vohra.Regret.Report
 
@@ -86,11 +89,14 @@ private def numbers (n : ℕ) (xs : List String) : IO (Fin n → ℚ) := do
     return fun i => values[i.val]'(h.symm ▸ i.isLt)
   throw (IO.userError s!"Expected {n} numbers, got {values.size}.")
 
-private def fileDemo (file : String) (prices : List String) : IO Unit := do
+private def fileRows (file : String) : IO (List (List String)) := do
   let raw ← IO.FS.readFile file
   let lines := (raw.splitOn "\n").map fun s =>
     (s.splitToList Char.isWhitespace).filter (· != "")
-  let header :: data := lines.filter (!·.isEmpty)
+  return lines.filter (!·.isEmpty)
+
+private def fileDemo (file : String) (prices : List String) : IO Unit := do
+  let header :: data ← fileRows file
     | throw (IO.userError "The first line should give the outcome names.")
   let names := header.toArray
   if !decide header.Nodup then
@@ -194,11 +200,67 @@ private def header (label : String) (line : List String) : IO (Array String) := 
   unless names.Nodup do throw (IO.userError s!"Please distinguish repeated names in {label}.")
   return names.toArray
 
-private def run (file : String) : IO Unit := do
-  let raw ← IO.FS.readFile file
-  let lines := (raw.splitOn "\n").map fun s =>
-    (s.splitToList Char.isWhitespace).filter (· != "")
-  let a :: b :: c :: rows := lines.filter (!·.isEmpty)
+open Lean (Json)
+
+private def index (size : ℕ) (s : String) : IO (Fin size) := do
+  if let some j := s.toNat? then
+    if h : j < size then return ⟨j,h⟩
+  throw (IO.userError s!"Expected a zero-based index below {size}, got '{s}'.")
+
+-- Each belief row starts with the agent and true type, then repeats a probability
+-- and a full profile. Beliefs.expected overwrites the agent's entry with each bid.
+private def beliefJson (M : Market m n k) (p : Charges m n) (row : List String) : IO Json := do
+  let a :: b :: rest := row
+    | throw (IO.userError "Each belief needs an agent, a type and weighted profiles.")
+  let i ← index m a
+  let t ← index n b
+  let fields := rest.toArray
+  unless fields.size % (m + 1) == 0 do
+    throw (IO.userError s!"Each probability must be followed by {m} report indices.")
+  let states : List (ℚ × Profile m n) ← List.ofFnM (n := fields.size / (m + 1)) fun j => do
+    let start := j.val * (m + 1)
+    have hend : start + (m + 1) ≤ fields.size := by
+      unfold start
+      rw [← Nat.succ_mul]
+      exact (Nat.le_div_iff_mul_le (by omega)).mp j.isLt
+    let w ← parseNumber (fields[start]'(by omega))
+    if w < 0 then throw (IO.userError "Probabilities must be nonnegative.")
+    let r ← Vector.ofFnM (n := m) fun l => index n (fields[start + 1 + l.val]'(by omega))
+    return (w, fun l => r[l.val])
+  unless (states.map Prod.fst).sum == 1 do
+    throw (IO.userError "The probabilities in each belief must sum to one.")
+  let payoffs := List.ofFn fun s => toString (Beliefs.expected M p i t states s)
+  let best := Beliefs.best M p i t states
+  return json% {payoffs: $payoffs, best: $(best.val)}
+
+-- Use zero-based indices for positions in the market headers and exact fractional
+-- strings for monetary amounts. The text and JSON reports use the same checker.
+private def gradeJson (M : Market m n k) (p : Charges m n) (beliefs : List Json) : Json :=
+  let ids (r : Profile m n) := List.ofFn fun i => (r i).val
+  let result := Regret.Full.grade M p
+  let lie := result.lie.map fun (i,r,s) =>
+    json% {agent: $(i.val), profile: $(ids r), report: $(s.val)}
+  let refusal := result.exit.map fun (i,r) =>
+    json% {agent: $(i.val), profile: $(ids r)}
+  let improvement := result.improvement.map fun (r,a) =>
+    json% {profile: $(ids r), outcome: $(a.val)}
+  let (cycle, limit) := match Regret.Full.assess M with
+    | none => (Json.null, (0 : ℚ))
+    | some (i,r,⟨t,moves,w⟩,e) =>
+      let reports := t.val :: moves.map (fun (b : Floyd.Move n) => b.2.val)
+      (json% {agent: $(i.val), profile: $(ids r), reports: $reports, cost: $(toString w)}, e)
+  let prices := Regret.Full.readPrices (Regret.Full.store M limit)
+  let repair := (profiles m n).map fun r =>
+    json% {profile: $(ids r), charges: $(List.ofFn fun i => toString (prices i r))}
+  json% {lie: $lie, exit: $refusal, improvement: $improvement, cycle: $cycle,
+    limit: $(toString limit), repair: $repair, beliefs: $beliefs}
+
+private inductive Output where
+  | text
+  | json (beliefFile : Option String)
+
+private def run (file : String) (output : Output := .text) : IO Unit := do
+  let a :: b :: c :: rows ← fileRows file
     | throw (IO.userError "Give headers for agents, types and outcomes.")
   let agents ← header "agents" a
   let types ← header "types" b
@@ -234,13 +296,49 @@ private def run (file : String) : IO Unit := do
     throw (IO.userError "Extra row with an unrecognized agent or report.")
   let M : Market agents.size types.size outcomes.size :=
     ⟨fun i t => values[i.val][t.val], fun r => rules[(encode r).val].1⟩
-  showGrade names M fun i r => rules[(encode r).val].2 i
+  let p : Charges agents.size types.size := fun i r => rules[(encode r).val].2 i
+  match output with
+  | .text => showGrade names M p
+  | .json beliefFile =>
+    let rows ← match beliefFile with
+      | none => pure []
+      | some path => fileRows path
+    let beliefs ← rows.mapM (beliefJson M p)
+    IO.println (gradeJson M p beliefs).compress
 
 end FullMarket
+
+private def panelReply (row : List String) : IO Lean.Json := do
+  let [p,b,c] ← row.mapM parseNumber
+    | throw (IO.userError "Each row needs a belief and two peer forecasts.")
+  if [p,b,c].any (fun x => x < 0 || 1 < x) then
+    throw (IO.userError "Probabilities must lie between zero and one.")
+  let r := Forecast.Panel.reply p b c
+  let gain := Forecast.Panel.shared p b c r - Forecast.Panel.shared p b c p
+  let loss := Forecast.expected .brier p p - Forecast.expected .brier p r
+  return json% {belief: $(toString p), best: $(toString r),
+    before: $(toString (Forecast.Panel.pool p b c)), after: $(toString (Forecast.Panel.pool r b c)),
+    gain: $(toString gain), loss: $(toString loss)}
 
 public def main (args : List String) : IO Unit :=
   match args with
   | [] => examples
+  | ["--panel", file] => do
+    let replies ← (← fileRows file).mapM panelReply
+    IO.println (Lean.toJson replies).compress
+  | "--panel" :: _ => throw (IO.userError "Usage: checkIC --panel forecasts.txt")
   | ["--profiles", file] => FullMarket.run file
-  | ["--help"] => IO.println "checkIC [table.txt [price ...]]\ncheckIC --profiles market.txt\nFirst line lists outcomes. Each row gives type, assigned outcome and one value per outcome. Use integers or fractions."
+  | ["--profiles-json", file] => FullMarket.run file (.json none)
+  | ["--profiles-json", file, beliefs] => FullMarket.run file (.json (some beliefs))
+  | "--profiles-json" :: _ => throw (IO.userError "Usage: checkIC --profiles-json market.txt [beliefs.txt]")
+  | ["--help"] => IO.println (String.intercalate "\n" [
+      "checkIC [table.txt [price ...]]",
+      "checkIC --profiles market.txt",
+      "checkIC --profiles-json market.txt [beliefs.txt]",
+      "checkIC --panel forecasts.txt",
+      "Each row gives a belief and two peer forecasts for the same external binary event.",
+      "Use integers or fractions. In a short table the first line lists outcomes.",
+      "Each row gives type, assigned outcome and one value per outcome.",
+      "Each belief row gives agent and true type, then one or more groups of a",
+      "probability followed by all reports. Use zero-based indices."])
   | file :: prices => fileDemo file prices

@@ -121,3 +121,7 @@ public import Vohra.Interpretation.All
 public import Vohra.AscendingReading.All
 public import Vohra.CutoffReading.All
 public import Vohra.LineReading.All
+public import Vohra.Beliefs.All
+public import Vohra.Forecast.All
+public import Vohra.Forecast.Panel
+public import Vohra.Challenge.All

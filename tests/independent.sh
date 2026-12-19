@@ -2,8 +2,11 @@
 # Run after lake build. Check every theorem and its dependencies with Nanoda.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-lake env lean --run tests/Export.lean |
-  "$(lean --print-prefix)/bin/nanoda_bin" <(cat <<'JSON'
+# Free Lean's imported environment before starting the independent checker.
+dump=$(mktemp)
+trap 'rm -f "$dump"' EXIT
+lake env lean --run tests/Export.lean > "$dump"
+"$(lean --print-prefix)/bin/nanoda_bin" <(cat <<'JSON'
 {
   "use_stdin": true,
   "num_threads": 4,
@@ -16,4 +19,4 @@ lake env lean --run tests/Export.lean |
   "print_success_message": true
 }
 JSON
-)
+) < "$dump"

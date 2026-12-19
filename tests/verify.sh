@@ -38,4 +38,6 @@ python3 -B tests/lines.py >"$d/lines.txt"
 cat "$d/crosscheck.txt" "$d/profiles.txt"
 
 diff -rq evidence "$d"
+python3 -B tests/conditional.py
+python3 -B -m unittest discover -s tests -p 'test_*.py'
 echo "The audit and all checker results match the published evidence."

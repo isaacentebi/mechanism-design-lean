@@ -6,6 +6,8 @@ The path from a sentence to a verdict has three steps. Spell out what each perso
 
 [Run through the numbers](#one-auction-three-ways-to-collect) · [Check a proposed design](#from-words-to-a-test) · [See the limits of an estimate](#when-the-numbers-are-estimates) · [Check a reading of any of the 93 results](READINGS.md)
 
+[Try these choices in the Incentive Lab](LAB.md) to compare the predicted incentives with recorded decisions.
+
 ## One auction, three ways to collect
 
 On pages 111–112, Example 13 gives two bidders independent, equally likely private values of 1 or 2 for one item. Either may report 0 to withdraw. The higher positive bid wins, with a fair draw on a positive tie. A bidder gets their value times the chance of winning, less the expected bill. Withdrawing pays zero.
